@@ -166,7 +166,7 @@ const plates = [
   .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; padding: calc(var(--nav-h) + 30px) var(--pad) 9vh; overflow: hidden; isolation: isolate; }
   .hero__bg { position: absolute; inset: 0; z-index: -1; }
   .hero__bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 30%; transform-origin: 62% 35%; }
-  .hero__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(11 10 12 / 0.88) 0%, rgb(11 10 12 / 0.45) 38%, transparent 58%), linear-gradient(transparent 60%, var(--ink)); }
+  .hero__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(11 10 12 / 0.72) 0%, rgb(11 10 12 / 0.3) 36%, transparent 56%), linear-gradient(transparent 82%, var(--ink)); }
   .hero__dots { color: rgb(11 10 12 / 0.55); }
   .hero__speed { color: var(--red); opacity: 0.12; }
   .hero__webs { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
@@ -321,7 +321,7 @@ const plates = [
   .signal__btn { --b: var(--ink); font-size: 28px; padding: 20px 28px; box-shadow: 8px 8px 0 var(--paper); }
 
   @media (max-width: 900px) {
-    .hero__shade { background: linear-gradient(transparent 30%, rgb(11 10 12 / 0.8) 62%, var(--ink)); }
+    .hero__shade { background: linear-gradient(transparent 40%, rgb(11 10 12 / 0.7) 70%, var(--ink)); }
     .hero__bg img { object-position: 54% 20%; }
     .hero__figure { right: 6%; height: 52svh; }
     .hero__alt { display: none; }
