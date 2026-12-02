@@ -2,22 +2,11 @@
 node_modules/
 dist/
 .astro/
-.env*
-!.env.example
 
-# third-party artwork kept for private reference only; never published
-public/verse/
-
-# full-resolution masters (web cuts live in public/films)
+# full-resolution masters (120 MB > GitHub 100 MB limit; web cuts live in public/films)
 masters/
-
-# brand film score still awaiting a licence for public release
-public/films/qyverix.mp4
 
 # local tooling output
 qa/
 .DS_Store
 .claude/settings.local.json
-
-# rejected early renders, not used by the site
-art/
