@@ -1,5 +1,6 @@
 ---
 import Emblem from './Emblem.astro';
+import { ART, verse } from '../data/art';
 const year = 2026;
 ---
 <footer class="foot">
@@ -25,7 +26,7 @@ const year = 2026;
 
   <div class="foot__city" id="foot-city" aria-hidden="true"></div>
   <svg class="foot__line" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path id="foot-strand" d="M1010 -10 L560 330" /></svg>
-  <img class="foot__fig" src="/art/spider-hang.svg" alt="" aria-hidden="true" width="400" height="1000" />
+  <img class:list={['foot__fig', { 'foot__fig--ink': verse }]} src={ART.fig} alt="" aria-hidden="true" width={verse ? 1514 : 400} height={verse ? 1287 : 1000} />
 
   <div class="foot__base">
     <span class="foot__mark"><Emblem /></span>
@@ -60,6 +61,7 @@ const year = 2026;
   .foot__base a { color: var(--paper); text-decoration: none; }
   .foot__mark { font-size: 22px; color: var(--red); }
   .foot__note { margin-left: auto; color: var(--dim); }
+  .foot__fig--ink { right: 16%; bottom: 90px; width: clamp(260px, 34vw, 560px); filter: drop-shadow(3px 0 0 var(--paper)) drop-shadow(-3px 0 0 var(--paper)) drop-shadow(0 3px 0 var(--paper)) drop-shadow(0 -3px 0 var(--paper)); }
   @media (max-width: 960px) {
     .foot__page { grid-template-columns: 1fr 1fr; }
     .fpanel--a { grid-column: span 2; min-height: 300px; }

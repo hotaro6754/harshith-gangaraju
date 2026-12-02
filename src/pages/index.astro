@@ -4,21 +4,22 @@ import FilmPlayer from '../components/FilmPlayer.astro';
 import Emblem from '../components/Emblem.astro';
 import Cover from '../components/Cover.astro';
 import PowerArt from '../components/PowerArt.astro';
+import { ART, verse } from '../data/art';
 import { projects, powers, filmCredit } from '../data/projects';
 const films = projects.filter((p) => p.film);
 const plates = [
-  { img: '/art/moves.jpg', lead: 'I design how it', h: 'Moves.', s: 'Motion design · motion graphics · film', alt: 'Towers rushing past in a straight-down fall over a pale blue city' },
-  { img: '/art/looks.jpg', lead: 'I direct how it', h: 'Looks.', s: 'Art direction · visual design · identity', alt: 'A halftone sun setting behind pink towers in a violet dusk' },
-  { img: '/art/runs.jpg', lead: 'I build how it', h: 'Runs.', s: 'Interfaces · front-end · full-stack · security', alt: 'A deep-blue city at night with lit windows and rain' },
-  { img: '/art/layer.jpg', lead: 'One person,', h: 'Every layer.', s: 'Multidisciplinary designer & creative developer', alt: 'Graphic violet panel of the hero swinging on a white web line' },
+  { img: ART.moves, lead: 'I design how it', h: 'Moves.', s: 'Motion design · motion graphics · film', alt: 'Towers rushing past in a straight-down fall over a pale blue city' },
+  { img: ART.looks, lead: 'I direct how it', h: 'Looks.', s: 'Art direction · visual design · identity', alt: 'A halftone sun setting behind pink towers in a violet dusk' },
+  { img: ART.runs, lead: 'I build how it', h: 'Runs.', s: 'Interfaces · front-end · full-stack · security', alt: 'A deep-blue city at night with lit windows and rain' },
+  { img: ART.layer, lead: 'One person,', h: 'Every layer.', s: 'Multidisciplinary designer & creative developer', alt: 'Graphic violet panel of the hero swinging on a white web line' },
 ];
 ---
 <Base title="Harshith Gangaraju · Designer, director &amp; developer · CTO of Qyverix" description="Harshith Gangaraju directs films, art-directs brands, designs interfaces and builds the systems underneath them. CTO of Qyverix, Visakhapatnam.">
   <!-- ───── 01 · HERO ───── -->
   <section class="hero" id="hero" aria-labelledby="hero-name">
     <div class="hero__bg" aria-hidden="true">
-      <img class="hero__fallback" src="/art/hero.jpg" alt="" width="2560" height="1440" fetchpriority="high" />
-      <canvas class="hero__gl" id="hero-gl"></canvas>
+      <img class="hero__fallback" src={ART.hero} alt="" width="2560" height="1440" fetchpriority="high" />
+      <canvas class="hero__gl" id="hero-gl" data-src={ART.hero} data-focus={JSON.stringify(ART.heroFocus)} data-focus-m={JSON.stringify(ART.heroFocusMobile)}></canvas>
       <span class="hero__shade"></span>
       <span class="halftone halftone--fade hero__dots"></span>
       <span class="speedlines hero__speed"></span>
@@ -37,7 +38,7 @@ const plates = [
         <a class="btn btn--paper" href="/work">Open the issues</a>
       </div>
     </div>
-    <img class="hero__figure" src="/art/spider-hang.svg" alt="" aria-hidden="true" width="400" height="1000" />
+    <img class:list={['hero__figure', { 'hero__figure--cut': verse }]} src={ART.heroFigure} alt="" aria-hidden="true" width={verse ? 2560 : 400} height={verse ? 1440 : 1000} />
     <p class="hero__alt meta" aria-hidden="true">ALT 412 m · 17.69° N 83.21° E</p>
   </section>
 
@@ -50,7 +51,7 @@ const plates = [
           <span class="halftone plate__dots" aria-hidden="true"></span>
         </figure>
       ))}
-      <canvas class="leap__gl" id="leap-gl" aria-hidden="true"></canvas>
+      <canvas class="leap__gl" id="leap-gl" aria-hidden="true" data-src={JSON.stringify([ART.moves, ART.looks, ART.runs, ART.layer])}></canvas>
       <div class="leap__speed" aria-hidden="true"></div>
       <div class="leap__rift" aria-hidden="true"><i></i><i></i><i></i></div>
       <div class="leap__txt">
@@ -138,7 +139,7 @@ const plates = [
 
   <!-- ───── 06 · ORIGIN preview ───── -->
   <section class="origin page-sec" aria-labelledby="origin-h">
-    <img class="origin__fig" src="/art/spider-hang.svg" alt="The Earth-6754 spider hanging on a single strand" loading="lazy" width="400" height="1000" />
+    <img class:list={['origin__fig', { 'origin__fig--ink': verse }]} src={ART.fig} alt={verse ? 'Ink drawing swinging on a web line' : 'The Earth-6754 spider hanging on a single strand'} loading="lazy" width={verse ? 1514 : 400} height={verse ? 1287 : 1000} />
     <div class="origin__copy">
       <p class="bubble">Hey. I’m Harshith. I direct films, design interfaces and build the systems under them, from a QR gate for a whole department to a 4K launch film.</p>
       <h2 class="h2" id="origin-h">Origin story</h2>
@@ -174,6 +175,7 @@ const plates = [
   .hero__webs :global(.net path) { stroke-width: 1.1; opacity: 0.85; }
   .hero__copy { position: relative; z-index: 2; max-width: 1200px; }
   .hero__figure { position: absolute; z-index: 3; top: 0; right: 17%; height: min(78svh, 760px); width: auto; pointer-events: none; transform-origin: 50% 0; filter: drop-shadow(8px 8px 0 var(--ink)) drop-shadow(-5px 3px 0 rgb(0 174 239 / 0.55)); }
+  .hero__figure--cut { inset: 0; top: 0; right: auto; width: 100%; height: 100%; object-fit: cover; object-position: 30% 18%; transform-origin: 50% 50%; filter: drop-shadow(-6px 4px 0 rgb(0 174 239 / 0.55)) drop-shadow(5px -3px 0 rgb(236 0 140 / 0.5)); }
   .hero__cta { position: relative; z-index: 4; }
   .hero__cap { transform: rotate(-1.5deg); }
   .hero__name { margin: 2.5vh 0 2vh; font: 400 clamp(76px, 15.5vw, 300px)/0.8 var(--display); text-transform: uppercase; letter-spacing: -0.01em; display: flex; flex-direction: column; --mx: -4px; --my: 2px; }
@@ -307,6 +309,7 @@ const plates = [
   /* ORIGIN */
   .origin { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4vw; align-items: center; background: var(--ink-2); overflow: hidden; }
   .origin__fig { justify-self: center; width: min(60%, 300px); filter: drop-shadow(10px 10px 0 var(--red)); }
+  .origin__fig--ink { width: 100%; filter: drop-shadow(8px 8px 0 var(--red)); }
   .origin__copy { display: grid; gap: 24px; justify-items: start; }
   .bubble { position: relative; background: var(--paper); color: var(--ink); padding: 22px 24px; border: 4px solid var(--ink); border-radius: 26px; font: 500 clamp(17px, 1.4vw, 22px)/1.4 var(--body); box-shadow: 6px 6px 0 var(--red); max-width: 34ch; }
   .bubble::after { content: ''; position: absolute; left: 40px; bottom: -26px; width: 34px; height: 30px; background: var(--paper); border: 4px solid var(--ink); border-top: 0; border-right: 0; transform: skewX(30deg); clip-path: polygon(0 0, 100% 0, 0 100%); }
@@ -324,6 +327,7 @@ const plates = [
     .hero__shade { background: linear-gradient(transparent 40%, rgb(11 10 12 / 0.7) 70%, var(--ink)); }
     .hero__bg img { object-position: 54% 20%; }
     .hero__figure { right: 6%; height: 52svh; }
+    .hero__figure--cut { inset: 0; height: 100%; width: 100%; object-position: 56% 12%; }
     .hero__alt { display: none; }
     .film, .film--1, .origin { grid-template-columns: 1fr; }
     .film--1 .film__meta { order: 0; }
@@ -360,9 +364,10 @@ const plates = [
     /* ───── the press: every frame printed by Earth-6754 (WebGL) ───── */
     let hero: ReturnType<typeof createPrint> | null = null, leap: ReturnType<typeof createPrint> | null = null;
     try {
-      hero = createPrint(document.getElementById('hero-gl') as HTMLCanvasElement, ['/art/hero.jpg'], { focus: mobile ? [0.62, 0.3] : [0.5, 0.4], dots: mobile ? 4 : 5, altB: true, rag: 0 });
+      const heroGl = document.getElementById('hero-gl') as HTMLCanvasElement;
+      hero = createPrint(document.getElementById('hero-gl') as HTMLCanvasElement, [heroGl.dataset.src!], { focus: JSON.parse((mobile ? heroGl.dataset.focusM : heroGl.dataset.focus)!), dots: mobile ? 4 : 5, altB: true, rag: 0 });
       hero.setPair(0, 0);
-      leap = createPrint(document.getElementById('leap-gl') as HTMLCanvasElement, ['/art/moves.jpg', '/art/looks.jpg', '/art/runs.jpg', '/art/layer.jpg'], { focus: [0.6, 0.45], dots: mobile ? 4 : 6 });
+      leap = createPrint(document.getElementById('leap-gl') as HTMLCanvasElement, JSON.parse((document.getElementById('leap-gl') as HTMLCanvasElement).dataset.src!), { focus: [0.6, 0.45], dots: mobile ? 4 : 6 });
       leap.setPair(0, 1);
       document.documentElement.classList.add('gl-on');
       cleanup(() => { hero?.dispose(); leap?.dispose(); document.documentElement.classList.remove('gl-on'); });

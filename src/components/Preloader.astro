@@ -1,7 +1,9 @@
 ---
 import Emblem from './Emblem.astro';
+import { ART } from '../data/art';
+const critical = [ART.hero, ART.heroFigure, ART.moves, ART.looks];
 ---
-<div id="preloader" class="pl" role="status" aria-live="polite" aria-label="Loading Earth-6754">
+<div id="preloader" class="pl" data-critical={JSON.stringify(critical)} role="status" aria-live="polite" aria-label="Loading Earth-6754">
   <div class="pl__halves" aria-hidden="true"><i class="pl__half pl__half--a"></i><i class="pl__half pl__half--b"></i></div>
   <div class="pl__stage">
     <div class="pl__sense" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -58,7 +60,7 @@ import Emblem from './Emblem.astro';
     svg.innerHTML = [...w.spokes, ...w.rings].map((d, i) => `<path d="${d}" class="${i < w.spokes.length ? 's' : 'r'}"/>`).join('');
 
     // real progress: the hero's critical images
-    const critical = ['/art/hero.jpg', '/art/spider-hang.svg', '/art/moves.jpg', '/art/looks.jpg'];
+    const critical: string[] = JSON.parse(root.dataset.critical || '[]');
     let loaded = 0;
     const counter = { v: 0 };
     const n = document.getElementById('pl-n')!;

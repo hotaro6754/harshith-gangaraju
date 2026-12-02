@@ -5,6 +5,7 @@ import Preloader from '../components/Preloader.astro';
 import Nav from '../components/Nav.astro';
 import Shell from '../components/Shell.astro';
 import Footer from '../components/Footer.astro';
+import { ART } from '../data/art';
 
 interface Props { title?: string; description?: string; dimension?: string; acc?: string; footer?: boolean; image?: string }
 const {
@@ -13,7 +14,7 @@ const {
   dimension = 'D-01 INK',
   acc = '#e5202e',
   footer = true,
-  image = '/art/hero.jpg',
+  image = ART.hero,
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://harshith.qyverix.in').href;
 const ogImage = image ? new URL(image, Astro.site ?? 'https://harshith.qyverix.in').href : undefined;
@@ -53,7 +54,7 @@ const person = {
     <link rel="sitemap" href="/sitemap.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href="/art/hero.jpg" />
+    <link rel="preload" as="image" href={ART.hero} />
     <ClientRouter fallback="none" />
   </head>
   <body>

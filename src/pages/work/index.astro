@@ -2,13 +2,14 @@
 import Base from '../../layouts/Base.astro';
 import Cover from '../../components/Cover.astro';
 import { projects, more } from '../../data/projects';
+import { ART } from '../../data/art';
 const dims = ['All', 'D-01 INK', 'D-02 SIGNAL', 'D-04 PRINT'];
 ---
 <Base title="Work · Earth-6754" description="Five issues from Earth-6754: films, products, platforms and art direction by Harshith Gangaraju." dimension="D-01 INK">
   <section class="rack" aria-labelledby="rack-h">
     <div class="rack__bg" aria-hidden="true">
-      <canvas id="rack-gl"></canvas>
-      <img class="rack__fallback" src="/art/layer.jpg" alt="" width="2560" height="1440" />
+      <canvas id="rack-gl" data-src={ART.layer}></canvas>
+      <img class="rack__fallback" src={ART.layer} alt="" width="2560" height="1440" />
       <span class="speedlines rack__speed"></span>
     </div>
     <div class="rack__head">
@@ -81,7 +82,7 @@ const dims = ['All', 'D-01 INK', 'D-02 SIGNAL', 'D-04 PRINT'];
   onPage(({ cleanup }) => {
     if (!document.getElementById('shelf')) return;
     try {
-      const pr = createPrint(document.getElementById('rack-gl') as HTMLCanvasElement, ['/art/layer.jpg'], { focus: [0.75, 0.4], dots: 6 });
+      const pr = createPrint(document.getElementById('rack-gl') as HTMLCanvasElement, [(document.getElementById('rack-gl') as HTMLCanvasElement).dataset.src!], { focus: [0.75, 0.4], dots: 6 });
       pr.setPair(0, 0);
       document.documentElement.classList.add('gl-on');
       if (!reduced()) gsap.fromTo(pr.state, { split: 50, rift: 1 }, { split: 3, rift: 0, duration: 1.4, ease: 'expo.out', delay: 0.4 });
