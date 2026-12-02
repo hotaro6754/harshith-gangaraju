@@ -1,0 +1,95 @@
+---
+import Emblem from './Emblem.astro';
+---
+<div id="preloader" class="pl" role="status" aria-live="polite" aria-label="Loading Earth-6754">
+  <div class="pl__halves" aria-hidden="true"><i class="pl__half pl__half--a"></i><i class="pl__half pl__half--b"></i></div>
+  <div class="pl__stage">
+    <div class="pl__sense" aria-hidden="true"><i></i><i></i><i></i></div>
+    <svg class="pl__strand" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path id="pl-strand" d="M-20 380 Q260 520 500 500" /></svg>
+    <svg class="pl__web" id="pl-web" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+    <div class="pl__mark" aria-hidden="true"><Emblem /></div>
+    <p class="pl__id">EARTH<span>-</span>6754</p>
+    <p class="pl__count" aria-hidden="true"><span id="pl-n">000</span></p>
+    <p class="pl__status" id="pl-status">Spider-sense: scanning for a signal</p>
+  </div>
+  <button class="pl__skip" id="pl-skip" type="button">Skip intro</button>
+</div>
+
+<style>
+  .pl { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; color: var(--paper); }
+  html.is-entered .pl { display: none; }
+  .pl__halves { position: absolute; inset: 0; }
+  .pl__half { position: absolute; left: -2%; right: -2%; background: var(--ink); }
+  .pl__half--a { top: 0; height: 58%; clip-path: polygon(0 0, 100% 0, 100% 92%, 88% 100%, 74% 93%, 61% 99%, 47% 91%, 33% 100%, 19% 92%, 7% 98%, 0 93%); }
+  .pl__half--b { bottom: 0; height: 58%; clip-path: polygon(0 7%, 7% 2%, 19% 8%, 33% 0, 47% 9%, 61% 1%, 74% 7%, 88% 0, 100% 8%, 100% 100%, 0 100%); }
+  .pl__stage { position: relative; width: min(78vmin, 720px); aspect-ratio: 1; display: grid; place-items: center; }
+  .pl__sense { position: absolute; inset: 0; display: grid; place-items: center; }
+  .pl__sense i { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--red); opacity: 0; }
+  .pl__strand { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
+  .pl__strand path { fill: none; stroke: var(--paper); stroke-width: 2; vector-effect: non-scaling-stroke; }
+  .pl__web { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .pl__web :global(path) { fill: none; stroke: var(--paper); stroke-width: 1.4; vector-effect: non-scaling-stroke; opacity: 0.9; }
+  .pl__mark { position: relative; font-size: clamp(70px, 14vmin, 130px); color: var(--red); filter: drop-shadow(3px 3px 0 var(--cyan)) drop-shadow(-3px -2px 0 var(--magenta)); }
+  .pl__id { position: absolute; bottom: 9%; font: 400 clamp(22px, 3.4vmin, 34px)/1 var(--display); letter-spacing: 0.18em; }
+  .pl__id span { color: var(--red); }
+  .pl__count { position: absolute; top: 8%; font: 500 13px/1 var(--mono); letter-spacing: 0.3em; color: var(--dim); font-variant-numeric: tabular-nums; }
+  .pl__status { position: fixed; left: var(--pad); bottom: 28px; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
+  .pl__skip { position: fixed; right: var(--pad); bottom: 22px; background: none; border: 2px solid rgb(243 236 221 / 0.3); padding: 10px 14px; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper); cursor: pointer; }
+</style>
+
+<script>
+  import { gsap, reduced } from '../scripts/core';
+  import { radialWeb } from '../scripts/webs';
+  import { play } from '../scripts/sound';
+
+  const root = document.getElementById('preloader')!;
+  const done = () => {
+    document.documentElement.classList.add('is-entered');
+    sessionStorage.setItem('e6754-entered', '1');
+    dispatchEvent(new CustomEvent('e6754:entered'));
+  };
+
+  if (sessionStorage.getItem('e6754-entered') || reduced()) {
+    done();
+  } else {
+    // build the web
+    const svg = document.getElementById('pl-web')!;
+    const w = radialWeb(500, 500, 470, { spokes: 14, rings: 8, seed: 6754 });
+    svg.innerHTML = [...w.spokes, ...w.rings].map((d, i) => `<path d="${d}" class="${i < w.spokes.length ? 's' : 'r'}"/>`).join('');
+
+    // real progress: the hero's critical images
+    const critical = ['/art/hero.jpg', '/art/spider-hang.svg', '/art/moves.jpg', '/art/looks.jpg'];
+    let loaded = 0;
+    const counter = { v: 0 };
+    const n = document.getElementById('pl-n')!;
+    const status = document.getElementById('pl-status')!;
+    const ready = Promise.all(critical.map((src) => new Promise<void>((r) => { const im = new Image(); im.onload = im.onerror = () => { loaded++; gsap.to(counter, { v: (loaded / critical.length) * 100, duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => (n.textContent = String(Math.round(counter.v)).padStart(3, '0')) }); r(); }; im.src = src; })));
+    const timeout = new Promise<void>((r) => setTimeout(r, 6000));
+
+    const tl = gsap.timeline();
+    tl.to('.pl__sense i', { opacity: 0.9, scale: 0.4, duration: 0.01, stagger: 0.18 }, 0.2)
+      .to('.pl__sense i', { scale: 4.2, opacity: 0, duration: 1.1, ease: 'power2.out', stagger: 0.18 }, 0.2)
+      .fromTo('#pl-strand', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.32, ease: 'thwip', onStart: () => play('thwip') }, 0.9)
+      .fromTo('#pl-web path.s', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.42, ease: 'power3.out', stagger: { each: 0.025, from: 'random' } }, 1.15)
+      .fromTo('#pl-web path.r', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.5, ease: 'power2.out', stagger: 0.06 }, 1.4)
+      .from('.pl__mark', { scale: 0, rotate: -40, duration: 0.5, ease: 'back.out(3)', onStart: () => play('impact') }, 1.5)
+      .from('.pl__id', { yPercent: 120, opacity: 0, duration: 0.6, ease: 'expo.out' }, 1.8)
+      .add(() => (status.textContent = 'Signal locked: Earth-6754'), 2.0);
+
+    const exit = () => {
+      const out = gsap.timeline({ onComplete: done });
+      out.to('#pl-strand', { opacity: 0, duration: 0.15 })
+        .to('.pl__stage', { scale: 1.08, duration: 0.2, ease: 'power2.in' }, 0)
+        .to('.pl__stage', { opacity: 0, duration: 0.18 }, 0.18)
+        .to('.pl__half--a', { yPercent: -105, rotate: -2, duration: 0.85, ease: 'expo.inOut', onStart: () => play('tear') }, 0.2)
+        .to('.pl__half--b', { yPercent: 105, rotate: 1.5, duration: 0.85, ease: 'expo.inOut' }, 0.2)
+        .to(['.pl__skip', '.pl__status', '.pl__count'], { opacity: 0, duration: 0.2 }, 0);
+      dispatchEvent(new CustomEvent('e6754:opening'));
+    };
+    let exited = false;
+    const go = () => { if (exited) return; exited = true; tl.progress(1); exit(); };
+    Promise.all([Promise.race([ready, timeout]), new Promise((r) => tl.eventCallback('onComplete', r as () => void))]).then(go);
+    document.getElementById('pl-skip')!.addEventListener('click', go);
+    addEventListener('keydown', (e) => e.key === 'Escape' && go());
+  }
+</script>

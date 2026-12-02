@@ -1,0 +1,324 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import FilmPlayer from '../../components/FilmPlayer.astro';
+import { projects } from '../../data/projects';
+import { cases } from '../../data/cases';
+
+export function getStaticPaths() {
+  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { i } }));
+}
+const { i } = Astro.props as { i: number };
+const p = projects[i];
+const blocks = cases[p.slug] ?? [];
+const prev = projects[(i - 1 + projects.length) % projects.length];
+const next = projects[(i + 1) % projects.length];
+const pad = (n: number) => String(n).padStart(2, '0');
+let chapter = 0;
+---
+<Base title={`${p.title} · Issue #${p.issue} · Earth-6754`} description={p.logline} dimension={p.dimension} acc={p.color} image={p.cover.endsWith('.svg') ? undefined : p.cover}>
+  <article class="case" style={`--c:${p.color}`}>
+    <!-- ───── masthead: the issue opens ───── -->
+    <header class="ch">
+      <span class="ch__field" aria-hidden="true"></span>
+      <div class="ch__copy">
+        <p class="ch__issue"><span>Issue #{p.issue}</span><span>{p.dimension}</span><span>{p.year}</span></p>
+        <h1 class="ch__t" id="case-t">{p.title}</h1>
+        <p class="ch__k">{p.kicker}</p>
+        <p class="ch__l">{p.logline}</p>
+        <dl class="ch__meta">
+          <div><dt>Role</dt><dd>{p.role}</dd></div>
+          <div><dt>Disciplines</dt><dd>{p.categories.join(' · ')}</dd></div>
+        </dl>
+        {p.stack && <ul class="ch__stack" aria-label="Tools">{p.stack.map((s) => <li>{s}</li>)}</ul>}
+        {p.href && <a class="btn btn--paper ch__src" href={p.href} rel="noopener" data-web>Source on GitHub ↗</a>}
+      </div>
+      <div class="ch__cover"><Cover p={p} i={i} /></div>
+    </header>
+
+    <!-- ───── the blocks: each project tells its own sequence ───── -->
+    <div class="cb">
+      {blocks.map((b, k) => {
+        if (b.t === 'film') return (
+          <section class="blk blk--film">
+            <p class="cap">Now showing · {b.duration}</p>
+            <FilmPlayer id={`${b.id}-${k}`} src={b.src} poster={b.poster} title={b.title} duration={b.duration} color={p.color} />
+            <p class="blk__fn meta">{b.title}</p>
+          </section>
+        );
+        if (b.t === 'story') { chapter++; return (
+          <section class="blk blk--story">
+            <p class="story__n" aria-hidden="true">{pad(chapter)}</p>
+            <div>
+              <p class="cap">{b.kicker}</p>
+              <h2 class="blk__h">{b.h}</h2>
+              {b.body.map((t) => <p class="story__p">{t}</p>)}
+            </div>
+          </section>
+        ); }
+        if (b.t === 'stats') return (
+          <section class="blk blk--stats">
+            <ul class="stats">{b.items.map(([n, l]) => <li class="stat"><b class="stat__n" data-count={n}>{n}</b><span>{l}</span></li>)}</ul>
+            {b.note && <p class="blk__note">{b.note}</p>}
+          </section>
+        );
+        if (b.t === 'panels') return (
+          <section class={`blk blk--panels panels--${b.layout ?? 'grid'}`}>
+            {b.h && <h2 class="blk__h blk__h--s">{b.h}</h2>}
+            <div class="panels">
+              {b.items.map((it) => (
+                <figure class={`pnl ${it.wide ? 'pnl--wide' : ''}`}>
+                  <img src={it.src} alt={it.cap} loading="lazy" decoding="async" />
+                  <figcaption>{it.cap}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </section>
+        );
+        if (b.t === 'shots') return (
+          <section class="blk blk--shots">
+            <h2 class="blk__h blk__h--s">{b.h}</h2>
+            <ol class="sheet">
+              {b.items.map((it) => <li class="shot"><img src={it.src} alt="" loading="lazy" decoding="async" /><span class="shot__tc">{it.tc}</span><span class="shot__n">{it.name}</span></li>)}
+            </ol>
+          </section>
+        );
+        if (b.t === 'notes') return (
+          <section class="blk blk--notes">
+            <h2 class="blk__h blk__h--s">{b.h}</h2>
+            <ol class="notes">
+              {b.items.map((it) => (
+                <li class="note">
+                  <img src={it.src} alt="" loading="lazy" decoding="async" />
+                  <span class="note__tc">{it.tc}</span>
+                  <p class="note__say">“{it.note}”</p>
+                  <p class="note__fix"><b>Fix</b> {it.fix}</p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        );
+        if (b.t === 'versions') return (
+          <section class="blk blk--versions">
+            <h2 class="blk__h blk__h--s">{b.h}</h2>
+            <ol class="vers">{b.items.map(([v, time, len, what]) => <li><b>{v}</b><span class="vers__t">{time}</span><span class="vers__l">{len}</span><span>{what}</span></li>)}</ol>
+          </section>
+        );
+        if (b.t === 'rejected') return (
+          <section class="blk blk--rejected">
+            <h2 class="blk__h blk__h--s">{b.h}</h2>
+            <ul class="rej">{b.items.map(([what, why]) => <li><s>{what}</s><span>{why}</span></li>)}</ul>
+          </section>
+        );
+        if (b.t === 'flow') return (
+          <section class="blk blk--flow">
+            <h2 class="blk__h blk__h--s">{b.h}</h2>
+            <ol class="flow">
+              {b.steps.map((s, n) => <li class="step"><span class="step__n">{pad(n + 1)}</span><b>{s.k}</b><span>{s.d}</span></li>)}
+            </ol>
+          </section>
+        );
+        if (b.t === 'code') return (
+          <section class="blk blk--code">
+            <h2 class="blk__h blk__h--s">{b.h}</h2>
+            <figure class="code">
+              <figcaption>{b.where}</figcaption>
+              <pre><code>{b.code}</code></pre>
+            </figure>
+            {b.note && <p class="blk__note">{b.note}</p>}
+          </section>
+        );
+        if (b.t === 'claims') return (
+          <section class="blk blk--claims">
+            <h2 class="blk__h blk__h--s">{b.h}</h2>
+            <ul class="claims">{b.items.map(([c, src]) => <li><p>{c}</p><code>{src}</code></li>)}</ul>
+          </section>
+        );
+        if (b.t === 'credits') return (
+          <section class="blk blk--credits">
+            <p class="cap">Credits</p>
+            <dl class="credits">{b.items.map(([k2, v]) => <div><dt>{k2}</dt><dd>{v}</dd></div>)}</dl>
+          </section>
+        );
+        return null;
+      })}
+    </div>
+
+    <!-- ───── next issue: swing onward ───── -->
+    <nav class="nx" aria-label="More issues">
+      <a class="nx__a nx__a--prev" href={`/work/${prev.slug}`} style={`--c:${prev.color}`} data-web>
+        <span class="meta">← Previous · #{prev.issue}</span><b>{prev.title}</b>
+      </a>
+      <a class="nx__a nx__a--next" href={`/work/${next.slug}`} style={`--c:${next.color}`} data-web>
+        <span class="meta">Next issue · #{next.issue} →</span><b>{next.title}</b><em class="sfx" aria-hidden="true">THWIP!</em>
+      </a>
+    </nav>
+  </article>
+</Base>
+
+<style>
+  .case { --pc: color-mix(in srgb, var(--c) 18%, var(--ink)); }
+  .cap { align-self: flex-start; justify-self: start; display: inline-block; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); padding: 6px 10px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-1.5deg); box-shadow: 3px 3px 0 var(--ink); }
+
+  /* masthead */
+  .ch { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 4vw; align-items: center; padding: calc(var(--nav-h) + 6vh) var(--pad) 10vh; overflow: hidden; background: var(--pc); }
+  .ch__field { position: absolute; inset: 0; pointer-events: none; background:
+      radial-gradient(circle at 78% 40%, color-mix(in srgb, var(--c) 55%, transparent), transparent 55%),
+      radial-gradient(circle, rgb(11 10 12 / 0.55) 0 28%, transparent 31%) 0 0 / 8px 8px; }
+  .ch__field::after { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 78% 40%, transparent 0 5deg, rgb(243 236 221 / 0.05) 5deg 5.4deg); }
+  .ch__copy { position: relative; display: grid; gap: 18px; justify-items: start; }
+  .ch__issue { display: flex; flex-wrap: wrap; }
+  .ch__issue span { padding: 7px 10px; border: 2px solid var(--paper); margin-right: -2px; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+  .ch__issue span:first-child { background: var(--c); color: var(--ink); border-color: var(--c); }
+  .ch__t { font: 400 clamp(72px, 11vw, 220px)/0.82 var(--display); text-transform: uppercase; color: var(--paper); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 10px 10px 0 var(--c); overflow-wrap: anywhere; }
+  .ch__k { font: 400 clamp(26px, 2.6vw, 44px)/1 var(--sfx); color: var(--c); letter-spacing: 0.03em; -webkit-text-stroke: 1px var(--ink); }
+  .ch__l { max-width: 52ch; font: 400 clamp(17px, 1.35vw, 21px)/1.5 var(--body); color: var(--paper-2); }
+  .ch__meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; max-width: 760px; }
+  .ch__meta dt { font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); margin-bottom: 6px; }
+  .ch__meta dd { font-size: 15px; line-height: 1.45; }
+  .ch__stack { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .ch__stack li { font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 9px; border: 2px solid rgb(243 236 221 / 0.35); }
+  .ch__cover { position: relative; display: grid; place-items: center; }
+  .ch__cover :global(.cover) { width: min(100%, 420px); height: auto; }
+
+  /* blocks */
+  .cb { background: var(--paper); color: var(--ink); padding: 12vh var(--pad) 6vh; display: grid; gap: 16vh; }
+  .blk { display: grid; gap: 4vh; }
+  .blk__h { font: 400 clamp(48px, 6.4vw, 120px)/0.86 var(--display); text-transform: uppercase; max-width: 16ch; }
+  .blk__h--s { font-size: clamp(40px, 4.6vw, 84px); }
+  .blk__note { max-width: 70ch; font: 500 12px/1.6 var(--mono); letter-spacing: 0.04em; color: var(--graphite); border-left: 4px solid var(--c); padding-left: 12px; }
+  .blk__fn { color: var(--graphite); }
+  .blk--film { background: var(--ink); color: var(--paper); margin: 0 calc(var(--pad) * -1); padding: 10vh var(--pad); }
+
+  .blk--story { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); align-items: start; gap: 4vw; }
+  .story__n { font: 400 clamp(120px, 16vw, 300px)/0.8 var(--display); color: transparent; -webkit-text-stroke: 3px var(--ink); text-shadow: 8px 8px 0 var(--c); }
+  .blk--story > div { display: grid; gap: 3vh; justify-items: start; }
+  .story__p { max-width: 62ch; font: 400 clamp(18px, 1.5vw, 23px)/1.55 var(--body); }
+  .story__p:first-of-type::first-letter { float: left; font: 400 4.2em/0.8 var(--display); margin: 0.06em 0.1em 0 0; color: var(--c); -webkit-text-stroke: 2px var(--ink); }
+
+  .stats { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .stat { display: grid; gap: 10px; align-content: end; min-height: 190px; padding: 18px; border: 4px solid var(--ink); background: var(--ink); color: var(--paper); box-shadow: 7px 7px 0 var(--c); }
+  .stat:nth-child(3n + 2) { background: var(--c); color: var(--ink); box-shadow: 7px 7px 0 var(--ink); }
+  .stat__n { font: 400 clamp(56px, 6vw, 110px)/0.85 var(--display); font-weight: 400; }
+  .stat span { font: 500 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+
+  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .pnl { position: relative; margin: 0; border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--ink); background: var(--ink); overflow: hidden; }
+  .pnl img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .pnl:hover img { transform: scale(1.04); }
+  .pnl figcaption { position: absolute; left: 12px; bottom: 12px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 6px 9px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .pnl--wide { grid-column: span 2; }
+  .pnl--wide img { aspect-ratio: 16 / 8; }
+  .panels--spread .panels { grid-template-columns: 1fr; gap: 6vh; }
+  .panels--spread .pnl:nth-child(even) { margin-left: 10vw; } .panels--spread .pnl:nth-child(odd) { margin-right: 10vw; }
+  .panels--strip .panels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .panels--strip .pnl { grid-column: auto; } .panels--strip .pnl img { aspect-ratio: 3 / 4; }
+
+  .sheet { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; background: var(--ink); padding: 10px; border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--c); }
+  .shot { position: relative; display: grid; }
+  .shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+  .shot__tc { position: absolute; top: 6px; left: 6px; background: var(--ink); color: var(--yellow); padding: 3px 6px; font: 500 10px/1 var(--mono); }
+  .shot__n { padding: 7px 2px 4px; font: 500 10.5px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper-2); }
+
+  .notes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
+  .note { position: relative; display: grid; gap: 10px; padding: 10px 10px 16px; background: var(--paper-2); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+  .note img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--ink); }
+  .note__tc { position: absolute; top: 18px; left: 18px; background: var(--yellow); border: 2px solid var(--ink); padding: 3px 6px; font: 500 10px/1 var(--mono); }
+  .note__say { position: relative; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 12px; font: 400 18px/1.1 var(--sfx); letter-spacing: 0.02em; }
+  .note__fix { font: 500 12px/1.4 var(--mono); letter-spacing: 0.03em; }
+  .note__fix b { background: var(--c); color: var(--ink); padding: 2px 6px; margin-right: 6px; font-weight: 500; }
+
+  .vers { list-style: none; padding: 0; border-top: 4px solid var(--ink); }
+  .vers li { display: grid; grid-template-columns: 80px 90px 90px 1fr; gap: 18px; align-items: baseline; padding: 16px 0; border-bottom: 2px solid rgb(11 10 12 / 0.15); }
+  .vers b { font: 400 40px/1 var(--display); color: var(--c); -webkit-text-stroke: 1.5px var(--ink); }
+  .vers__t, .vers__l { font: 500 12px/1 var(--mono); color: var(--graphite); }
+  .vers li:last-child b { color: var(--red); }
+
+  .rej { list-style: none; padding: 0; display: grid; gap: 12px; }
+  .rej li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 18px; background: var(--ink); color: var(--paper); border-left: 8px solid var(--red); }
+  .rej s { font: 400 clamp(22px, 2vw, 34px)/1.05 var(--display); text-transform: uppercase; text-decoration-color: var(--red); text-decoration-thickness: 4px; }
+  .rej span { font: 500 12px/1.5 var(--mono); color: var(--paper-2); }
+
+  .flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; counter-reset: s; border: 4px solid var(--ink); box-shadow: 9px 9px 0 var(--c); }
+  .step { position: relative; display: grid; gap: 10px; align-content: start; padding: 22px 18px 26px; min-height: 220px; background: var(--paper); border-right: 4px solid var(--ink); }
+  .step:last-child { border-right: 0; background: var(--c); }
+  .step::after { content: ''; position: absolute; right: -14px; top: 34px; z-index: 1; width: 24px; height: 24px; background: var(--paper); border: 4px solid var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
+  .step:last-child::after { display: none; }
+  .step__n { font: 400 54px/0.9 var(--display); color: transparent; -webkit-text-stroke: 2px var(--ink); }
+  .step b { font: 400 26px/1 var(--display); text-transform: uppercase; font-weight: 400; }
+  .step span:last-child { font-size: 14px; line-height: 1.45; }
+
+  .code { margin: 0; border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--c); background: var(--ink); color: var(--paper); max-width: 980px; }
+  .code figcaption { padding: 10px 14px; border-bottom: 2px solid rgb(243 236 221 / 0.15); font: 500 11px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--yellow); }
+  .code pre { margin: 0; padding: 22px 20px; overflow-x: auto; font: 400 15px/1.65 var(--mono); }
+
+  .claims { list-style: none; padding: 0; display: grid; gap: 0; border-top: 4px solid var(--ink); }
+  .claims li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; padding: 18px 0; border-bottom: 2px solid rgb(11 10 12 / 0.15); align-items: baseline; }
+  .claims p { font: 400 clamp(20px, 1.8vw, 30px)/1.1 var(--display); text-transform: uppercase; }
+  .claims code { font: 500 12px/1.4 var(--mono); color: var(--graphite); background: rgb(11 10 12 / 0.06); padding: 6px 8px; justify-self: start; }
+
+  .blk--credits { border-top: 4px solid var(--ink); padding-top: 4vh; }
+  .credits { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px 40px; }
+  .credits dt { font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--graphite); margin-bottom: 8px; }
+  .credits dd { font-size: 15px; line-height: 1.5; }
+
+  /* next issue */
+  .nx { display: grid; grid-template-columns: 1fr 1.4fr; background: var(--ink); }
+  .nx__a { position: relative; display: grid; gap: 14px; align-content: end; min-height: 46svh; padding: 6vh var(--pad); text-decoration: none; overflow: hidden; border-top: 6px solid var(--c); }
+  .nx__a--next { background: var(--c); color: var(--ink); }
+  .nx__a b { font: 400 clamp(54px, 7vw, 140px)/0.84 var(--display); text-transform: uppercase; font-weight: 400; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .nx__a:hover b { transform: translateX(14px); }
+  .nx__a--next .meta { color: var(--ink); }
+  .nx__a .sfx { position: absolute; right: var(--pad); top: 5vh; font-size: clamp(44px, 5vw, 90px); }
+
+  @media (max-width: 900px) {
+    .ch { grid-template-columns: 1fr; min-height: auto; }
+    .ch__cover { order: -1; } .ch__cover :global(.cover) { width: 64vw; }
+    .ch__meta { grid-template-columns: 1fr; }
+    .blk--story { grid-template-columns: 1fr; }
+    .story__n { font-size: 110px; }
+    .panels { grid-template-columns: 1fr; } .pnl--wide { grid-column: auto; }
+    .panels--strip .panels { grid-template-columns: 1fr 1fr; }
+    .panels--spread .pnl:nth-child(n) { margin: 0; }
+    .vers li { grid-template-columns: 56px 1fr; } .vers li > span:last-child { grid-column: 2; }
+    .rej li, .claims li { grid-template-columns: 1fr; gap: 8px; }
+    .step { border-right: 0; border-bottom: 4px solid var(--ink); min-height: 0; } .step::after { display: none; }
+    .nx { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import { onPage, gsap, ScrollTrigger, SplitText, reduced } from '../../scripts/core';
+  import { coverHover } from '../../scripts/lens';
+  onPage(({ cleanup }) => {
+    if (!document.querySelector('.case')) return;
+    const offs = [...document.querySelectorAll<HTMLElement>('.ch__cover .cover')].map((c) => coverHover(c));
+    cleanup(() => offs.forEach((f) => f()));
+    if (reduced()) return;
+    // the issue opens: title chars drop in on strands, cover swings onto the rack
+    const sp = SplitText.create('#case-t', { type: 'chars' });
+    cleanup(() => sp.revert());
+    gsap.timeline({ delay: 0.15 })
+      .from(sp.chars, { yPercent: -120, rotate: () => gsap.utils.random(-20, 20), opacity: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.03 })
+      .from('.ch__issue span, .ch__k, .ch__l, .ch__meta, .ch__stack, .ch__src', { y: 30, opacity: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06 }, 0.25)
+      .from('.ch__cover .cover', { y: -220, rotate: 18, opacity: 0, duration: 1.2, ease: 'swing' }, 0.1);
+    gsap.to('.ch__field', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.ch', start: 'top top', end: 'bottom top', scrub: true } });
+    // blocks: headings rise out of a mask, panels slam, numbers count
+    gsap.utils.toArray<HTMLElement>('.blk__h').forEach((h) => {
+      const s = SplitText.create(h, { type: 'lines', mask: 'lines' });
+      gsap.from(s.lines, { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: h, start: 'top 85%' } });
+    });
+    ScrollTrigger.batch('.pnl, .stat, .note, .step, .shot, .rej li, .claims li, .vers li', { start: 'top 90%', once: true,
+      onEnter: (els) => gsap.from(els, { y: 70, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06 }) });
+    document.querySelectorAll<HTMLElement>('.stat__n').forEach((el) => {
+      const raw = el.dataset.count || '';
+      const m = raw.match(/^([\d,]+)(.*)$/);
+      if (!m) return;
+      const target = Number(m[1].replace(/,/g, '')), tail = m[2];
+      const o = { v: 0 };
+      gsap.to(o, { v: target, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+        onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-IN') + tail) });
+    });
+    gsap.utils.toArray<HTMLElement>('.blk--film .fp').forEach((fp) => gsap.from(fp, { clipPath: 'inset(50% 0 50% 0)', duration: 1, ease: 'expo.inOut', scrollTrigger: { trigger: fp, start: 'top 80%' } }));
+  });
+</script>

@@ -1,0 +1,588 @@
+---
+import Base from '../layouts/Base.astro';
+import FilmPlayer from '../components/FilmPlayer.astro';
+import Emblem from '../components/Emblem.astro';
+import Cover from '../components/Cover.astro';
+import PowerArt from '../components/PowerArt.astro';
+import { projects, powers, filmCredit } from '../data/projects';
+const films = projects.filter((p) => p.film);
+const plates = [
+  { img: '/art/moves.jpg', lead: 'I design how it', h: 'Moves.', s: 'Motion design · motion graphics · film', alt: 'Towers rushing past in a straight-down fall over a pale blue city' },
+  { img: '/art/looks.jpg', lead: 'I direct how it', h: 'Looks.', s: 'Art direction · visual design · identity', alt: 'A halftone sun setting behind pink towers in a violet dusk' },
+  { img: '/art/runs.jpg', lead: 'I build how it', h: 'Runs.', s: 'Interfaces · front-end · full-stack · security', alt: 'A deep-blue city at night with lit windows and rain' },
+  { img: '/art/layer.jpg', lead: 'One person,', h: 'Every layer.', s: 'Multidisciplinary designer & creative developer', alt: 'Graphic violet panel of the hero swinging on a white web line' },
+];
+---
+<Base title="Harshith Gangaraju · Designer, director &amp; developer · CTO of Qyverix" description="Harshith Gangaraju directs films, art-directs brands, designs interfaces and builds the systems underneath them. CTO of Qyverix, Visakhapatnam.">
+  <!-- ───── 01 · HERO ───── -->
+  <section class="hero" id="hero" aria-labelledby="hero-name">
+    <div class="hero__bg" aria-hidden="true">
+      <img class="hero__fallback" src="/art/hero.jpg" alt="" width="2560" height="1440" fetchpriority="high" />
+      <canvas class="hero__gl" id="hero-gl"></canvas>
+      <span class="hero__shade"></span>
+      <span class="halftone halftone--fade hero__dots"></span>
+      <span class="speedlines hero__speed"></span>
+    </div>
+    <svg class="hero__webs" id="name-webs" aria-hidden="true"></svg>
+    <div class="hero__copy">
+      <p class="caption-box hero__cap">Earth-6754 · Issue #000 · The leap</p>
+      <h1 class="hero__name" id="hero-name">
+        <span class="hero__line misreg" data-text="Harshith">Harshith</span>
+        <span class="hero__line hero__line--2 misreg" data-text="Gangaraju">Gangaraju</span>
+      </h1>
+      <p class="hero__role">Multidisciplinary designer <b>&amp;</b> creative developer</p>
+      <p class="hero__disc meta">Motion · Art direction · Interface · Engineering</p>
+      <div class="hero__cta">
+        <a class="btn" href="#leap">Take the leap <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 13l7 7 7-7" fill="none" stroke="currentColor" stroke-width="3" /></svg></a>
+        <a class="btn btn--paper" href="/work">Open the issues</a>
+      </div>
+    </div>
+    <img class="hero__figure" src="/art/spider-hang.svg" alt="" aria-hidden="true" width="400" height="1000" />
+    <p class="hero__alt meta" aria-hidden="true">ALT 412 m · 17.69° N 83.21° E</p>
+  </section>
+
+  <!-- ───── 02 · THE LEAP (identity) ───── -->
+  <section class="leap" id="leap" aria-label="Who I am">
+    <div class="leap__stage">
+      {plates.map((p, i) => (
+        <figure class={`plate plate--${i}`} data-i={i}>
+          <img src={p.img} alt={p.alt} loading={i ? 'lazy' : 'eager'} width="2560" height="1440" />
+          <span class="halftone plate__dots" aria-hidden="true"></span>
+        </figure>
+      ))}
+      <canvas class="leap__gl" id="leap-gl" aria-hidden="true"></canvas>
+      <div class="leap__speed" aria-hidden="true"></div>
+      <div class="leap__rift" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="leap__txt">
+        {plates.map((p, i) => (
+          <div class={`lt lt--${i}`}>
+            <p class="lt__n meta">Dimension 0{i + 1} / 04</p>
+            <p class="lt__lead">{p.lead}</p>
+            <h2 class="lt__h" data-text={p.h}>
+              {[0, 1, 2, 3].map((k) => <span class={`lt__e lt__e--${k}`} aria-hidden="true">{p.h}</span>)}
+              <span class="lt__w">{p.h}</span>
+              {i === 1 && <span class="lt__reg" aria-hidden="true"><i></i><i></i><i></i><i></i></span>}
+            </h2>
+            {i === 2 && <p class="lt__term" aria-hidden="true"><span>$ ship --prod</span><b><span class="lt__pct">000</span>%</b><em>live</em></p>}
+            {i === 3 && <ol class="lt__stack" aria-hidden="true"><li>Story</li><li>Motion</li><li>Interface</li><li>Systems</li></ol>}
+            <p class="lt__s">{p.s}</p>
+          </div>
+        ))}
+      </div>
+      <p class="leap__alt meta" aria-hidden="true">ALT <span id="alt">412</span> m · falling</p>
+    </div>
+  </section>
+
+  <!-- ───── 03 · ISSUES ───── -->
+  <section class="issues" id="issues" aria-labelledby="issues-h">
+    <div class="issues__pin">
+      <span class="issues__web" aria-hidden="true"></span>
+      <div class="issues__track" id="issues-track">
+        <header class="issues__head">
+          <p class="caption-box">The spinner rack</p>
+          <h2 class="issues__h" id="issues-h"><span>Seven issues.</span><span class="issues__red">One universe.</span></h2>
+          <p class="issues__hint meta"><b class="issues__eye" aria-hidden="true"></b>Hover a cover. The back of every issue holds the parts most people skip.</p>
+          <p class="issues__count" aria-hidden="true"><span id="issue-n">01</span> / {String(projects.length).padStart(2, '0')}</p>
+        </header>
+        {projects.map((p, i) => (
+          <Cover p={p} i={i} />
+        ))}
+        <a class="cover cover--all" href="/work" data-web style="--c:var(--ink);--tilt:2deg">
+          <span class="all__sfx" aria-hidden="true">THWIP!</span>
+          <span class="all__t">Every<br />issue</span>
+          <span class="all__k">Filter the rack, the lab, the films and the rest →</span>
+        </a>
+      </div>
+      <div class="issues__bar" aria-hidden="true"><i id="issues-prog"></i></div>
+    </div>
+  </section>
+
+  <!-- ───── 04 · NOW SHOWING ───── -->
+  <section class="films page-sec" id="films" aria-labelledby="films-h">
+    <div class="films__head">
+      <p class="caption-box">Now showing</p>
+      <h2 class="h2" id="films-h">Two films.<br />Ten days.</h2>
+      <p class="lede">Directed through a code-to-video pipeline and played here from their original renders.</p>
+    </div>
+    {films.map((p, i) => (
+      <article class={`film film--${i}`} style={`--c:${p.color}`}>
+        <div class="film__meta">
+          <p class="meta">Issue #{p.issue} · {p.film!.spec}</p>
+          <h3 class="film__t">{p.title}<span>{p.kicker}</span></h3>
+          <p>{p.logline}</p>
+          <p class="film__credit meta">{filmCredit}</p>
+          <a class="btn btn--paper" href={`/work/${p.slug}`}>Read the issue</a>
+        </div>
+        <FilmPlayer id={p.slug} src={p.film!.src} poster={p.film!.poster} title={p.title} duration={p.film!.duration} color={p.color} />
+      </article>
+    ))}
+  </section>
+
+  <!-- ───── 05 · POWERS ───── -->
+  <section class="powers page-sec" id="powers" aria-labelledby="powers-h">
+    <header class="powers__head">
+      <p class="caption-box">Abilities, evidenced</p>
+      <h2 class="h2" id="powers-h">What this spider<br />actually does.</h2>
+    </header>
+    <div class="powers__grid">
+      {powers.map((p, i) => (
+        <article class={`power power--${i}`} data-web>
+          <PowerArt i={i} />
+          <span class="power__sfx sfx" aria-hidden="true">{p.sfx}</span>
+          <h3 class="power__k">{p.k}</h3>
+          <p class="power__d">{p.d}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- ───── 06 · ORIGIN preview ───── -->
+  <section class="origin page-sec" aria-labelledby="origin-h">
+    <img class="origin__fig" src="/art/spider-hang.svg" alt="The Earth-6754 spider hanging on a single strand" loading="lazy" width="400" height="1000" />
+    <div class="origin__copy">
+      <p class="bubble">Hey. I’m Harshith. I direct films, design interfaces and build the systems under them, from a QR gate for a whole department to a 4K launch film.</p>
+      <h2 class="h2" id="origin-h">Origin story</h2>
+      <a class="btn" href="/about">Read the origin</a>
+    </div>
+  </section>
+
+  <!-- ───── 07 · LAB preview ───── -->
+  <section class="labp page-sec" aria-labelledby="labp-h">
+    <h2 class="h2" id="labp-h">The lab.</h2>
+    <p class="lede">Web physics you can pull, a halftone press, sound-effect type. Toys that work, built in the same universe.</p>
+    <a class="btn btn--paper" href="/experiments">Enter the lab</a>
+  </section>
+
+  <!-- ───── 08 · SIGNAL ───── -->
+  <section class="signal" aria-labelledby="signal-h">
+    <span class="speedlines signal__speed" aria-hidden="true"></span>
+    <h2 class="signal__h" id="signal-h">Need a hero<br />for your project?</h2>
+    <a class="btn signal__btn" href="/contact">Send a signal</a>
+  </section>
+</Base>
+
+<style>
+  /* HERO */
+  .hero { position: relative; min-height: 100svh; display: flex; align-items: flex-end; padding: calc(var(--nav-h) + 30px) var(--pad) 9vh; overflow: hidden; isolation: isolate; }
+  .hero__bg { position: absolute; inset: 0; z-index: -1; }
+  .hero__bg img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 58% 30%; transform-origin: 62% 35%; }
+  .hero__shade { position: absolute; inset: 0; background: linear-gradient(90deg, rgb(11 10 12 / 0.88) 0%, rgb(11 10 12 / 0.45) 38%, transparent 58%), linear-gradient(transparent 60%, var(--ink)); }
+  .hero__dots { color: rgb(11 10 12 / 0.55); }
+  .hero__speed { color: var(--red); opacity: 0.12; }
+  .hero__webs { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: visible; }
+  .hero__webs :global(path) { fill: none; stroke: var(--paper); stroke-width: 1.5; stroke-linecap: round; }
+  .hero__webs :global(.net path) { stroke-width: 1.1; opacity: 0.85; }
+  .hero__copy { position: relative; z-index: 2; max-width: 1200px; }
+  .hero__figure { position: absolute; z-index: 3; top: 0; right: 17%; height: min(78svh, 760px); width: auto; pointer-events: none; transform-origin: 50% 0; filter: drop-shadow(8px 8px 0 var(--ink)) drop-shadow(-5px 3px 0 rgb(0 174 239 / 0.55)); }
+  .hero__cta { position: relative; z-index: 4; }
+  .hero__cap { transform: rotate(-1.5deg); }
+  .hero__name { margin: 2.5vh 0 2vh; font: 400 clamp(76px, 15.5vw, 300px)/0.8 var(--display); text-transform: uppercase; letter-spacing: -0.01em; display: flex; flex-direction: column; --mx: -4px; --my: 2px; }
+  .hero__line { display: block; position: relative; text-shadow: 0 0 40px rgb(0 0 0 / 0.5); }
+  .hero__line--2 { margin-left: 0.42em; color: var(--red); }
+  .hero__line--2::before { opacity: 0.45 !important; mix-blend-mode: normal !important; z-index: -1; }
+  .hero__line--2::after { display: none; }
+  .hero__line::before, .hero__line::after { opacity: 0; transition: opacity 0.3s; }
+  :global(.named) .hero__line::before, :global(.named) .hero__line::after { opacity: 0.85; }
+  .hero__role { font: 500 clamp(18px, 1.6vw, 26px)/1.25 var(--body); }
+  .hero__role b { color: var(--red); }
+  .hero__disc { margin-top: 10px; color: var(--paper-2); }
+  .hero__cta { margin-top: 4vh; display: flex; gap: 16px; flex-wrap: wrap; }
+  .hero__alt { position: absolute; right: var(--pad); bottom: 4vh; color: var(--paper-2); z-index: 2; writing-mode: vertical-rl; }
+
+  /* LEAP */
+  .leap { position: relative; height: 100svh; }
+  .leap__stage { position: relative; height: 100svh; overflow: hidden; background: var(--ink); }
+  .plate { position: absolute; inset: 0; margin: 0; }
+  .hero__gl, .leap__gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  :global(.gl-on) .hero__fallback, :global(.gl-on) .plate { visibility: hidden; }
+  :global(.gl-on) .leap__rift { display: none; }
+  .plate img { width: 100%; height: 100%; object-fit: cover; }
+  .plate--1, .plate--2, .plate--3 { clip-path: polygon(0 0, 0 0, 0 100%, 0 100%); }
+  .plate__dots { color: rgb(11 10 12 / 0.35); -webkit-mask-image: linear-gradient(transparent 40%, #000); mask-image: linear-gradient(transparent 40%, #000); }
+  .leap__speed { position: absolute; inset: -50% 0; background: repeating-linear-gradient(90deg, transparent 0 46px, rgb(243 236 221 / 0.16) 46px 48px, transparent 48px 120px, rgb(243 236 221 / 0.08) 120px 121px); pointer-events: none; mix-blend-mode: overlay; }
+  .leap__rift { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  .leap__rift i { position: absolute; left: 0; right: 0; height: 18%; mix-blend-mode: screen; }
+  .leap__rift i:nth-child(1) { top: 12%; background: var(--cyan); }
+  .leap__rift i:nth-child(2) { top: 46%; background: var(--magenta); }
+  .leap__rift i:nth-child(3) { top: 74%; background: var(--yellow); height: 8%; }
+  .leap__txt { position: absolute; inset: 0; display: grid; align-items: center; padding: 0 var(--pad); pointer-events: none; }
+  .lt { grid-area: 1 / 1; max-width: 980px; opacity: 0; }
+  .lt__n { color: var(--yellow); }
+  .lt__lead { display: inline-block; margin-top: 2vh; background: var(--paper); color: var(--ink); border: 4px solid var(--ink); padding: 10px 16px 8px; font: 400 clamp(22px, 2.4vw, 40px)/1 var(--display); text-transform: uppercase; letter-spacing: 0.02em; box-shadow: 6px 6px 0 var(--ink); transform: rotate(-2deg); }
+  .lt__h { margin: 0.5vh 0 2.5vh -0.04em; font: 400 clamp(110px, 21vw, 420px)/0.8 var(--display); text-transform: uppercase; color: var(--paper); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 12px 12px 0 var(--red); letter-spacing: -0.01em; }
+  .lt--3 .lt__h { font-size: clamp(84px, 14.5vw, 300px); }
+  .lt--2 .lt__h { color: var(--yellow); text-shadow: 7px 7px 0 var(--ink); }
+  .lt--3 .lt__h { text-shadow: 7px 7px 0 var(--ink); }
+  .lt__h { position: relative; white-space: nowrap; width: fit-content; }
+  .lt__w { position: relative; display: inline-block; }
+  .lt__e { position: absolute; left: 0; top: 0; opacity: 0; pointer-events: none; text-shadow: none; }
+  /* MOVES: onion-skin frames, outline only */
+  .lt--0 .lt__h { text-shadow: none; }
+  .lt--0 .lt__e { color: var(--red); -webkit-text-stroke: 0; -webkit-mask-image: repeating-linear-gradient(0deg, #000 0 7px, transparent 7px 13px); mask-image: repeating-linear-gradient(0deg, #000 0 7px, transparent 7px 13px); }
+  .lt--0 .lt__w { transform-origin: 0 100%; }
+  /* LOOKS: three process plates; screen-blended they add up to white */
+  .lt--1 .lt__h { text-shadow: none; }
+  .lt--1 .lt__e { -webkit-text-stroke: 0; mix-blend-mode: screen; }
+  .lt--1 .lt__w { color: transparent; -webkit-text-stroke: 3px var(--ink); }
+  .lt--1 .lt__e--0 { color: #00aeef; } .lt--1 .lt__e--1 { color: #ec008c; } .lt--1 .lt__e--2 { color: #ffe600; } .lt--1 .lt__e--3 { display: none; }
+  .lt__reg { position: absolute; inset: 0; pointer-events: none; }
+  .lt__reg i { position: absolute; width: 46px; height: 46px; opacity: 0; background: linear-gradient(var(--paper), var(--paper)) center / 2px 100% no-repeat, linear-gradient(var(--paper), var(--paper)) center / 100% 2px no-repeat; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--paper); }
+  .lt__reg i:nth-child(1) { left: -34px; top: -10px; } .lt__reg i:nth-child(2) { right: -34px; top: -10px; } .lt__reg i:nth-child(3) { left: -34px; bottom: -6px; } .lt__reg i:nth-child(4) { right: -34px; bottom: -6px; }
+  /* RUNS: outline is the empty build, the fill is progress */
+  .lt--2 .lt__e--0 { opacity: 1; color: transparent; -webkit-text-stroke: 3px var(--yellow); }
+  .lt--2 .lt__e--1, .lt--2 .lt__e--2, .lt--2 .lt__e--3 { display: none; }
+  .lt--2 .lt__w { clip-path: inset(0 100% 0 0); }
+  .lt__term { display: flex; gap: 0; align-items: stretch; margin: -1vh 0 2.4vh; font: 500 14px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .lt__term > * { padding: 9px 12px; border: 2px solid var(--yellow); }
+  .lt__term span:first-child { background: var(--ink); color: var(--yellow); }
+  .lt__term b { background: var(--yellow); color: var(--ink); font-weight: 500; min-width: 7ch; text-align: right; }
+  .lt__term em { font-style: normal; background: var(--ink); color: var(--paper); opacity: 0.25; }
+  .lt__term.is-live em { opacity: 1; background: var(--red); border-color: var(--red); }
+  /* EVERY LAYER: an exploded stack that collapses into one word */
+  .lt--3 .lt__e { opacity: 1; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; }
+  .lt--3 .lt__e--0 { color: var(--blue); } .lt--3 .lt__e--1 { color: var(--yellow); } .lt--3 .lt__e--2 { color: var(--red); } .lt--3 .lt__e--3 { color: var(--ink); }
+  .lt__stack { list-style: none; padding: 0; display: flex; gap: 8px; margin: 0 0 2vh; counter-reset: l; }
+  .lt__stack li { counter-increment: l; font: 500 12px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 10px; border: 2px solid var(--ink); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+  .lt__stack li::before { content: '0' counter(l) ' '; opacity: 0.6; }
+  .lt__stack li:nth-child(1) { background: var(--paper); } .lt__stack li:nth-child(2) { background: var(--red); color: var(--paper); } .lt__stack li:nth-child(3) { background: var(--yellow); } .lt__stack li:nth-child(4) { background: var(--blue); color: var(--paper); }
+  .lt__s { display: inline-block; background: var(--ink); color: var(--paper); padding: 9px 13px; font: 500 13px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; border: 2px solid var(--paper); }
+  .leap__alt { position: absolute; right: var(--pad); top: calc(var(--nav-h) + 20px); background: var(--yellow); color: var(--ink); padding: 6px 9px; border: 2px solid var(--ink); }
+
+  /* ISSUES */
+  .issues { position: relative; background: var(--paper); color: var(--ink); }
+  .issues__pin { position: relative; height: 100svh; display: flex; align-items: center; overflow: hidden; padding-top: var(--nav-h); }
+  .issues__web { position: absolute; inset: 0; pointer-events: none; opacity: 0.6; background:
+      repeating-conic-gradient(from 0deg at 6% 108%, transparent 0 4.6deg, rgb(11 10 12 / 0.1) 4.6deg 4.8deg),
+      repeating-radial-gradient(circle at 6% 108%, transparent 0 88px, rgb(11 10 12 / 0.08) 88px 90px); }
+  .issues__track { position: relative; display: flex; align-items: center; gap: clamp(28px, 3vw, 56px); padding: 0 var(--pad); width: max-content; }
+  .issues__track :global(.cover) { width: auto; height: min(68svh, 640px); flex: 0 0 auto; }
+  .issues__head { flex: 0 0 auto; width: clamp(320px, 34vw, 560px); display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+  .issues__h { font: 400 clamp(72px, 8.4vw, 160px)/0.82 var(--display); text-transform: uppercase; display: flex; flex-direction: column; }
+  .issues__red { color: var(--red); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); }
+  .issues__hint { display: flex; gap: 12px; align-items: center; max-width: 34ch; color: var(--graphite); line-height: 1.5; }
+  .issues__eye { flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; border: 3px solid var(--ink); box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--red); animation: eye 2.2s ease-in-out infinite; }
+  @keyframes eye { 50% { scale: 0.7; } }
+  .issues__count { font: 400 clamp(40px, 4vw, 64px)/1 var(--display); color: var(--ink); }
+  .issues__count span { color: var(--red); }
+  .issues__bar { position: absolute; left: var(--pad); right: var(--pad); bottom: 4vh; height: 4px; background: rgb(11 10 12 / 0.12); }
+  .issues__bar i { position: absolute; inset: 0; background: var(--red); transform-origin: left; scale: 0 1; }
+  .cover--all { background-color: var(--yellow) !important; color: var(--ink) !important; justify-content: center; gap: 16px; padding: 26px !important;
+    background-image: radial-gradient(circle, rgb(229 32 46 / 0.35) 0 28%, transparent 31%); background-size: 10px 10px; }
+  .all__sfx { position: absolute; top: 18px; right: -10px; font: 400 clamp(54px, 5vw, 86px)/0.9 var(--sfx); color: var(--red); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); transform: rotate(-10deg); }
+  .all__t { font: 400 clamp(64px, 6vw, 110px)/0.82 var(--display); text-transform: uppercase; }
+  .all__k { font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; max-width: 24ch; }
+
+  /* FILMS */
+  .films { background: var(--ink); }
+  .films__head { display: grid; gap: 18px; justify-items: start; margin-bottom: 10vh; }
+  .film { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(24px, 4vw, 72px); align-items: center; margin-bottom: 14vh; }
+  .film--1 { grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); }
+  .film--1 .film__meta { order: 2; }
+  .film__meta { display: grid; gap: 16px; justify-items: start; color: var(--paper-2); }
+  .film__meta .meta { color: var(--c); }
+  .film__t { font: 400 clamp(56px, 6.5vw, 120px)/0.84 var(--display); text-transform: uppercase; color: var(--paper); }
+  .film__t span { display: block; font: 400 0.36em/1.1 var(--sfx); color: var(--c); letter-spacing: 0.04em; margin-top: 0.2em; }
+  .film__credit { color: var(--dim) !important; max-width: 44ch; line-height: 1.6; }
+
+  /* POWERS */
+  .powers { background: var(--paper); color: var(--ink); }
+  .powers__head { display: grid; gap: 16px; justify-items: start; margin-bottom: 7vh; }
+  .powers__grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(220px, auto); gap: 14px; }
+  .power { position: relative; overflow: hidden; border: 4px solid var(--ink); background: var(--ink); color: var(--paper); padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 7px 7px 0 var(--ink); min-height: 260px; }
+  .power--0 { grid-column: 1 / 8; grid-row: span 2; }
+  .power--1 { grid-column: 8 / 13; }
+  .power--2 { grid-column: 8 / 13; }
+  .power--3 { grid-column: 1 / 5; }
+  .power--4 { grid-column: 5 / 10; }
+  .power--5 { grid-column: 10 / 13; }
+  .power--0 { background: #14131a; } .power--1 { background: #1a0c10; } .power--2 { background: #101833; } .power--3 { background: #0b0a0c; } .power--4 { background: #121019; } .power--5 { background: #1a0a0d; }
+  .power :global(.pa) { opacity: 0.85; transition: opacity 0.5s; }
+  .power:hover :global(.pa) { opacity: 1; }
+  .power::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 40%, rgb(11 10 12 / 0.85)); }
+  .power > :not(:global(.pa)) { z-index: 2; }
+  .power__sfx { position: absolute; top: 14px; right: 14px; font-size: clamp(34px, 4vw, 64px); }
+  .power__k { position: relative; font: 400 clamp(32px, 3.4vw, 60px)/0.9 var(--display); text-transform: uppercase; text-shadow: 3px 3px 0 var(--ink); }
+  .power__d { position: relative; margin-top: 10px; max-width: 40ch; font-size: 15px; background: rgb(11 10 12 / 0.75); padding: 8px 10px; border-left: 4px solid var(--red); }
+
+  /* ORIGIN */
+  .origin { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4vw; align-items: center; background: var(--ink-2); overflow: hidden; }
+  .origin__fig { justify-self: center; width: min(60%, 300px); filter: drop-shadow(10px 10px 0 var(--red)); }
+  .origin__copy { display: grid; gap: 24px; justify-items: start; }
+  .bubble { position: relative; background: var(--paper); color: var(--ink); padding: 22px 24px; border: 4px solid var(--ink); border-radius: 26px; font: 500 clamp(17px, 1.4vw, 22px)/1.4 var(--body); box-shadow: 6px 6px 0 var(--red); max-width: 34ch; }
+  .bubble::after { content: ''; position: absolute; left: 40px; bottom: -26px; width: 34px; height: 30px; background: var(--paper); border: 4px solid var(--ink); border-top: 0; border-right: 0; transform: skewX(30deg); clip-path: polygon(0 0, 100% 0, 0 100%); }
+
+  /* LAB */
+  .labp { background: var(--paper-2); color: var(--ink); display: grid; gap: 22px; justify-items: start; background-image: linear-gradient(rgb(74 71 64 / 0.12) 1px, transparent 1px), linear-gradient(90deg, rgb(74 71 64 / 0.12) 1px, transparent 1px); background-size: 28px 28px; }
+
+  /* SIGNAL */
+  .signal { position: relative; min-height: 80svh; display: grid; place-content: center; justify-items: center; gap: 5vh; text-align: center; background: var(--red); color: var(--paper); overflow: hidden; padding: 12vh var(--pad); }
+  .signal__speed { color: var(--ink); opacity: 0.25; }
+  .signal__h { position: relative; font: 400 clamp(64px, 11vw, 210px)/0.84 var(--display); text-transform: uppercase; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--ink); }
+  .signal__btn { --b: var(--ink); font-size: 28px; padding: 20px 28px; box-shadow: 8px 8px 0 var(--paper); }
+
+  @media (max-width: 900px) {
+    .hero__shade { background: linear-gradient(transparent 30%, rgb(11 10 12 / 0.8) 62%, var(--ink)); }
+    .hero__bg img { object-position: 54% 20%; }
+    .hero__figure { right: 6%; height: 52svh; }
+    .hero__alt { display: none; }
+    .film, .film--1, .origin { grid-template-columns: 1fr; }
+    .film--1 .film__meta { order: 0; }
+    .powers__grid { grid-template-columns: 1fr 1fr; }
+    .power--0, .power--1, .power--2, .power--3, .power--4, .power--5 { grid-column: span 2; grid-row: auto; }
+    .issues__pin { height: auto; display: block; padding: calc(var(--nav-h) + 4vh) 0 8vh; }
+    .issues__track { width: auto; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 5vh; align-items: stretch; }
+    .issues__head { width: 80vw; justify-content: center; }
+    .issues__track :global(.cover) { scroll-snap-align: center; height: auto; width: 72vw; }
+    .issues__bar { display: none; }
+    .lt__h { -webkit-text-stroke-width: 2px; text-shadow: 4px 4px 0 var(--red); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .leap { height: auto; }
+    .leap__stage { height: auto; display: grid; }
+    .plate { position: relative; height: 80svh; clip-path: none !important; }
+    .leap__txt, .leap__speed, .leap__rift, .leap__alt { display: none; }
+  }
+</style>
+
+<script>
+  import { onPage, gsap, ScrollTrigger, SplitText, reduced, touch } from '../scripts/core';
+  import { strand, radialWeb } from '../scripts/webs';
+  import { play } from '../scripts/sound';
+  import { animate, hover } from 'motion';
+  import { createPrint } from '../scripts/print';
+  import { coverHover } from '../scripts/lens';
+
+  onPage(({ cleanup }) => {
+    if (!document.getElementById('hero')) return;
+    const R = reduced();
+    const mobile = matchMedia('(max-width: 900px)').matches;
+
+    /* ───── the press: every frame printed by Earth-6754 (WebGL) ───── */
+    let hero: ReturnType<typeof createPrint> | null = null, leap: ReturnType<typeof createPrint> | null = null;
+    try {
+      hero = createPrint(document.getElementById('hero-gl') as HTMLCanvasElement, ['/art/hero.jpg'], { focus: mobile ? [0.62, 0.3] : [0.5, 0.4], dots: mobile ? 4 : 5, altB: true, rag: 0 });
+      hero.setPair(0, 0);
+      leap = createPrint(document.getElementById('leap-gl') as HTMLCanvasElement, ['/art/moves.jpg', '/art/looks.jpg', '/art/runs.jpg', '/art/layer.jpg'], { focus: [0.6, 0.45], dots: mobile ? 4 : 6 });
+      leap.setPair(0, 1);
+      document.documentElement.classList.add('gl-on');
+      cleanup(() => { hero?.dispose(); leap?.dispose(); document.documentElement.classList.remove('gl-on'); });
+    } catch (e) { console.warn('print shader unavailable', e); }
+    if (hero && !R) {
+      // the frame arrives through a rift, then settles into print
+      gsap.fromTo(hero.state, { split: 60, rift: 1 }, { split: 2.5, rift: 0, duration: 1.6, ease: 'expo.out', delay: document.documentElement.classList.contains('is-entered') ? 0.1 : 1.2 });
+      // hover, not scroll: depth parallax across three planes + a web-shaped tear that follows the cursor
+      if (!touch()) {
+        const s = hero.state;
+        const el = document.getElementById('hero')!;
+        const gl = document.getElementById('hero-gl')!;
+        gsap.set(gl, { scale: 1.06 });
+        const plane = (sel: string) => ({ x: gsap.quickTo(sel, 'x', { duration: 0.9, ease: 'power3.out' }), y: gsap.quickTo(sel, 'y', { duration: 0.9, ease: 'power3.out' }) });
+        const back = plane('#hero-gl'), mid = plane('.hero__name'), webs = plane('#name-webs'), front = plane('.hero__figure');
+        const tear = { r: 0 };
+        let tc: ReturnType<typeof animate> | null = null, open = false;
+        const size = () => Math.min(innerWidth, innerHeight) * 0.2;
+        const setR = (v: number, snap = false) => {
+          tc?.stop();
+          tc = animate(tear, { r: v }, { type: 'spring', stiffness: snap ? 420 : 150, damping: snap ? 30 : 15, onUpdate: () => (s.tear = tear.r) });
+        };
+        const mv = (e: PointerEvent) => {
+          const r = el.getBoundingClientRect();
+          const nx = (e.clientX - r.left) / r.width - 0.5, ny = (e.clientY - r.top) / r.height - 0.5;
+          back.x(nx * -18); back.y(ny * -12);
+          mid.x(nx * 22); mid.y(ny * 12); webs.x(nx * 22); webs.y(ny * 12);
+          front.x(nx * 48); front.y(ny * 26);
+          // the tear lives on the canvas plane, so map the pointer into the canvas's own box
+          const c = gl.getBoundingClientRect();
+          s.mouse.x = (e.clientX - c.left) / c.width; s.mouse.y = 1 - (e.clientY - c.top) / c.height;
+          const onUi = (e.target as HTMLElement).closest('a, button');
+          if (onUi && open) { open = false; setR(0, true); }
+          else if (!onUi && !open) { open = true; setR(size()); play('tear'); }
+        };
+        const leave = () => {
+          open = false; setR(0, true);
+          [back, mid, webs, front].forEach((p) => { p.x(0); p.y(0); });
+        };
+        el.addEventListener('pointermove', mv);
+        el.addEventListener('pointerleave', leave);
+        cleanup(() => { tc?.stop(); el.removeEventListener('pointermove', mv); el.removeEventListener('pointerleave', leave); });
+      }
+      gsap.from('.hero__figure', { yPercent: -100, duration: 1.8, ease: 'elastic.out(1, 0.4)', delay: document.documentElement.classList.contains('is-entered') ? 0.3 : 1.5 });
+    }
+
+    /* ───── name: webs shoot in, catch every letter, then a net sweeps across ───── */
+    function nameIntro() {
+      const hero = document.getElementById('hero')!;
+      const svg = document.getElementById('name-webs') as unknown as SVGSVGElement;
+      const hb = hero.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${hb.width} ${hb.height}`);
+      const split = SplitText.create('.hero__line', { type: 'chars' });
+      const chars = split.chars as HTMLElement[];
+      const ns = 'http://www.w3.org/2000/svg';
+      const tl = gsap.timeline({ onComplete: () => hero.classList.add('named') });
+      gsap.set('.hero__copy > *:not(.hero__name)', { autoAlpha: 0 });
+      chars.forEach((c, i) => {
+        const r = c.getBoundingClientRect();
+        const cx = r.left - hb.left + r.width / 2, cy = r.top - hb.top + r.height * 0.18;
+        const fromTop = c.closest('.hero__line--2') ? i % 2 === 0 : true;
+        const ox = fromTop ? cx + (Math.random() - 0.5) * 380 : (i % 4 < 2 ? -30 : hb.width + 30);
+        const oy = fromTop ? -30 : cy + (Math.random() - 0.5) * 240;
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', strand(ox, oy, cx, cy, 0.04));
+        svg.appendChild(p);
+        const at = 0.15 + i * 0.045;
+        tl.fromTo(p, { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.2, ease: 'thwip', onStart: () => i % 3 === 0 && play('thwip') }, at)
+          .from(c, { x: (ox - cx) * 0.55, y: (oy - cy) * 0.55, rotate: (Math.random() - 0.5) * 70, scale: 0.4, autoAlpha: 0, duration: 0.55, ease: 'swing' }, at + 0.12)
+          .to(p, { attr: { d: strand(ox, oy, cx, cy + r.height * 0.1, 0.1) }, opacity: 0.22, duration: 0.6, ease: 'power2.out' }, at + 0.32);
+      });
+      // the sweep: a net of strands rakes across the name
+      const net = document.createElementNS(ns, 'g');
+      net.setAttribute('class', 'net');
+      const nb = document.querySelector('.hero__name')!.getBoundingClientRect();
+      const top = nb.top - hb.top, bot = nb.bottom - hb.top, left = nb.left - hb.left - 40, right = nb.right - hb.left + 120;
+      for (let k = 0; k < 9; k++) {
+        const y = top + ((bot - top) * (k + 0.5)) / 9;
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', `M${left} ${y + 30} Q${(left + right) / 2} ${y - 50 + k * 6} ${right} ${y + 10}`);
+        net.appendChild(p);
+      }
+      for (let k = 0; k < 14; k++) {
+        const x = left + ((right - left) * (k + 0.5)) / 14;
+        const p = document.createElementNS(ns, 'path');
+        p.setAttribute('d', `M${x - 30} ${top - 20} L${x + 30} ${bot + 20}`);
+        net.appendChild(p);
+      }
+      svg.appendChild(net);
+      const T = 0.4 + chars.length * 0.045;
+      tl.fromTo(net.children, { drawSVG: '0% 0%' }, { drawSVG: '0% 100%', duration: 0.5, ease: 'power3.inOut', stagger: 0.012, onStart: () => play('swing') }, T)
+        .to(net.children, { drawSVG: '100% 100%', duration: 0.45, ease: 'power3.in', stagger: 0.01 }, T + 0.55)
+        .fromTo('.hero__name', { '--mx': '-18px', '--my': '6px' }, { '--mx': '-4px', '--my': '2px', duration: 0.5, ease: 'steps(5)' }, T + 0.45)
+        .add(() => hero.classList.add('named'), T + 0.45)
+        .to('.hero__copy > *:not(.hero__name)', { autoAlpha: 1, y: 0, duration: 0.7, ease: 'expo.out', stagger: 0.08, startAt: { y: 24 } }, T + 0.6)
+        .from('.hero__bg img', { scale: 1.18, duration: 2.6, ease: 'expo.out' }, 0)
+        .from('.hero__alt', { autoAlpha: 0, duration: 0.6 }, T + 0.9);
+      // pointer: the print plates drift with the cursor
+      if (!touch()) {
+        const qx = gsap.quickTo('.hero__name', '--mx', { duration: 0.4, ease: 'power3.out' });
+        const qy = gsap.quickTo('.hero__name', '--my', { duration: 0.4, ease: 'power3.out' });
+        const mv = (e: PointerEvent) => { qx(((e.clientX / innerWidth) - 0.5) * -14 + 'px' as any); qy(((e.clientY / innerHeight) - 0.5) * 8 + 'px' as any); };
+        hero.addEventListener('pointermove', mv);
+        cleanup(() => hero.removeEventListener('pointermove', mv));
+      }
+      cleanup(() => split.revert());
+    }
+    if (R) document.getElementById('hero')!.classList.add('named');
+    else if (document.documentElement.classList.contains('is-entered')) nameIntro();
+    else { const go = () => nameIntro(); addEventListener('e6754:opening', go, { once: true }); cleanup(() => removeEventListener('e6754:opening', go)); }
+
+
+    /* ───── the leap: a pinned fall through four dimensions ───── */
+    if (!R) {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: '.leap', start: 'top top', end: '+=420%', pin: true, scrub: 0.6, anticipatePin: 1 } });
+      const alt = { v: 412 }, altEl = document.getElementById('alt')!;
+      tl.to(alt, { v: 0, ease: 'none', duration: 4, onUpdate: () => (altEl.textContent = String(Math.round(alt.v))) }, 0)
+        .fromTo('.leap__speed', { yPercent: 0 }, { yPercent: -40, ease: 'none', duration: 4 }, 0);
+      if (leap) {
+        const L = leap; const proxy = { p: 0 };
+        tl.to(proxy, { p: 4, ease: 'none', duration: 4, onUpdate: () => {
+          const i = Math.min(2, Math.floor(proxy.p)), f = proxy.p - i;
+          const w = proxy.p >= 3 ? 1 : Math.max(0, Math.min(1, (f - 0.82) / 0.18));
+          L.setPair(i, i + 1);
+          L.state.mix = w < 1 ? w * w * (3 - 2 * w) : 1;
+          L.state.dir = i % 2 ? -1 : 1;
+          L.state.rift = 0;
+          L.state.split = 3 + Math.sin(Math.PI * w) * 6;
+          if (w > 0 && w < 0.06) play('rift');
+        } }, 0);
+      }
+      // each headline acts out its own verb (all scrubbed by the same scroll)
+      const beat = (i: number, t: number) => {
+        const q = (sel: string) => `.lt--${i} ${sel}`;
+        if (i === 0) {
+          // MOVES: letters spring in on arcs, onion-skin frames trail and widen as the word travels
+          const sp = SplitText.create(q('.lt__w'), { type: 'chars' });
+          cleanup(() => sp.revert());
+          tl.fromTo(sp.chars, { yPercent: 120, xPercent: -40, rotate: -18, opacity: 0 }, { yPercent: 0, xPercent: 0, rotate: 0, opacity: 1, duration: 0.22, ease: 'back.out(1.8)', stagger: 0.025 }, t + 0.12)
+            .fromTo(q('.lt__e'), { x: (k: number) => -(k + 1) * 220, opacity: 0 }, { x: (k: number) => -(k + 1) * 42, opacity: (k: number) => [0.9, 0.55, 0.3, 0.14][k], duration: 0.26, ease: 'power3.out', stagger: 0.02 }, t + 0.14)
+            .to(q('.lt__h'), { x: 60, ease: 'none', duration: 0.45 }, t + 0.3)
+            .to(q('.lt__w'), { skewX: -7, ease: 'none', duration: 0.45 }, t + 0.3)
+            .to(q('.lt__e'), { x: (k: number) => -(k + 1) * 80, skewX: -7, ease: 'none', duration: 0.45 }, t + 0.3);
+        } else if (i === 1) {
+          // LOOKS: cyan, magenta and yellow plates fly in from three angles and lock into register
+          const from = [{ x: -260, y: -120, rotate: -8 }, { x: 240, y: 90, rotate: 6 }, { x: -40, y: 220, rotate: 3 }];
+          tl.fromTo(q('.lt__w'), { opacity: 0 }, { opacity: 1, duration: 0.08 }, t + 0.3);
+          [0, 1, 2].forEach((k) => {
+            tl.fromTo(q(`.lt__e--${k}`), { ...from[k], opacity: 0, scale: 1.25 }, { x: [-7, 7, 0][k], y: [3, -3, 6][k], rotate: 0, scale: 1, opacity: 1, duration: 0.24, ease: 'expo.out' }, t + 0.12 + k * 0.03);
+          });
+          tl.fromTo(q('.lt__reg i'), { opacity: 0, scale: 2.2, rotate: -90 }, { opacity: 0.9, scale: 1, rotate: 0, duration: 0.18, ease: 'expo.out', stagger: 0.02 }, t + 0.3)
+            .to(q('.lt__h'), { x: 30, ease: 'none', duration: 0.45 }, t + 0.3)
+            .to(q('.lt__e--0'), { x: -11, ease: 'none', duration: 0.45 }, t + 0.3)
+            .to(q('.lt__e--1'), { x: 11, ease: 'none', duration: 0.45 }, t + 0.3);
+        } else if (i === 2) {
+          // RUNS: the word decodes, then fills left to right like a build; the terminal counts it to live
+          const pct = document.querySelector<HTMLElement>(q('.lt__pct'))!;
+          const term = document.querySelector<HTMLElement>(q('.lt__term'))!;
+          const prog = { v: 0 };
+          tl.fromTo(q('.lt__e--0'), { opacity: 0 }, { opacity: 1, duration: 0.05 }, t + 0.12)
+            .fromTo(q('.lt__w'), { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'power1.inOut', duration: 0.42 }, t + 0.16)
+            .fromTo(prog, { v: 0 }, { v: 100, ease: 'power1.inOut', duration: 0.42, onUpdate: () => { pct.textContent = String(Math.round(prog.v)).padStart(3, '0'); term.classList.toggle('is-live', prog.v > 99.5); } }, t + 0.16)
+            .fromTo(q('.lt__term'), { y: 30, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12, ease: 'power3.out' }, t + 0.14);
+        } else {
+          // EVERY LAYER: four plates hang apart like an exploded drawing, then stack into one word
+          tl.fromTo(q('.lt__e'), { x: (k: number) => (4 - k) * 60, y: (k: number) => (4 - k) * 50, opacity: 0 }, { opacity: 1, duration: 0.08, stagger: 0.02 }, t + 0.1)
+            .fromTo(q('.lt__w'), { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.1 }, t + 0.12)
+            .to(q('.lt__e'), { x: (k: number) => (4 - k) * 6, y: (k: number) => (4 - k) * 6, ease: 'power2.inOut', duration: 0.5, stagger: 0.03 }, t + 0.22)
+            .fromTo(q('.lt__stack li'), { y: 40, opacity: 0 }, { y: 0, opacity: 1, duration: 0.12, ease: 'back.out(2)', stagger: 0.04 }, t + 0.3);
+        }
+      };
+      for (let i = 0; i < 4; i++) {
+        const t = i;
+        tl.fromTo(`.plate--${i} img`, { scale: 1.18, yPercent: -4 }, { scale: 1, yPercent: 4, ease: 'none', duration: 1.25 }, t - (i ? 0.25 : 0))
+          .fromTo(`.lt--${i}`, { opacity: 0, y: 80 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power3.out' }, t + 0.1)
+          .fromTo(`.lt--${i} .lt__lead`, { xPercent: -120, rotate: -12 }, { xPercent: 0, rotate: -2, duration: 0.22, ease: 'back.out(2.2)' }, t + 0.08)
+          ;
+        beat(i, t);
+        if (i < 3) {
+          tl.to(`.lt--${i}`, { opacity: 0, y: -80, duration: 0.25, ease: 'power2.in' }, t + 0.75)
+            .fromTo(`.plate--${i + 1}`, { clipPath: i % 2 ? 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%)' : 'polygon(0 0, 0 0, 0 100%, 0 100%)' }, { clipPath: 'polygon(0 0, 100% 0, 100% 100%, 0 100%)', duration: 0.3, ease: 'expo.inOut', onStart: () => play('rift') }, t + 0.85);
+        }
+      }
+    }
+
+    /* ───── issues: pinned spinner rack on desktop ───── */
+    const track = document.getElementById('issues-track')!;
+    const covers = [...document.querySelectorAll<HTMLElement>('.issues .cover:not(.cover--all)')];
+    if (!R && !mobile) {
+      const dist = () => Math.max(0, track.scrollWidth - innerWidth);
+      const num = document.getElementById('issue-n')!;
+      let last = -1;
+      const st = gsap.to(track, { x: () => -dist(), ease: 'none', scrollTrigger: { trigger: '.issues', start: 'top top', end: () => `+=${dist() * 1.1}`, pin: true, scrub: 0.6, invalidateOnRefresh: true,
+        onUpdate: (self) => {
+          gsap.set('#issues-prog', { scale: `${self.progress} 1` });
+          const k = Math.min(covers.length - 1, Math.round(self.progress * (covers.length - 1)));
+          if (k !== last) { last = k; num.textContent = String(k + 1).padStart(2, '0'); }
+        } } });
+      // each cover swings in on its own web as it enters the frame
+      covers.forEach((c, i) => {
+        gsap.fromTo(c, { y: i % 2 ? 60 : -60 }, { y: 0, ease: 'none',
+          scrollTrigger: { trigger: c, containerAnimation: st, start: 'left 105%', end: 'left 60%', scrub: true } });
+      });
+    }
+    // covers: lift + spider-sense lens (Motion owns hover)
+    const offs = [...document.querySelectorAll<HTMLElement>('.cover')].map((c) => coverHover(c));
+    cleanup(() => offs.forEach((f) => f()));
+
+    /* ───── reveals that mean something: panels slam, SFX pop ───── */
+    if (!R) {
+      gsap.utils.toArray<HTMLElement>('.h2').forEach((h) => {
+        const s = SplitText.create(h, { type: 'lines', mask: 'lines' });
+        gsap.from(s.lines, { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: h, start: 'top 85%' } });
+      });
+      ScrollTrigger.batch('.power', { start: 'top 92%', once: true, onEnter: (els) => gsap.fromTo(els, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', duration: 0.9, ease: 'expo.out', stagger: 0.08, clearProps: 'clipPath' }) });
+      ScrollTrigger.batch('.power__sfx', { start: 'top 80%', onEnter: (els) => gsap.from(els, { scale: 0, rotate: -40, duration: 0.5, ease: 'back.out(3)', stagger: 0.1 }) });
+      gsap.utils.toArray<HTMLElement>('.film .fp').forEach((fp) => gsap.from(fp, { clipPath: 'inset(50% 0 50% 0)', duration: 0.9, ease: 'expo.inOut', scrollTrigger: { trigger: fp, start: 'top 80%' } }));
+      gsap.from('.origin__fig', { yPercent: -60, opacity: 0, duration: 1.6, ease: 'elastic.out(1, 0.4)', scrollTrigger: { trigger: '.origin', start: 'top 70%' } });
+      gsap.from('.bubble', { scale: 0.3, opacity: 0, transformOrigin: '10% 100%', duration: 0.6, ease: 'back.out(2.5)', scrollTrigger: { trigger: '.origin', start: 'top 55%' } });
+      gsap.from('.signal__h', { scale: 1.4, opacity: 0, duration: 0.7, ease: 'expo.out', scrollTrigger: { trigger: '.signal', start: 'top 70%' } });
+    }
+  });
+</script>

@@ -1,0 +1,258 @@
+---
+import Base from '../layouts/Base.astro';
+---
+<Base title="The lab · Earth-6754" description="Working toys from Earth-6754: web physics you can pull, a halftone press, sound-effect lettering and a rift between two worlds." dimension="D-04 PRINT">
+  <section class="lab-h" aria-labelledby="lab-h">
+    <p class="caption-box">Experiments · they all work</p>
+    <h1 class="lab-h__t" id="lab-h"><span>The</span> <span class="lab-h__r">lab.</span></h1>
+    <p class="lede">Four toys built in the same universe as this site. Pull, press, shout and tear.</p>
+    <ol class="lab-h__idx">
+      <li><a href="#exp-web" data-web>01 Web physics</a></li><li><a href="#exp-press" data-web>02 Halftone press</a></li><li><a href="#exp-sfx" data-web>03 SFX lettering</a></li><li><a href="#exp-rift" data-web>04 The rift</a></li>
+    </ol>
+  </section>
+
+  <!-- 01 web physics -->
+  <section class="exp" id="exp-web" aria-labelledby="exp-web-h">
+    <header class="exp__head"><span class="exp__n">01</span><h2 class="exp__t" id="exp-web-h">Web physics</h2><p>Verlet strands with real tension. Drag to pull the web. Pull hard enough and it snaps. Double-click to re-spin.</p></header>
+    <div class="exp__stage exp__stage--web"><canvas id="web-canvas" aria-label="Interactive spider web simulation"></canvas><button class="btn btn--paper exp__btn" id="web-reset" type="button">Re-spin</button></div>
+  </section>
+
+  <!-- 02 halftone press -->
+  <section class="exp exp--paper" id="exp-press" aria-labelledby="exp-press-h">
+    <header class="exp__head"><span class="exp__n">02</span><h2 class="exp__t" id="exp-press-h">Halftone press</h2><p>The WebGL press that prints every image on this site. Move the dials, or drop your own image on it.</p></header>
+    <div class="press">
+      <div class="exp__stage exp__stage--press" id="press-drop"><canvas id="press-canvas" aria-label="Halftone print preview"></canvas><p class="press__drop">Drop an image</p></div>
+      <div class="press__ctl">
+        <label>Dot size <input type="range" id="p-dots" min="3" max="18" step="0.5" value="7" /></label>
+        <label>Misregister <input type="range" id="p-split" min="0" max="40" step="0.5" value="3" /></label>
+        <label>Plate <select id="p-img"><option value="/work/avirbhav/dancer-hero.webp">Avirbhav · dancer</option><option value="/work/avirbhav/stage-red-1100.webp">Avirbhav · stage</option><option value="/work/visual/living_1.webp">Living Lines</option><option value="/work/product/bos-dash.webp">BusinessOS</option></select></label>
+        <label class="press__file">Or choose a file <input type="file" id="p-file" accept="image/*" /></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 03 sfx -->
+  <section class="exp" id="exp-sfx" aria-labelledby="exp-sfx-h">
+    <header class="exp__head"><span class="exp__n">03</span><h2 class="exp__t" id="exp-sfx-h">SFX lettering</h2><p>Type a sound. The letterer picks the burst, the tilt and the colour. Shuffle until it hits.</p></header>
+    <div class="sfxgen">
+      <div class="sfxgen__ctl">
+        <label class="vh" for="sfx-in">Sound effect text</label>
+        <input id="sfx-in" class="sfxgen__in" maxlength="14" value="THWIP!" autocomplete="off" />
+        <button class="btn" id="sfx-go" type="button">Shuffle</button>
+      </div>
+      <div class="exp__stage exp__stage--sfx" id="sfx-stage" aria-live="polite"><div class="sfxgen__burst" id="sfx-burst"><span id="sfx-out">THWIP!</span></div></div>
+    </div>
+  </section>
+
+  <!-- 04 rift -->
+  <section class="exp exp--ink" id="exp-rift" aria-labelledby="exp-rift-h">
+    <header class="exp__head"><span class="exp__n">04</span><h2 class="exp__t" id="exp-rift-h">The rift</h2><p>Two worlds, one seam. Drag across the frame to tear from one issue into the next.</p></header>
+    <div class="exp__stage exp__stage--rift" id="rift-stage"><canvas id="rift-canvas" aria-label="Comparison between two project images"></canvas>
+      <label class="rift__lbl"><span class="vh">Rift position</span><input type="range" id="rift-r" min="0" max="1000" value="500" /></label>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .lab-h { min-height: 78svh; display: grid; align-content: end; justify-items: start; gap: 3vh; padding: calc(var(--nav-h) + 8vh) var(--pad) 8vh; background: var(--paper-2); color: var(--ink);
+    background-image: linear-gradient(rgb(74 71 64 / 0.12) 1px, transparent 1px), linear-gradient(90deg, rgb(74 71 64 / 0.12) 1px, transparent 1px); background-size: 28px 28px; }
+  .lab-h__t { font: 400 clamp(110px, 20vw, 400px)/0.8 var(--display); text-transform: uppercase; }
+  .lab-h__r { color: var(--red); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 12px 12px 0 var(--ink); }
+  .lab-h__idx { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
+  .lab-h__idx a { display: block; padding: 10px 14px; border: 3px solid var(--ink); background: var(--paper); box-shadow: 4px 4px 0 var(--ink); font: 500 12px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; text-decoration: none; }
+  .lab-h__idx a:hover { background: var(--yellow); }
+
+  .exp { padding: 14vh var(--pad); display: grid; gap: 5vh; background: var(--ink); }
+  .exp--paper { background: var(--paper); color: var(--ink); }
+  .exp--ink { background: #070608; }
+  .exp__head { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 28px; align-items: end; }
+  .exp__n { font: 400 clamp(80px, 9vw, 160px)/0.8 var(--display); color: transparent; -webkit-text-stroke: 2px currentColor; }
+  .exp__t { font: 400 clamp(52px, 6vw, 110px)/0.86 var(--display); text-transform: uppercase; }
+  .exp__head p { max-width: 44ch; color: inherit; opacity: 0.75; }
+  .exp__stage { position: relative; border: 5px solid var(--paper); box-shadow: 10px 10px 0 var(--red); overflow: hidden; }
+  .exp--paper .exp__stage { border-color: var(--ink); box-shadow: 10px 10px 0 var(--ink); }
+  .exp__stage canvas { display: block; width: 100%; height: 100%; }
+  .exp__stage--web { height: 74svh; background: radial-gradient(circle at 50% 40%, #241018, var(--ink) 70%); cursor: grab; touch-action: none; }
+  .exp__stage--web:active { cursor: grabbing; }
+  .exp__btn { position: absolute; right: 16px; bottom: 16px; }
+
+  .press { display: grid; grid-template-columns: minmax(0, 3fr) minmax(260px, 1fr); gap: 24px; align-items: start; }
+  .exp__stage--press { aspect-ratio: 16 / 10; background: var(--ink); }
+  .press__drop { position: absolute; inset: 0; display: grid; place-items: center; font: 400 48px/1 var(--display); text-transform: uppercase; color: var(--paper); background: rgb(229 32 46 / 0.75); opacity: 0; transition: opacity 0.2s; pointer-events: none; }
+  .exp__stage--press.is-over .press__drop { opacity: 1; }
+  .press__ctl { display: grid; gap: 22px; padding: 22px; border: 4px solid var(--ink); background: var(--paper-2); box-shadow: 7px 7px 0 var(--ink); }
+  .press__ctl label { display: grid; gap: 10px; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
+  .press__ctl input[type='range'] { accent-color: var(--red); }
+  .press__ctl select { font: 500 14px var(--body); padding: 8px; border: 3px solid var(--ink); background: var(--paper); }
+  .press__file input { font: 400 13px var(--body); }
+
+  .sfxgen { display: grid; gap: 22px; }
+  .sfxgen__ctl { display: flex; gap: 14px; flex-wrap: wrap; }
+  .sfxgen__in { flex: 1 1 280px; padding: 14px 16px; font: 400 32px/1 var(--display); text-transform: uppercase; background: var(--paper); color: var(--ink); border: 4px solid var(--paper); }
+  .sfxgen__in:focus { outline: 4px solid var(--yellow); outline-offset: 2px; }
+  .exp__stage--sfx { height: 62svh; display: grid; place-items: center; background: var(--b, var(--yellow)); background-image: radial-gradient(circle, rgb(11 10 12 / 0.18) 0 28%, transparent 31%); background-size: 10px 10px; }
+  .sfxgen__burst { position: relative; display: grid; place-items: center; padding: 9vh 9vw; background: var(--s, var(--paper)); border: 6px solid var(--ink); clip-path: var(--shape); filter: drop-shadow(10px 10px 0 var(--ink)); transform: rotate(var(--r, -6deg)); }
+  .sfxgen__burst span { font: 400 clamp(64px, 11vw, 200px)/0.9 var(--sfx); color: var(--f, var(--red)); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--ink); white-space: nowrap; transform: skewX(var(--k, -6deg)); }
+
+  .exp__stage--rift { aspect-ratio: 16 / 9; cursor: ew-resize; touch-action: pan-y; }
+  .rift__lbl { position: absolute; left: 16px; right: 16px; bottom: 16px; }
+  .rift__lbl input { width: 100%; accent-color: var(--red); }
+
+  @media (max-width: 900px) {
+    .exp__head { grid-template-columns: 1fr; gap: 10px; }
+    .press { grid-template-columns: 1fr; }
+  }
+</style>
+
+<script>
+  import { onPage, gsap, ScrollTrigger, SplitText, reduced } from '../scripts/core';
+  import { createPrint } from '../scripts/print';
+  import { play } from '../scripts/sound';
+  import { animate } from 'motion';
+
+  onPage(({ cleanup }) => {
+    const cv = document.getElementById('web-canvas') as HTMLCanvasElement | null;
+    if (!cv) return;
+
+    /* ── 01 web physics: verlet points + distance constraints ── */
+    {
+      const ctx = cv.getContext('2d')!;
+      type P = { x: number; y: number; px: number; py: number; pin: boolean };
+      type S = { a: P; b: P; len: number; dead: boolean };
+      let pts: P[] = [], sticks: S[] = [], W = 0, H = 0, dpr = 1;
+      const spin = () => {
+        const r = cv.getBoundingClientRect(); dpr = Math.min(devicePixelRatio, 2); W = r.width; H = r.height;
+        cv.width = W * dpr; cv.height = H * dpr;
+        pts = []; sticks = [];
+        const cx = W / 2, cy = H * 0.46, R = Math.min(W, H) * 0.46, spokes = 16, rings = 11;
+        const centre: P = { x: cx, y: cy, px: cx, py: cy, pin: false }; pts.push(centre);
+        const grid: P[][] = [];
+        for (let k = 0; k < spokes; k++) {
+          const a = (k / spokes) * Math.PI * 2, row: P[] = [];
+          for (let j = 1; j <= rings; j++) {
+            const rr = (j / rings) * R * (0.9 + Math.sin(k * 7.3) * 0.08);
+            const p: P = { x: cx + Math.cos(a) * rr, y: cy + Math.sin(a) * rr, px: 0, py: 0, pin: j === rings };
+            p.px = p.x; p.py = p.y; pts.push(p); row.push(p);
+          }
+          grid.push(row);
+        }
+        const link = (a: P, b: P) => sticks.push({ a, b, len: Math.hypot(a.x - b.x, a.y - b.y), dead: false });
+        grid.forEach((row, k) => { link(centre, row[0]); row.forEach((p, j) => { if (j) link(row[j - 1], p); link(p, grid[(k + 1) % spokes][j]); }); });
+      };
+      spin();
+      let grab: P | null = null, mx = 0, my = 0;
+      const pos = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; };
+      cv.addEventListener('pointerdown', (e) => { pos(e); cv.setPointerCapture(e.pointerId); let best = 40; grab = null; pts.forEach((p) => { const d = Math.hypot(p.x - mx, p.y - my); if (d < best && !p.pin) { best = d; grab = p; } }); if (grab) play('tick'); });
+      cv.addEventListener('pointermove', pos);
+      cv.addEventListener('pointerup', () => (grab = null));
+      cv.addEventListener('dblclick', () => { spin(); play('thwip'); });
+      document.getElementById('web-reset')!.addEventListener('click', () => { spin(); play('thwip'); });
+      addEventListener('resize', spin); cleanup(() => removeEventListener('resize', spin));
+      let raf = 0, visible = true;
+      const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting)); io.observe(cv);
+      const step = () => {
+        raf = requestAnimationFrame(step);
+        if (!visible) return;
+        for (const p of pts) { if (p.pin) continue; const vx = (p.x - p.px) * 0.985, vy = (p.y - p.py) * 0.985; p.px = p.x; p.py = p.y; p.x += vx; p.y += vy + 0.18; }
+        if (grab) { grab.x = mx; grab.y = my; }
+        for (let it = 0; it < 6; it++) for (const s of sticks) {
+          if (s.dead) continue;
+          const dx = s.b.x - s.a.x, dy = s.b.y - s.a.y, d = Math.hypot(dx, dy) || 1;
+          if (d > s.len * 3.2) { s.dead = true; play('tear'); continue; }
+          const f = ((d - s.len) / d) * 0.5;
+          if (!s.a.pin && s.a !== grab) { s.a.x += dx * f; s.a.y += dy * f; }
+          if (!s.b.pin && s.b !== grab) { s.b.x -= dx * f; s.b.y -= dy * f; }
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+        ctx.lineCap = 'round';
+        for (const s of sticks) {
+          if (s.dead) continue;
+          const t = Math.min(1, Math.hypot(s.b.x - s.a.x, s.b.y - s.a.y) / s.len - 1);
+          ctx.strokeStyle = t > 0.4 ? `rgba(229,32,46,${0.6 + t * 0.4})` : 'rgba(243,236,221,0.85)';
+          ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(s.a.x, s.a.y); ctx.lineTo(s.b.x, s.b.y); ctx.stroke();
+        }
+        if (grab) { ctx.fillStyle = '#e5202e'; ctx.beginPath(); ctx.arc(grab.x, grab.y, 7, 0, Math.PI * 2); ctx.fill(); }
+      };
+      raf = requestAnimationFrame(step);
+      cleanup(() => { cancelAnimationFrame(raf); io.disconnect(); });
+    }
+
+    /* ── 02 halftone press ── */
+    {
+      const canvas = document.getElementById('press-canvas') as HTMLCanvasElement;
+      let pr: ReturnType<typeof createPrint> | null = null;
+      const mount = (src: string) => {
+        pr?.dispose();
+        try { pr = createPrint(canvas, [src], { focus: [0.5, 0.4], dots: +(document.getElementById('p-dots') as HTMLInputElement).value }); pr.setPair(0, 0); pr.state.split = +(document.getElementById('p-split') as HTMLInputElement).value; } catch { pr = null; }
+      };
+      mount((document.getElementById('p-img') as HTMLSelectElement).value);
+      const dots = document.getElementById('p-dots') as HTMLInputElement, split = document.getElementById('p-split') as HTMLInputElement;
+      dots.addEventListener('input', () => { if (pr) { pr.state.dots = +dots.value; dispatchEvent(new Event('resize')); } });
+      split.addEventListener('input', () => { if (pr) pr.state.split = +split.value; });
+      (document.getElementById('p-img') as HTMLSelectElement).addEventListener('change', (e) => { mount((e.target as HTMLSelectElement).value); play('impact'); });
+      const useFile = (f?: File | null) => { if (!f || !f.type.startsWith('image/')) return; mount(URL.createObjectURL(f)); play('impact'); };
+      (document.getElementById('p-file') as HTMLInputElement).addEventListener('change', (e) => useFile((e.target as HTMLInputElement).files?.[0]));
+      const drop = document.getElementById('press-drop')!;
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('is-over'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('is-over'));
+      drop.addEventListener('drop', (e) => { e.preventDefault(); drop.classList.remove('is-over'); useFile(e.dataTransfer?.files[0]); });
+      cleanup(() => pr?.dispose());
+    }
+
+    /* ── 03 SFX lettering ── */
+    {
+      const shapes = [
+        'polygon(50% 0, 61% 22%, 86% 8%, 80% 34%, 100% 44%, 80% 58%, 94% 84%, 66% 78%, 56% 100%, 44% 80%, 20% 96%, 22% 70%, 0 60%, 18% 44%, 4% 18%, 32% 24%)',
+        'polygon(0 12%, 100% 0, 92% 100%, 6% 88%)',
+        'polygon(8% 0, 100% 10%, 90% 70%, 100% 100%, 60% 86%, 0 96%, 6% 40%)',
+        'polygon(50% 0, 100% 50%, 50% 100%, 0 50%)',
+        'ellipse(50% 46% at 50% 50%)',
+      ];
+      const pal = [['#ffe600', '#e5202e', '#f3ecdd'], ['#1f4fff', '#ffe600', '#e5202e'], ['#e5202e', '#f3ecdd', '#ffe600'], ['#0b0a0c', '#ffe600', '#e5202e'], ['#f3ecdd', '#1f4fff', '#ffe600']];
+      const stage = document.getElementById('sfx-stage')!, burst = document.getElementById('sfx-burst')!, out = document.getElementById('sfx-out')!, inp = document.getElementById('sfx-in') as HTMLInputElement;
+      const shuffle = () => {
+        const [b, f, s] = pal[Math.floor(Math.random() * pal.length)];
+        stage.style.setProperty('--b', b); burst.style.setProperty('--f', f); burst.style.setProperty('--s', s);
+        burst.style.setProperty('--shape', shapes[Math.floor(Math.random() * shapes.length)]);
+        burst.style.setProperty('--r', `${(Math.random() * 16 - 8).toFixed(1)}deg`); burst.style.setProperty('--k', `${(Math.random() * 16 - 10).toFixed(1)}deg`);
+        out.textContent = (inp.value || 'POW!').toUpperCase();
+        if (!reduced()) animate(burst, { scale: [0.4, 1.08, 1] }, { duration: 0.45, ease: [0.2, 0.9, 0.3, 1.3] });
+        play('impact');
+      };
+      document.getElementById('sfx-go')!.addEventListener('click', shuffle);
+      inp.addEventListener('input', () => (out.textContent = (inp.value || 'POW!').toUpperCase()));
+      inp.addEventListener('keydown', (e) => e.key === 'Enter' && shuffle());
+      burst.style.setProperty('--shape', shapes[0]);
+    }
+
+    /* ── 04 the rift: the comic wipe from the leap, driven by hand ── */
+    {
+      const canvas = document.getElementById('rift-canvas') as HTMLCanvasElement;
+      const range = document.getElementById('rift-r') as HTMLInputElement;
+      let pr: ReturnType<typeof createPrint> | null = null;
+      try { pr = createPrint(canvas, ['/work/avirbhav/stage-red-1100.webp', '/work/visual/living_1.webp'], { focus: [0.5, 0.5], dots: 6 }); pr.setPair(0, 1); } catch {}
+      const set = (v: number) => { if (!pr) return; pr.state.mix = v; range.value = String(Math.round(v * 1000)); };
+      set(0.5);
+      range.addEventListener('input', () => set(+range.value / 1000));
+      const stage = document.getElementById('rift-stage')!;
+      let down = false, last = 0;
+      stage.addEventListener('pointerdown', (e) => { if ((e.target as HTMLElement).tagName === 'INPUT') return; down = true; });
+      addEventListener('pointerup', () => (down = false));
+      stage.addEventListener('pointermove', (e) => {
+        if (!down) return;
+        const r = stage.getBoundingClientRect();
+        const v = ((e.clientX - r.left) / r.width) * 0.62 + ((e.clientY - r.top) / r.height) * 0.38;
+        set(Math.max(0, Math.min(1, v)));
+        const t = performance.now(); if (t - last > 300) { last = t; play('rift'); }
+      });
+      cleanup(() => pr?.dispose());
+    }
+
+    if (!reduced()) {
+      const sp = SplitText.create('.lab-h__t > span', { type: 'chars' });
+      cleanup(() => sp.revert());
+      gsap.from(sp.chars, { yPercent: 110, rotate: -10, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.04, delay: 0.2 });
+      ScrollTrigger.batch('.exp__head, .exp__stage, .press__ctl', { start: 'top 88%', once: true, onEnter: (els) => gsap.from(els, { y: 70, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 }) });
+    }
+  });
+</script>

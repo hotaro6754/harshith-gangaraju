@@ -1,0 +1,61 @@
+---
+import Base from '../layouts/Base.astro';
+import Emblem from '../components/Emblem.astro';
+---
+<Base title="Wrong universe · 404 · Earth-6754" description="This page belongs to a different universe." dimension="D-03 SKETCH">
+  <section class="wu" aria-labelledby="wu-h">
+    <div class="wu__a" id="wu-a" aria-hidden="true"></div>
+    <div class="wu__b" id="wu-b" aria-hidden="true"></div>
+    <svg class="wu__web" id="wu-web" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+    <div class="wu__copy">
+      <p class="caption-box">Error · Earth-404</p>
+      <h1 class="wu__h" id="wu-h"><span class="wu__n" data-text="404">404</span><span>Wrong universe.</span></h1>
+      <p class="lede">The page you swung toward exists in a different dimension, or never existed at all. The web still holds; take it home.</p>
+      <div class="wu__cta"><a class="btn" href="/">Back to Earth-6754</a><a class="btn btn--paper" href="/work">Read the issues</a></div>
+    </div>
+    <span class="wu__spider" aria-hidden="true"><svg class="wu__line" viewBox="0 0 10 600" preserveAspectRatio="none"><path d="M5 0 V600" /></svg><Emblem /></span>
+  </section>
+</Base>
+
+<style>
+  .wu { position: relative; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--nav-h) + 6vh) var(--pad) 10vh; overflow: hidden; background: var(--ink); }
+  .wu__a, .wu__b { position: absolute; left: 0; right: 0; bottom: 0; height: 60vh; }
+  .wu__a :global(svg), .wu__b :global(svg) { width: 100%; height: 100%; display: block; }
+  .wu__b { clip-path: polygon(58% 0, 100% 0, 100% 100%, 44% 100%, 50% 62%, 41% 44%, 53% 20%); }
+  .wu__b::before { content: ''; position: absolute; inset: 0; background: linear-gradient(#1f4fff, #0b1440); z-index: -1; }
+  .wu__web { position: absolute; left: 50%; top: 50%; width: 90vmin; height: 90vmin; translate: -50% -50%; opacity: 0.35; pointer-events: none; }
+  .wu__web :global(path) { fill: none; stroke: var(--paper); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .wu__copy { position: relative; z-index: 2; display: grid; gap: 3vh; justify-items: start; }
+  .wu__h { display: flex; flex-direction: column; font: 400 clamp(54px, 7vw, 130px)/0.86 var(--display); text-transform: uppercase; }
+  .wu__n { position: relative; font-size: clamp(160px, 26vw, 520px); line-height: 0.8; color: var(--red); -webkit-text-stroke: 5px var(--ink); paint-order: stroke fill; text-shadow: 12px 12px 0 var(--paper); }
+  .wu__cta { display: flex; gap: 14px; flex-wrap: wrap; }
+  .wu__spider { position: absolute; z-index: 3; right: 14vw; top: 0; display: grid; justify-items: center; font-size: clamp(70px, 8vw, 130px); color: var(--paper); transform-origin: 50% 0; }
+  .wu__line { width: 6px; height: 40vh; }
+  .wu__line path { stroke: var(--paper); stroke-width: 2; vector-effect: non-scaling-stroke; }
+</style>
+
+<script>
+  import { onPage, gsap, reduced } from '../scripts/core';
+  import { skyline } from '../scripts/art';
+  import { radialWeb } from '../scripts/webs';
+  import { play } from '../scripts/sound';
+  onPage(({ cleanup }) => {
+    const a = document.getElementById('wu-a');
+    if (!a) return;
+    const fit = (svg: string) => svg.replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"');
+    a.innerHTML = fit(skyline(1600, 600, { seed: 404, layers: [{ fill: '#3a0a12', minH: 220, maxH: 480, density: 1 }, { fill: '#160608', minH: 120, maxH: 320, density: 1.2, win: '#e5202e' }] }));
+    document.getElementById('wu-b')!.innerHTML = fit(skyline(1600, 600, { seed: 6754, layers: [{ fill: '#18307a', minH: 240, maxH: 500, density: 0.9 }, { fill: '#0b1440', minH: 140, maxH: 340, density: 1.1, win: '#ffe600' }] }));
+    const w = radialWeb(500, 500, 480, { spokes: 12, rings: 7, seed: 404, torn: 0.35 });
+    document.getElementById('wu-web')!.innerHTML = [...w.spokes, ...w.rings].map((d) => `<path d="${d}"/>`).join('');
+    if (reduced()) return;
+    play('rift');
+    gsap.timeline()
+      .fromTo('#wu-web path', { drawSVG: '0%' }, { drawSVG: '100%', duration: 1, ease: 'power3.out', stagger: { each: 0.015, from: 'random' } }, 0)
+      .from('.wu__b', { clipPath: 'polygon(100% 0, 100% 0, 100% 100%, 100% 100%, 100% 62%, 100% 44%, 100% 20%)', duration: 1.1, ease: 'expo.inOut' }, 0.1)
+      .from('.wu__n', { yPercent: -60, opacity: 0, duration: 0.9, ease: 'bounce.out' }, 0.2)
+      .from('.wu__copy > *:not(.wu__h), .wu__h > span:last-child', { y: 30, opacity: 0, duration: 0.7, ease: 'expo.out', stagger: 0.08 }, 0.5)
+      .from('.wu__spider', { yPercent: -120, duration: 1.4, ease: 'elastic.out(1, 0.4)' }, 0.4);
+    const swing = gsap.to('.wu__spider', { rotate: 6, duration: 2.4, ease: 'sine.inOut', yoyo: true, repeat: -1, startAt: { rotate: -6 } });
+    cleanup(() => swing.kill());
+  });
+</script>

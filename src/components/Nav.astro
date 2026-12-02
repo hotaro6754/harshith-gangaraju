@@ -1,0 +1,177 @@
+---
+import Emblem from './Emblem.astro';
+const links = [
+  { href: '/', n: '00', label: 'Home', note: 'The leap', bg: '/art/moves.jpg' },
+  { href: '/work', n: '01', label: 'Work', note: 'Seven issues', bg: '/art/layer.jpg' },
+  { href: '/about', n: '02', label: 'About', note: 'Origin story', bg: '/art/looks.jpg' },
+  { href: '/experiments', n: '03', label: 'Experiments', note: 'The lab', bg: '/art/runs.jpg' },
+  { href: '/contact', n: '04', label: 'Contact', note: 'Send a signal', bg: '/art/inverted.jpg' },
+];
+---
+<header class="nav" id="nav" transition:persist>
+  <a class="nav__brand" href="/" aria-label="Harshith Gangaraju, home">
+    <span class="nav__mark"><Emblem /></span>
+    <span class="nav__name">Harshith<br />Gangaraju</span>
+  </a>
+  <nav class="nav__tabs" aria-label="Primary">
+    {links.slice(1).map((l) => <a class="nav__tab" href={l.href} data-nav={l.href}><i>{l.n}</i><span>{l.label}</span></a>)}
+  </nav>
+  <div class="nav__tools">
+    <button class="nav__sound" id="sound-btn" type="button" aria-pressed="false" aria-label="Sound effects">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" /><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7" /><path class="w2" d="M18 6a8.5 8.5 0 0 1 0 12" /></svg>
+      <span id="sound-label">SFX off</span>
+    </button>
+    <button class="nav__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
+      <span class="nav__burger" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
+    <div class="menu__grid">
+      {links.map((l, i) => (
+        <a class={`mpanel mpanel--${i}`} href={l.href} data-nav={l.href} style={`--bg:url(${l.bg})`}>
+          <span class="mpanel__art" aria-hidden="true"></span>
+          <span class="mpanel__n">{l.n}</span>
+          <span class="mpanel__t">{l.label}</span>
+          <span class="mpanel__note">{l.note}</span>
+        </a>
+      ))}
+      <div class="mpanel mpanel--meta">
+        <p class="meta">EARTH-6754 · issue in progress</p>
+        <p><a class="link-u" href="https://github.com/hotaro6754" rel="noopener">GitHub ↗</a></p>
+        <label class="vol"><span class="meta">Volume</span><input type="range" min="0" max="1" step="0.05" id="vol" /></label>
+      </div>
+    </div>
+    <button class="menu__close" id="menu-close" type="button" aria-label="Close menu">✕</button>
+  </div>
+</header>
+
+<style>
+  .nav { position: fixed; inset: 0 0 auto; z-index: 800; height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 var(--pad); pointer-events: none; }
+  .nav > * { pointer-events: auto; }
+  .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+  .nav__mark { font-size: 34px; color: var(--red); display: grid; place-items: center; width: 46px; height: 46px; background: var(--ink); border: 3px solid var(--paper); box-shadow: 3px 3px 0 var(--red); }
+  .nav__name { font: 400 15px/0.95 var(--display); text-transform: uppercase; letter-spacing: 0.04em; text-shadow: 0 0 12px rgb(0 0 0 / 0.6); }
+  .nav__tabs { display: flex; gap: 8px; }
+  .nav__tab { display: flex; align-items: baseline; gap: 7px; padding: 8px 12px 7px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); text-decoration: none; font: 400 15px/1 var(--display); text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 3px 3px 0 var(--ink); transform: rotate(var(--r, 0deg)); }
+  .nav__tab:nth-child(1) { --r: -1.5deg; } .nav__tab:nth-child(2) { --r: 1deg; } .nav__tab:nth-child(3) { --r: -0.8deg; } .nav__tab:nth-child(4) { --r: 1.4deg; }
+  .nav__tab i { font: 500 9px/1 var(--mono); font-style: normal; color: var(--red); }
+  .nav__tab[aria-current='page'] { background: var(--red); color: var(--paper); }
+  .nav__tab[aria-current='page'] i { color: var(--yellow); }
+  .nav__tools { display: flex; gap: 8px; }
+  .nav__sound, .nav__menu { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; background: var(--ink); border: 3px solid var(--paper); color: var(--paper); cursor: pointer; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--red); }
+  .nav__sound svg { width: 20px; height: 20px; }
+  .nav__sound svg path:not(:first-child) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: 0.25; }
+  :global(html[data-sound='on']) .nav__sound { background: var(--red); }
+  :global(html[data-sound='on']) .nav__sound svg path:not(:first-child) { opacity: 1; }
+  .nav__burger { display: grid; gap: 4px; width: 18px; }
+  .nav__burger i { height: 2px; background: currentColor; display: block; }
+  .nav__burger i:nth-child(2) { width: 70%; }
+
+  .menu { position: fixed; inset: 0; z-index: 900; background: rgb(11 10 12 / 0.94); padding: calc(var(--nav-h) + 10px) var(--pad) 24px; }
+  .menu[hidden] { display: none; }
+  .menu__grid { height: 100%; display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
+  .mpanel { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; border: 4px solid var(--paper); background: var(--ink-2); color: var(--paper); text-decoration: none; overflow: hidden; box-shadow: 7px 7px 0 var(--red); }
+  .mpanel--0 { grid-row: span 2; }
+  .mpanel__art { position: absolute; inset: 0; background: var(--bg) center / cover; filter: saturate(1.2) contrast(1.05); opacity: 0.55; transition: opacity 0.4s; }
+  .mpanel__art::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgb(11 10 12 / 0.7) 0 30%, transparent 33%); background-size: 6px 6px; }
+  .mpanel:hover .mpanel__art, .mpanel:focus-visible .mpanel__art { opacity: 0.9; }
+  .mpanel__n { position: absolute; top: 14px; left: 16px; font: 500 12px/1 var(--mono); background: var(--yellow); color: var(--ink); padding: 5px 7px; border: 2px solid var(--ink); }
+  .mpanel__t { position: relative; font: 400 clamp(48px, 7vw, 120px)/0.85 var(--display); text-transform: uppercase; text-shadow: 4px 4px 0 var(--ink); }
+  .mpanel__note { position: relative; margin-top: 8px; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+  .mpanel[aria-current='page'] { border-color: var(--red); box-shadow: 7px 7px 0 var(--paper); }
+  .mpanel--meta { justify-content: space-between; gap: 14px; background: var(--paper); color: var(--ink); border-color: var(--ink); box-shadow: 7px 7px 0 var(--red); }
+  .vol { display: grid; gap: 8px; }
+  .vol input { accent-color: var(--red); width: 100%; }
+  .menu__close { position: absolute; top: 12px; right: var(--pad); width: 46px; height: 46px; background: var(--red); color: var(--paper); border: 3px solid var(--paper); font-size: 20px; cursor: pointer; }
+
+  @media (max-width: 860px) {
+    .nav__tabs { display: none; }
+    .nav__sound span { display: none; }
+    .menu__grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; grid-auto-rows: minmax(120px, 1fr); overflow-y: auto; }
+    .mpanel--0 { grid-row: auto; grid-column: span 2; }
+    .mpanel--meta { grid-column: span 2; }
+  }
+</style>
+
+<script>
+  import { animate } from 'motion';
+  import { isOn, setOn, setVolume, volume, play } from '../scripts/sound';
+  import { lenis } from '../scripts/core';
+
+  const nav = document.getElementById('nav')!;
+  const menu = document.getElementById('menu')!;
+  const btn = document.getElementById('menu-btn')!;
+  const close = document.getElementById('menu-close')!;
+  const sbtn = document.getElementById('sound-btn')!;
+  const slabel = document.getElementById('sound-label')!;
+  const vol = document.getElementById('vol') as HTMLInputElement;
+  const spring = { type: 'spring' as const, stiffness: 520, damping: 30 };
+
+  // sound toggle (off by default, persists)
+  const renderSound = () => { const on = isOn(); sbtn.setAttribute('aria-pressed', String(on)); slabel.textContent = on ? 'SFX on' : 'SFX off'; document.documentElement.dataset.sound = on ? 'on' : 'off'; };
+  renderSound();
+  sbtn.addEventListener('click', () => { setOn(!isOn()); renderSound(); animate(sbtn, { scale: [1, 0.9, 1] }, { duration: 0.3 }); });
+  vol.value = String(volume());
+  vol.addEventListener('input', () => setVolume(Number(vol.value)));
+
+  // active route
+  const mark = () => {
+    const path = location.pathname.replace(/\/$/, '') || '/';
+    document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => {
+      const h = a.dataset.nav!;
+      const on = h === '/' ? path === '/' : path === h || path.startsWith(h + '/');
+      on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
+    });
+  };
+  document.addEventListener('astro:page-load', mark);
+
+  // scroll-aware: tuck away on the way down, return on the way up
+  let lastY = scrollY, hidden = false;
+  addEventListener('scroll', () => {
+    const y = scrollY, down = y > lastY && y > 160;
+    if (down !== hidden && menu.hidden) { hidden = down; animate(nav, { y: down ? -90 : 0 }, spring); }
+    lastY = y;
+  }, { passive: true });
+
+  // menu: comic panels slam in (Motion owns the menu)
+  let lastFocus: Element | null = null;
+  const panels = () => [...menu.querySelectorAll<HTMLElement>('.mpanel')];
+  function open() {
+    lastFocus = document.activeElement;
+    menu.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    lenis()?.stop();
+    play('swing');
+    animate(menu, { opacity: [0, 1] }, { duration: 0.2 });
+    panels().forEach((p, i) => animate(p, { y: ['-120%', '0%'], rotate: [i % 2 ? 6 : -6, i % 2 ? 0.6 : -0.6] }, { ...spring, delay: 0.04 * i }));
+    (menu.querySelector('a') as HTMLElement).focus();
+  }
+  async function shut() {
+    if (menu.hidden) return;
+    btn.setAttribute('aria-expanded', 'false');
+    await Promise.all(panels().map((p, i) => animate(p, { y: '120%', rotate: i % 2 ? -4 : 4 }, { duration: 0.32, ease: [0.7, 0, 0.84, 0], delay: 0.025 * i }).finished));
+    menu.hidden = true;
+    lenis()?.start();
+    (lastFocus as HTMLElement | null)?.focus?.();
+  }
+  btn.addEventListener('click', open);
+  close.addEventListener('click', shut);
+  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) shut(); });
+  addEventListener('keydown', (e) => {
+    if (menu.hidden) return;
+    if (e.key === 'Escape') shut();
+    if (e.key === 'Tab') {
+      const f = [...menu.querySelectorAll<HTMLElement>('a, button, input')];
+      const first = f[0], last = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+
+  // hover: tabs wobble like stickers (Motion)
+  document.querySelectorAll<HTMLElement>('.nav__tab').forEach((t) => {
+    t.addEventListener('pointerenter', () => animate(t, { y: -3, rotate: 0 }, spring));
+    t.addEventListener('pointerleave', () => animate(t, { y: 0, rotate: parseFloat(getComputedStyle(t).getPropertyValue('--r')) || 0 }, spring));
+  });
+</script>

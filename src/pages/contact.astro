@@ -1,0 +1,158 @@
+---
+import Base from '../layouts/Base.astro';
+import Emblem from '../components/Emblem.astro';
+// Delivery is configured at build time, never hard-coded:
+//   PUBLIC_FORM_ENDPOINT  → POST JSON to a form service (Formspree, Basin, your own API)
+//   PUBLIC_CONTACT_EMAIL  → fall back to opening the visitor's mail app
+// With neither set, the form says so honestly and offers to copy the message.
+const endpoint = import.meta.env.PUBLIC_FORM_ENDPOINT ?? '';
+const email = import.meta.env.PUBLIC_CONTACT_EMAIL ?? '';
+const kinds = ['Brand film', 'Art direction', 'Website / interface', 'Product build', 'Something else'];
+---
+<Base title="Contact · Send a signal · Earth-6754" description="Send a signal to Earth-6754: films, art direction, interfaces and product builds." dimension="D-02 SIGNAL">
+  <section class="ct">
+    <div class="ct__side">
+      <span class="ct__beacon" aria-hidden="true"><i></i><i></i><i></i><Emblem /></span>
+      <p class="caption-box">Signal tower · Earth-6754</p>
+      <h1 class="ct__h"><span>Send a</span><span class="ct__r">signal.</span></h1>
+      <p class="lede">Films, art direction, interfaces or a whole product. Tell me what the city needs; I answer every signal.</p>
+      <ul class="ct__alt">
+        <li><a href="https://github.com/hotaro6754" rel="noopener" data-web>GitHub ↗</a></li>
+        {email && <li><a href={`mailto:${email}`} data-web>Email ↗</a></li>}
+      </ul>
+    </div>
+
+    <form class="sig" id="sig" novalidate data-endpoint={endpoint} data-email={email}>
+      <fieldset class="sig__kinds">
+        <legend>What are we making?</legend>
+        {kinds.map((k, i) => <label class="chip"><input type="radio" name="kind" value={k} checked={i === 0} /><span>{k}</span></label>)}
+      </fieldset>
+      <div class="sig__row">
+        <label class="fld"><span>Your name</span><input name="name" autocomplete="name" required maxlength="80" /><em class="fld__err" aria-live="polite"></em></label>
+        <label class="fld"><span>Your email</span><input name="email" type="email" autocomplete="email" required maxlength="120" /><em class="fld__err" aria-live="polite"></em></label>
+      </div>
+      <label class="fld"><span>The signal</span><textarea name="message" rows="6" required minlength="20" maxlength="4000" placeholder="What is it, who is it for, and when does it need to fly?"></textarea><em class="fld__err" aria-live="polite"></em></label>
+      <input class="sig__hp" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" />
+      <div class="sig__foot">
+        <button class="btn sig__btn" type="submit"><span class="sig__lbl">Fire the signal</span></button>
+        <p class="sig__status" id="sig-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="sig__done" id="sig-done" hidden>
+        <p class="sfx">THWIP!</p>
+        <h2>Signal received.</h2>
+        <p id="sig-done-p">Thanks. You’ll hear back soon.</p>
+      </div>
+    </form>
+  </section>
+</Base>
+
+<style>
+  .ct { min-height: 100svh; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 5vw; align-items: center; padding: calc(var(--nav-h) + 8vh) var(--pad) 12vh; background: var(--ink); position: relative; overflow: hidden; }
+  .ct::before { content: ''; position: absolute; inset: 0; background: repeating-radial-gradient(circle at 12% 30%, transparent 0 60px, rgb(229 32 46 / 0.08) 60px 62px); pointer-events: none; }
+  .ct__side { position: relative; display: grid; gap: 3vh; justify-items: start; }
+  .ct__beacon { position: relative; display: grid; place-items: center; width: 120px; height: 120px; font-size: 64px; color: var(--red); }
+  .ct__beacon i { position: absolute; inset: 0; border-radius: 50%; border: 2px solid var(--red); animation: beacon 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite; opacity: 0; }
+  .ct__beacon i:nth-child(2) { animation-delay: 0.85s; } .ct__beacon i:nth-child(3) { animation-delay: 1.7s; }
+  @keyframes beacon { 0% { scale: 0.4; opacity: 0.9; } 100% { scale: 2.6; opacity: 0; } }
+  .ct__h { font: 400 clamp(80px, 10vw, 200px)/0.82 var(--display); text-transform: uppercase; display: flex; flex-direction: column; }
+  .ct__r { color: var(--red); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 9px 9px 0 var(--paper); }
+  .ct__alt { list-style: none; padding: 0; display: flex; gap: 18px; font: 500 13px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; }
+  .ct__alt a { text-decoration: none; border-bottom: 2px solid var(--red); padding-bottom: 4px; }
+
+  .sig { position: relative; display: grid; gap: 22px; padding: clamp(22px, 3vw, 40px); background: var(--paper); color: var(--ink); border: 6px solid var(--ink); box-shadow: 14px 14px 0 var(--red); }
+  .sig__kinds { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sig__kinds legend { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 12px; }
+  .chip { position: relative; cursor: pointer; }
+  .chip input { position: absolute; opacity: 0; pointer-events: none; }
+  .chip span { display: block; padding: 10px 13px; border: 3px solid var(--ink); background: var(--paper-2); font: 500 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--ink); transition: transform 0.2s, background 0.2s; }
+  .chip input:checked + span { background: var(--yellow); transform: translate(-2px, -2px); box-shadow: 5px 5px 0 var(--ink); }
+  .chip input:focus-visible + span { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .sig__row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .fld { display: grid; gap: 8px; }
+  .fld > span { font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+  .fld input, .fld textarea { width: 100%; padding: 13px 14px; font: 400 17px/1.4 var(--body); color: var(--ink); background: #fff; border: 3px solid var(--ink); border-radius: 0; resize: vertical; }
+  .fld input:focus, .fld textarea:focus { outline: none; box-shadow: 5px 5px 0 var(--blue); }
+  .fld.is-bad input, .fld.is-bad textarea { border-color: var(--red); box-shadow: 5px 5px 0 var(--red); }
+  .fld__err { font: 500 12px/1.3 var(--mono); font-style: normal; color: var(--red); min-height: 1.3em; }
+  .sig__hp { position: absolute; left: -9999px; width: 1px; height: 1px; }
+  .sig__foot { display: flex; flex-wrap: wrap; gap: 18px; align-items: center; }
+  .sig__btn { font-size: 24px; padding: 18px 26px; }
+  .sig__btn[disabled] { opacity: 0.7; cursor: progress; }
+  .sig.is-sending .sig__lbl::after { content: '…'; }
+  .sig__status { font: 500 13px/1.4 var(--mono); max-width: 46ch; }
+  .sig__status.is-err { color: var(--red); }
+  .sig__done { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 30px; background: var(--yellow); }
+  .sig__done .sfx { font-size: clamp(64px, 8vw, 130px); }
+  .sig__done h2 { font: 400 clamp(40px, 4vw, 70px)/0.9 var(--display); text-transform: uppercase; }
+  @media (max-width: 900px) { .ct { grid-template-columns: 1fr; } .sig__row { grid-template-columns: 1fr; } }
+</style>
+
+<script>
+  import { onPage, gsap, SplitText, reduced } from '../scripts/core';
+  import { play } from '../scripts/sound';
+  onPage(({ cleanup }) => {
+    const form = document.getElementById('sig') as HTMLFormElement | null;
+    if (!form) return;
+    const status = document.getElementById('sig-status')!;
+    const btn = form.querySelector<HTMLButtonElement>('.sig__btn')!;
+    const field = (n: string) => form.elements.namedItem(n) as HTMLInputElement | HTMLTextAreaElement;
+    const rules: Record<string, (v: string) => string> = {
+      name: (v) => (v.trim().length < 2 ? 'Tell me what to call you.' : ''),
+      email: (v) => (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim()) ? '' : 'That email won’t reach you. Check it?'),
+      message: (v) => (v.trim().length < 20 ? `A little more detail, please (${v.trim().length}/20).` : ''),
+    };
+    const check = (n: string) => {
+      const el = field(n), msg = rules[n](el.value), wrap = el.closest('.fld')!;
+      wrap.classList.toggle('is-bad', !!msg); (wrap.querySelector('.fld__err') as HTMLElement).textContent = msg;
+      el.setAttribute('aria-invalid', String(!!msg));
+      return !msg;
+    };
+    Object.keys(rules).forEach((n) => field(n).addEventListener('blur', () => check(n)));
+    form.querySelectorAll('.chip input').forEach((c) => c.addEventListener('change', () => play('tick')));
+
+    const done = (text: string) => {
+      const d = document.getElementById('sig-done')!;
+      document.getElementById('sig-done-p')!.textContent = text;
+      d.hidden = false; play('success');
+      if (!reduced()) gsap.from(d, { clipPath: 'circle(0% at 50% 100%)', duration: 0.8, ease: 'expo.out' });
+    };
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      status.textContent = ''; status.classList.remove('is-err');
+      const ok = Object.keys(rules).map(check).every(Boolean);
+      if (!ok) { play('impact'); if (!reduced()) gsap.fromTo(form, { x: -10 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' }); (form.querySelector('[aria-invalid="true"]') as HTMLElement)?.focus(); return; }
+      if ((form.elements.namedItem('company') as HTMLInputElement).value) return; // bot
+      const data = { kind: (form.querySelector('input[name="kind"]:checked') as HTMLInputElement).value, name: field('name').value.trim(), email: field('email').value.trim(), message: field('message').value.trim() };
+      const endpoint = form.dataset.endpoint, to = form.dataset.email;
+      if (endpoint) {
+        btn.disabled = true; form.classList.add('is-sending'); play('thwip');
+        try {
+          const r = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(data) });
+          if (!r.ok) throw new Error(String(r.status));
+          done('Thanks, ' + data.name.split(' ')[0] + '. You’ll hear back soon.');
+        } catch {
+          status.textContent = 'The signal didn’t get through. Try again, or use GitHub on the left.'; status.classList.add('is-err'); play('impact');
+        } finally { btn.disabled = false; form.classList.remove('is-sending'); }
+        return;
+      }
+      const body = `${data.message}\n\n— ${data.name} (${data.email})`;
+      if (to) {
+        location.href = `mailto:${to}?subject=${encodeURIComponent('Signal: ' + data.kind)}&body=${encodeURIComponent(body)}`;
+        done('Your mail app should open with the message ready to send.');
+        return;
+      }
+      try { await navigator.clipboard.writeText(`Signal: ${data.kind}\n\n${body}`); status.textContent = 'This site has no inbox wired up yet, so your message was copied. Paste it into a GitHub message or issue.'; }
+      catch { status.textContent = 'This site has no inbox wired up yet. Please reach out on GitHub.'; }
+      status.classList.add('is-err');
+    });
+
+    if (!reduced()) {
+      const sp = SplitText.create('.ct__h > span', { type: 'chars' });
+      cleanup(() => sp.revert());
+      gsap.timeline({ delay: 0.15 })
+        .from(sp.chars, { yPercent: 110, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.03 })
+        .from('.sig', { y: 80, rotate: 2, opacity: 0, duration: 1, ease: 'expo.out' }, 0.1)
+        .from('.ct__beacon', { scale: 0, duration: 0.7, ease: 'back.out(2.4)' }, 0.3);
+    }
+  });
+</script>

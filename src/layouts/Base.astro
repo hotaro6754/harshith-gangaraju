@@ -1,0 +1,72 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import '../styles/global.css';
+import Preloader from '../components/Preloader.astro';
+import Nav from '../components/Nav.astro';
+import Shell from '../components/Shell.astro';
+import Footer from '../components/Footer.astro';
+
+interface Props { title?: string; description?: string; dimension?: string; acc?: string; footer?: boolean; image?: string }
+const {
+  title = 'Harshith Gangaraju · Earth-6754',
+  description = 'Multidisciplinary designer and creative developer: motion design, art direction, interfaces and the systems underneath them.',
+  dimension = 'D-01 INK',
+  acc = '#e5202e',
+  footer = true,
+  image = '/art/hero.jpg',
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://harshith.qyverix.in').href;
+const ogImage = image ? new URL(image, Astro.site ?? 'https://harshith.qyverix.in').href : undefined;
+const person = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: 'Harshith Gangaraju',
+  alternateName: ['hotaro6754', 'harshith6754'],
+  url: 'https://harshith.qyverix.in/',
+  jobTitle: 'CTO',
+  worksFor: { '@type': 'Organization', name: 'Qyverix', url: 'https://qyverix.in' },
+  knowsAbout: ['Motion design', 'Art direction', 'Interface design', 'Creative development', 'Full-stack engineering', 'Security tooling'],
+  sameAs: ['https://github.com/hotaro6754'],
+  address: { '@type': 'PostalAddress', addressLocality: 'Visakhapatnam', addressCountry: 'IN' },
+};
+---
+<!doctype html>
+<html lang="en" data-dimension={dimension} style={`--acc:${acc}`}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0b0a0c" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Harshith Gangaraju" />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    <link rel="sitemap" href="/sitemap.xml" />
+    <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/art/hero.jpg" />
+    <ClientRouter fallback="none" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <Preloader />
+    <Nav />
+    <Shell />
+    <main id="main" transition:animate="none">
+      <slot />
+    </main>
+    {footer && <Footer />}
+    <script>
+      import '../scripts/shell';
+    </script>
+  </body>
+</html>

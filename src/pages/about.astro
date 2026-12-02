@@ -1,0 +1,156 @@
+---
+import Base from '../layouts/Base.astro';
+import Emblem from '../components/Emblem.astro';
+const panels = [
+  { n: '01', place: 'Visakhapatnam · 17.69° N', h: 'A city by the sea.', d: 'Where the work is made. The coordinates are printed on every page of this universe.', tone: 'ink' },
+  { n: '02', place: 'Lendi Institute', h: 'The campus became the first client.', d: 'A QR gate and registration platform for Avirbhav 2K26, and IdeaSpace, so student ideas stop dying in group chats.', tone: 'paper' },
+  { n: '03', place: 'Security & AI', h: 'Then the tools that judge.', d: 'CyberOS for multi-surface fraud investigation, an OffSec AI mentor, and ZeroSlop: a method against vibe-coded slop.', tone: 'blue' },
+  { n: '04', place: 'Ten days in November', h: 'Three films, directed.', d: 'RCMExcel, the Qyverix brand film and the BusinessOS launch: boards, transition studies, cue sheets, cut after cut.', tone: 'yellow' },
+  { n: '05', place: 'Showrooms & brands', h: 'One hue per world.', d: 'Living Lines and Bandhan Ceramics: art direction that lets the product stay in the room.', tone: 'paper' },
+  { n: '06', place: 'Now', h: 'CTO at Qyverix.', d: 'The studio behind Websites, CMS, Cloud, Mail, Learn and BusinessOS, and the films that introduce them.', tone: 'red' },
+];
+const rules = [
+  ['One hue per world', 'Every project gets one accent and a voice; restraint is the style.'],
+  ['Boards before frames', 'Nothing animates until it has been drawn, timed and argued with.'],
+  ['Every claim traced', 'If a film says the product does it, a line of code says so too.'],
+  ['No slop', 'If it could belong to anyone, it is not finished.'],
+];
+const belt = [
+  ['Motion', ['GSAP', 'Motion', 'HyperFrames', 'Storyboards', 'Sound design']],
+  ['Direction', ['Art direction', 'Identity', 'Typography', 'Figma']],
+  ['Interface', ['Astro', 'Next.js', 'React', 'WebGL / GLSL', 'Three.js', 'Lenis']],
+  ['Systems', ['NestJS', 'Prisma', 'PHP', 'FastAPI', 'MySQL / MongoDB', 'Docker']],
+];
+---
+<Base title="About · Origin story · Earth-6754" description="Harshith Gangaraju: designer, director and developer from Visakhapatnam. CTO at Qyverix." dimension="D-01 INK">
+  <section class="oh" aria-labelledby="oh-h">
+    <div class="oh__city" id="about-city" aria-hidden="true"></div>
+    <svg class="oh__web" id="about-web" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
+    <div class="oh__copy">
+      <p class="caption-box">Earth-6754 · Origin story</p>
+      <h1 class="oh__h" id="oh-h"><span>Every hero</span><span class="oh__r">has a city.</span></h1>
+      <p class="bubble oh__b">Hey. I’m Harshith. I direct films, design interfaces and build the systems under them, from a QR gate for a whole department to a 4K launch film.</p>
+    </div>
+    <span class="oh__mark" aria-hidden="true"><Emblem /></span>
+  </section>
+
+  <section class="page-sec book" aria-label="The story so far">
+    <div class="book__grid">
+      {panels.map((p, i) => (
+        <article class={`bp bp--${i} bp--${p.tone}`}>
+          <p class="bp__cap">{p.place}</p>
+          <span class="bp__n" aria-hidden="true">{p.n}</span>
+          <h2 class="bp__h">{p.h}</h2>
+          <p class="bp__d">{p.d}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="page-sec rules" aria-labelledby="rules-h">
+    <h2 class="h2" id="rules-h">House rules.</h2>
+    <ol class="rules__list">
+      {rules.map(([k, d], i) => <li><span class="rules__n">0{i + 1}</span><b>{k}</b><p>{d}</p></li>)}
+    </ol>
+  </section>
+
+  <section class="page-sec belt" aria-labelledby="belt-h">
+    <h2 class="h2" id="belt-h">The utility belt.</h2>
+    <div class="belt__grid">
+      {belt.map(([k, items]) => (
+        <div class="belt__col">
+          <p class="caption-box">{k}</p>
+          <ul>{(items as string[]).map((t) => <li data-web>{t}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="signal-mini">
+    <h2 class="signal-mini__h">Got a city<br />that needs saving?</h2>
+    <a class="btn" href="/contact">Send a signal</a>
+  </section>
+</Base>
+
+<style>
+  .oh { position: relative; min-height: 100svh; display: flex; align-items: center; padding: calc(var(--nav-h) + 6vh) var(--pad) 26vh; overflow: hidden; background: radial-gradient(circle at 70% 30%, #4a0d16, var(--ink) 60%); }
+  .oh__city { position: absolute; left: 0; right: 0; bottom: 0; height: 48vh; }
+  .oh__city :global(svg) { width: 100%; height: 100%; display: block; }
+  .oh__web { position: absolute; right: -10vw; top: -10vh; width: 70vw; height: 70vw; pointer-events: none; opacity: 0.55; }
+  .oh__web :global(path) { fill: none; stroke: var(--paper); stroke-width: 1.3; vector-effect: non-scaling-stroke; }
+  .oh__copy { position: relative; z-index: 2; display: grid; gap: 3vh; justify-items: start; }
+  .oh__h { font: 400 clamp(76px, 12vw, 240px)/0.82 var(--display); text-transform: uppercase; display: flex; flex-direction: column; }
+  .oh__r { color: var(--red); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 9px 9px 0 var(--paper); margin-left: 0.3em; }
+  .bubble { position: relative; background: var(--paper); color: var(--ink); padding: 22px 24px; border: 4px solid var(--ink); border-radius: 26px; font: 500 clamp(17px, 1.4vw, 22px)/1.4 var(--body); box-shadow: 6px 6px 0 var(--red); max-width: 38ch; }
+  .bubble::after { content: ''; position: absolute; left: 40px; bottom: -26px; width: 34px; height: 30px; background: var(--paper); border: 4px solid var(--ink); border-top: 0; border-right: 0; transform: skewX(30deg); clip-path: polygon(0 0, 100% 0, 0 100%); }
+  .oh__mark { position: absolute; z-index: 2; right: 12vw; bottom: 30vh; font-size: clamp(80px, 10vw, 160px); color: var(--red); filter: drop-shadow(4px 4px 0 var(--ink)); }
+
+  .book { background: var(--paper); color: var(--ink); }
+  .book__grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(260px, auto); gap: 14px; }
+  .bp { position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 12px; padding: 22px; border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--ink); overflow: hidden; }
+  .bp--0 { grid-column: 1 / 8; } .bp--1 { grid-column: 8 / 13; } .bp--2 { grid-column: 1 / 5; } .bp--3 { grid-column: 5 / 13; grid-row: span 2; } .bp--4 { grid-column: 1 / 5; } .bp--5 { grid-column: 1 / 13; min-height: 340px; }
+  .bp--ink { background: var(--ink); color: var(--paper); } .bp--paper { background: var(--paper-2); } .bp--blue { background: var(--blue); color: var(--paper); } .bp--yellow { background: var(--yellow); } .bp--red { background: var(--red); color: var(--paper); }
+  .bp::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgb(11 10 12 / 0.18) 0 26%, transparent 29%); background-size: 8px 8px; -webkit-mask-image: linear-gradient(transparent 30%, #000); mask-image: linear-gradient(transparent 30%, #000); pointer-events: none; }
+  .bp__cap { position: absolute; top: 16px; left: 16px; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); padding: 6px 9px; font: 500 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-1.5deg); }
+  .bp--yellow .bp__cap { background: var(--paper); }
+  .bp__n { position: absolute; top: 6px; right: 16px; font: 400 clamp(90px, 9vw, 170px)/1 var(--display); color: transparent; -webkit-text-stroke: 2px currentColor; opacity: 0.4; }
+  .bp__h { position: relative; font: 400 clamp(34px, 3.6vw, 66px)/0.9 var(--display); text-transform: uppercase; max-width: 16ch; }
+  .bp--5 .bp__h { font-size: clamp(60px, 8vw, 150px); }
+  .bp__d { position: relative; max-width: 46ch; font-size: 16px; line-height: 1.5; }
+
+  .rules { background: var(--ink); }
+  .rules__list { list-style: none; padding: 0; margin-top: 7vh; border-top: 4px solid var(--paper); }
+  .rules__list li { display: grid; grid-template-columns: 80px minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 26px 0; border-bottom: 2px solid rgb(243 236 221 / 0.18); }
+  .rules__n { font: 500 13px/1 var(--mono); color: var(--red); }
+  .rules__list b { font: 400 clamp(34px, 4vw, 72px)/0.9 var(--display); text-transform: uppercase; font-weight: 400; }
+  .rules__list p { color: var(--paper-2); max-width: 40ch; }
+
+  .belt { background: var(--paper); color: var(--ink); }
+  .belt__grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 7vh; }
+  .belt__col { display: grid; gap: 16px; align-content: start; padding: 20px; border: 4px solid var(--ink); box-shadow: 7px 7px 0 var(--ink); background: var(--paper-2); }
+  .belt__col ul { list-style: none; padding: 0; display: grid; gap: 4px; }
+  .belt__col li { font: 400 clamp(22px, 2vw, 32px)/1.1 var(--display); text-transform: uppercase; }
+
+  .signal-mini { display: grid; justify-items: center; gap: 5vh; padding: 16vh var(--pad); text-align: center; background: var(--red); }
+  .signal-mini__h { font: 400 clamp(56px, 9vw, 170px)/0.84 var(--display); text-transform: uppercase; -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 8px 8px 0 var(--ink); }
+
+  @media (max-width: 900px) {
+    .book__grid { grid-template-columns: 1fr; } .bp { grid-column: auto !important; grid-row: auto !important; min-height: 260px; }
+    .rules__list li { grid-template-columns: 40px 1fr; } .rules__list p { grid-column: 2; }
+    .belt__grid { grid-template-columns: 1fr 1fr; }
+    .oh__mark { display: none; }
+  }
+</style>
+
+<script>
+  import { onPage, gsap, ScrollTrigger, SplitText, reduced } from '../scripts/core';
+  import { skyline } from '../scripts/art';
+  import { radialWeb } from '../scripts/webs';
+  onPage(({ cleanup }) => {
+    const city = document.getElementById('about-city');
+    if (!city) return;
+    city.innerHTML = skyline(1600, 480, { seed: 1769, layers: [
+      { fill: '#3a0a12', minH: 200, maxH: 420, density: 1 },
+      { fill: '#1a0709', minH: 130, maxH: 300, density: 1.1, win: '#e5202e' },
+      { fill: '#0b0a0c', minH: 60, maxH: 190, density: 1.3, win: '#ffe600' },
+    ] }).replace('<svg', '<svg preserveAspectRatio="xMidYMax slice"');
+    const w = radialWeb(500, 500, 480, { spokes: 13, rings: 8, seed: 83, torn: 0.15 });
+    document.getElementById('about-web')!.innerHTML = [...w.spokes, ...w.rings].map((d) => `<path d="${d}"/>`).join('');
+    if (reduced()) return;
+    const sp = SplitText.create('.oh__h > span', { type: 'chars' });
+    cleanup(() => sp.revert());
+    gsap.timeline({ delay: 0.2 })
+      .fromTo('#about-web path', { drawSVG: '0%' }, { drawSVG: '100%', duration: 1.2, ease: 'power3.out', stagger: { each: 0.02, from: 'random' } }, 0)
+      .from('#about-city rect', { yPercent: 100, duration: 1, ease: 'expo.out', stagger: { each: 0.002, from: 'random' } }, 0)
+      .from(sp.chars, { yPercent: 110, rotate: 8, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.025 }, 0.2)
+      .from('.oh__b', { scale: 0.3, opacity: 0, transformOrigin: '10% 100%', duration: 0.6, ease: 'back.out(2.4)' }, 0.9)
+      .from('.oh__mark', { y: -300, rotate: -30, opacity: 0, duration: 1, ease: 'swing' }, 0.7);
+    gsap.to('.oh__web', { rotate: 0, yPercent: 20, ease: 'none', scrollTrigger: { trigger: '.oh', start: 'top top', end: 'bottom top', scrub: true } });
+    ScrollTrigger.batch('.bp', { start: 'top 88%', once: true, onEnter: (els) => gsap.from(els, { y: 90, opacity: 0, duration: 0.9, ease: 'expo.out', stagger: 0.08 }) });
+    ScrollTrigger.batch('.rules__list li, .belt__col', { start: 'top 90%', once: true, onEnter: (els) => gsap.from(els, { y: 50, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.07 }) });
+    gsap.utils.toArray<HTMLElement>('.h2').forEach((h) => {
+      const s = SplitText.create(h, { type: 'lines', mask: 'lines' });
+      gsap.from(s.lines, { yPercent: 105, duration: 0.9, ease: 'expo.out', scrollTrigger: { trigger: h, start: 'top 85%' } });
+    });
+  });
+</script>

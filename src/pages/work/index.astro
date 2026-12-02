@@ -1,0 +1,111 @@
+---
+import Base from '../../layouts/Base.astro';
+import Cover from '../../components/Cover.astro';
+import { projects, more } from '../../data/projects';
+const dims = ['All', 'D-01 INK', 'D-02 SIGNAL', 'D-04 PRINT'];
+---
+<Base title="Work · Earth-6754" description="Five issues from Earth-6754: films, products, platforms and art direction by Harshith Gangaraju." dimension="D-01 INK">
+  <section class="rack" aria-labelledby="rack-h">
+    <div class="rack__bg" aria-hidden="true">
+      <canvas id="rack-gl"></canvas>
+      <img class="rack__fallback" src="/art/layer.jpg" alt="" width="2560" height="1440" />
+      <span class="speedlines rack__speed"></span>
+    </div>
+    <div class="rack__head">
+      <p class="caption-box">The spinner rack · every issue</p>
+      <h1 class="rack__h" id="rack-h"><span class="misreg" data-text="All">All</span> <span class="rack__red misreg" data-text="issues.">issues.</span></h1>
+      <p class="lede">Films, products, platforms and art direction. Pick an issue; a web will swing you into it.</p>
+      <div class="filters" role="group" aria-label="Filter by dimension">
+        {dims.map((d, i) => <button class="chip" type="button" data-f={d} aria-pressed={i === 0 ? 'true' : 'false'}>{d}</button>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="shelf" aria-label="Issues">
+    <div class="shelf__grid" id="shelf">
+      {projects.map((p, i) => <div class="shelf__slot" data-dim={p.dimension}><Cover p={p} i={i} /><p class="shelf__role meta">{p.role}</p></div>)}
+    </div>
+  </section>
+
+  <section class="also page-sec" aria-labelledby="also-h">
+    <h2 class="h2" id="also-h">Also in this universe</h2>
+    <ul class="also__list">
+      {more.map((m, i) => (
+        <li><a href={m.href} data-web {...(m.href.startsWith('http') ? { rel: 'noopener' } : {})}><i>0{i + 1}</i><b>{m.title}</b><span>{m.note}</span><em aria-hidden="true">→</em></a></li>
+      ))}
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .rack { position: relative; min-height: 88svh; display: flex; align-items: flex-end; padding: calc(var(--nav-h) + 40px) var(--pad) 8vh; overflow: hidden; }
+  .rack__bg { position: absolute; inset: 0; z-index: -1; }
+  .rack__bg canvas, .rack__fallback { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  :global(.gl-on) .rack__fallback { visibility: hidden; }
+  .rack__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgb(11 10 12 / 0.85), rgb(11 10 12 / 0.2) 70%), linear-gradient(transparent 60%, var(--paper)); }
+  .rack__speed { color: var(--paper); opacity: 0.1; }
+  .rack__head { position: relative; display: grid; gap: 18px; justify-items: start; }
+  .rack__h { font: 400 clamp(90px, 17vw, 330px)/0.8 var(--display); text-transform: uppercase; --mx: -5px; --my: 2px; }
+  .rack__red { color: var(--red); }
+  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+  .chip { padding: 10px 14px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; }
+  .chip[aria-pressed='true'] { background: var(--red); color: var(--paper); }
+  .shelf { background: var(--paper); color: var(--ink); padding: 6vh var(--pad) 14vh; }
+  .shelf__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(40px, 5vw, 80px) clamp(24px, 3vw, 48px); justify-items: center; }
+  .shelf__slot { display: grid; gap: 22px; justify-items: center; }
+  .shelf__slot :global(.cover) { width: min(100%, 380px); }
+  .shelf__slot:nth-child(even) { margin-top: 8vh; }
+  .shelf__role { max-width: 32ch; text-align: center; color: var(--graphite); }
+  .also { background: var(--ink); }
+  .also__list { list-style: none; padding: 0; margin-top: 6vh; border-top: 4px solid var(--paper); }
+  .also__list a { display: grid; grid-template-columns: 60px 1fr 1.2fr 40px; gap: 20px; align-items: baseline; padding: 22px 0; border-bottom: 2px solid rgb(243 236 221 / 0.18); text-decoration: none; }
+  .also__list i { font: 500 12px/1 var(--mono); font-style: normal; color: var(--red); }
+  .also__list b { font: 400 clamp(30px, 3.4vw, 60px)/1 var(--display); text-transform: uppercase; font-weight: 400; }
+  .also__list span { color: var(--paper-2); }
+  .also__list em { font-style: normal; font-size: 28px; color: var(--yellow); }
+  .also__list a:hover b { color: var(--yellow); }
+  @media (max-width: 760px) {
+    .shelf__slot:nth-child(even) { margin-top: 0; }
+    .also__list a { grid-template-columns: 36px 1fr; }
+    .also__list span { grid-column: 2; }
+    .also__list em { display: none; }
+  }
+</style>
+
+<script>
+  import { onPage, gsap, ScrollTrigger, reduced } from '../../scripts/core';
+  import { createPrint } from '../../scripts/print';
+  import { animate, hover } from 'motion';
+  import { play } from '../../scripts/sound';
+  import { coverHover } from '../../scripts/lens';
+  onPage(({ cleanup }) => {
+    if (!document.getElementById('shelf')) return;
+    try {
+      const pr = createPrint(document.getElementById('rack-gl') as HTMLCanvasElement, ['/art/layer.jpg'], { focus: [0.75, 0.4], dots: 6 });
+      pr.setPair(0, 0);
+      document.documentElement.classList.add('gl-on');
+      if (!reduced()) gsap.fromTo(pr.state, { split: 50, rift: 1 }, { split: 3, rift: 0, duration: 1.4, ease: 'expo.out', delay: 0.4 });
+      cleanup(() => { pr.dispose(); document.documentElement.classList.remove('gl-on'); });
+    } catch {}
+    // filters (Motion owns the shelf state changes)
+    const slots = [...document.querySelectorAll<HTMLElement>('.shelf__slot')];
+    document.querySelectorAll<HTMLButtonElement>('.chip').forEach((c) => c.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach((x) => x.setAttribute('aria-pressed', String(x === c)));
+      play('tick');
+      const f = c.dataset.f!;
+      slots.forEach((s, i) => {
+        const on = f === 'All' || s.dataset.dim === f;
+        if (on) { s.hidden = false; animate(s, { opacity: [0, 1], y: [40, 0] }, { type: 'spring', stiffness: 300, damping: 24, delay: i * 0.04 }); }
+        else animate(s, { opacity: 0, y: 30 }, { duration: 0.2 }).finished.then(() => (s.hidden = true));
+      });
+      setTimeout(() => ScrollTrigger.refresh(), 400);
+    }));
+    const offs = [...document.querySelectorAll<HTMLElement>('.cover')].map((c) => coverHover(c));
+    cleanup(() => offs.forEach((f) => f()));
+    if (!reduced()) {
+      gsap.from('.rack__h > span', { yPercent: 110, rotate: -6, duration: 1, ease: 'expo.out', stagger: 0.1, delay: 0.3 });
+      ScrollTrigger.batch('.shelf__slot', { start: 'top 88%', onEnter: (els) => gsap.from(els, { y: 120, opacity: 0, duration: 1.1, ease: 'expo.out', stagger: 0.1 }) });
+      gsap.from('.also__list li', { x: -60, opacity: 0, duration: 0.6, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: '.also__list', start: 'top 80%' } });
+    }
+  });
+</script>

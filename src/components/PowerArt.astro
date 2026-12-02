@@ -1,0 +1,112 @@
+---
+// Original vector plates for the abilities grid. Crisp at any size, nothing to download.
+interface Props { i: number }
+const { i } = Astro.props;
+const arc = Array.from({ length: 9 }, (_, k) => {
+  const t = k / 8;
+  return { x: 60 + t * 480, y: 300 - Math.abs(Math.sin(t * Math.PI * 2.2)) * 220 * (1 - t * 0.55), r: 18 - k * 0.9, o: 0.25 + t * 0.75 };
+});
+---
+<svg class={`pa pa--${i}`} viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  {i === 0 && (
+    <g>
+      {Array.from({ length: 7 }, (_, k) => <rect class="pa__frame" x={k * 92 - 20} y="18" width="78" height="54" />)}
+      {Array.from({ length: 7 }, (_, k) => <rect class="pa__frame" x={k * 92 - 20} y="342" width="78" height="44" />)}
+      <path class="pa__curve" d={`M${arc.map((p) => `${p.x} ${p.y}`).join(' L')}`} />
+      {arc.map((p, k) => <circle class="pa__ball" cx={p.x} cy={p.y} r={p.r} style={`opacity:${p.o};--k:${k}`} />)}
+      <line class="pa__floor" x1="0" y1="320" x2="600" y2="320" />
+    </g>
+  )}
+  {i === 1 && (
+    <g>
+      {['#00aeef', '#ec008c', '#ffe600', '#0b0a0c', '#e5202e', '#f3ecdd'].map((c, k) => <rect class="pa__sw" x={330 + (k % 3) * 82} y={70 + Math.floor(k / 3) * 120} width="70" height="104" fill={c} style={`--k:${k}`} />)}
+      <circle class="pa__reg" cx="150" cy="190" r="70" />
+      <path class="pa__reg" d="M150 90 V290 M50 190 H250" />
+      <circle class="pa__reg pa__reg--c" cx="146" cy="186" r="70" />
+      <circle class="pa__reg pa__reg--m" cx="154" cy="194" r="70" />
+      <path class="pa__crop" d="M20 40 H70 M40 20 V70 M580 40 H530 M560 20 V70 M20 360 H70 M40 380 V330 M580 360 H530 M560 380 V330" />
+    </g>
+  )}
+  {i === 2 && (
+    <g>
+      <rect class="pa__win" x="40" y="40" width="520" height="320" />
+      <rect class="pa__bar" x="40" y="40" width="520" height="34" />
+      <rect class="pa__side" x="40" y="74" width="110" height="286" />
+      {[0, 1, 2].map((k) => <rect class="pa__card" x={170 + k * 128} y="94" width="114" height="74" style={`--k:${k}`} />)}
+      {[0, 1, 2, 3, 4].map((k) => <rect class="pa__row" x="170" y={190 + k * 32} width={370 - (k % 3) * 60} height="18" style={`--k:${k}`} />)}
+      {[0, 1, 2, 3, 4, 5].map((k) => <rect class="pa__nav" x="58" y={94 + k * 30} width={70 - (k % 2) * 20} height="12" />)}
+      <circle class="pa__dot" cx="62" cy="57" r="6" /><circle class="pa__dot" cx="82" cy="57" r="6" />
+    </g>
+  )}
+  {i === 3 && (
+    <g>
+      <path class="pa__grid" d="M100 340 H520 M100 340 V60" />
+      <path class="pa__ease" d="M100 340 C 260 340, 230 60, 520 60" />
+      <path class="pa__handle" d="M100 340 L260 340 M520 60 L230 60" />
+      <circle class="pa__h" cx="260" cy="340" r="10" /><circle class="pa__h" cx="230" cy="60" r="10" />
+      <text class="pa__code" x="300" y="250">ease: "thwip"</text>
+      <text class="pa__code pa__code--dim" x="300" y="280">scrub: 0.6</text>
+      <text class="pa__br" x="40" y="230">{'{'}</text><text class="pa__br" x="540" y="230">{'}'}</text>
+    </g>
+  )}
+  {i === 4 && (
+    <g>
+      {[['UI', '#f3ecdd'], ['API', '#ffe600'], ['QUEUE', '#1f4fff'], ['DB', '#e5202e']].map(([t, c], k) => (
+        <g class="pa__layer" style={`--k:${k}`}>
+          <path d={`M300 ${80 + k * 70} L480 ${140 + k * 70} L300 ${200 + k * 70} L120 ${140 + k * 70} Z`} fill={c} />
+          <text x="300" y={146 + k * 70} class="pa__lt">{t}</text>
+        </g>
+      ))}
+    </g>
+  )}
+  {i === 5 && (
+    <g>
+      {[60, 120, 180].map((r) => <circle class="pa__ring" cx="300" cy="200" r={r} />)}
+      {Array.from({ length: 12 }, (_, k) => { const a = (k / 12) * Math.PI * 2; return <path class="pa__spoke" d={`M300 200 L${300 + Math.cos(a) * 200} ${200 + Math.sin(a) * 200}`} />; })}
+      <path class="pa__sweep" d="M300 200 L500 200 A200 200 0 0 0 441 59 Z" />
+      {[[380, 140], [230, 120], [410, 260], [190, 270], [300, 320]].map(([x, y], k) => <circle class={`pa__node ${k === 0 ? 'is-hot' : ''}`} cx={x} cy={y} r={k === 0 ? 12 : 8} />)}
+      <circle class="pa__core" cx="300" cy="200" r="16" />
+    </g>
+  )}
+</svg>
+<style>
+  .pa { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .pa * { vector-effect: non-scaling-stroke; }
+  .pa__frame { fill: none; stroke: var(--paper); stroke-width: 2; opacity: 0.25; }
+  .pa__curve { fill: none; stroke: var(--red); stroke-width: 2; stroke-dasharray: 6 8; }
+  .pa__ball { fill: var(--paper); }
+  .pa__floor { stroke: var(--paper); stroke-width: 2; opacity: 0.4; }
+  .pa__sw { stroke: var(--ink); stroke-width: 3; transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1); transform-box: fill-box; }
+  :global(.power:hover) .pa__sw { transform: translateY(calc((var(--k) - 2.5) * -4px)); }
+  .pa__reg { fill: none; stroke: var(--paper); stroke-width: 2; }
+  .pa__reg--c { stroke: #00aeef; opacity: 0.8; } .pa__reg--m { stroke: #ec008c; opacity: 0.8; }
+  .pa__crop { stroke: var(--paper); stroke-width: 2; opacity: 0.5; }
+  .pa__win { fill: rgb(243 236 221 / 0.06); stroke: var(--paper); stroke-width: 2; }
+  .pa__bar { fill: rgb(243 236 221 / 0.14); }
+  .pa__side { fill: rgb(243 236 221 / 0.05); }
+  .pa__card { fill: none; stroke: var(--yellow); stroke-width: 2; }
+  .pa__row { fill: rgb(243 236 221 / 0.18); transform-box: fill-box; transform-origin: left; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  :global(.power:hover) .pa__row { transform: scaleX(0.7); }
+  .pa__nav { fill: rgb(243 236 221 / 0.3); }
+  .pa__dot { fill: var(--red); }
+  .pa__grid { fill: none; stroke: rgb(243 236 221 / 0.35); stroke-width: 2; }
+  .pa__ease { fill: none; stroke: var(--yellow); stroke-width: 4; }
+  .pa__handle { stroke: rgb(243 236 221 / 0.6); stroke-width: 1.5; stroke-dasharray: 4 5; }
+  .pa__h { fill: var(--ink); stroke: var(--paper); stroke-width: 2; }
+  .pa__code { font: 500 20px var(--mono); fill: var(--paper); }
+  .pa__code--dim { opacity: 0.5; }
+  .pa__br { font: 400 160px var(--display); fill: rgb(243 236 221 / 0.12); }
+  .pa__layer path { stroke: var(--ink); stroke-width: 3; }
+  .pa__layer { transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  :global(.power:hover) .pa__layer { transform: translateY(calc((var(--k) - 1.5) * 14px)); }
+  .pa__lt { font: 500 18px var(--mono); letter-spacing: 3px; text-anchor: middle; fill: var(--ink); }
+  .pa__layer:nth-child(3) .pa__lt, .pa__layer:nth-child(4) .pa__lt { fill: var(--paper); }
+  .pa__ring { fill: none; stroke: rgb(243 236 221 / 0.25); stroke-width: 2; }
+  .pa__spoke { stroke: rgb(243 236 221 / 0.12); stroke-width: 1.5; }
+  .pa__sweep { fill: rgb(229 32 46 / 0.3); }
+  .pa__ring { transform-box: fill-box; transform-origin: center; transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1), stroke 0.4s; }
+  :global(.power:hover) .pa__ring { transform: scale(1.08); stroke: rgb(229 32 46 / 0.6); }
+  .pa__node { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .pa__node.is-hot { fill: var(--red); }
+  .pa__core { fill: var(--red); stroke: var(--paper); stroke-width: 3; }
+</style>

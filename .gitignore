@@ -1,15 +1,23 @@
-node_modules
-.next
-out
-build
-.DS_Store
-*.pem
-npm-debug.log*
+# build + deps
+node_modules/
+dist/
+.astro/
 .env*
 !.env.example
-.vercel
-next-env.d.ts
-tsconfig.tsbuildinfo
 
-# local, per-machine Claude Code settings
+# third-party artwork kept for private reference only; never published
+public/verse/
+
+# full-resolution masters (web cuts live in public/films)
+masters/
+
+# brand film score still awaiting a licence for public release
+public/films/qyverix.mp4
+
+# local tooling output
+qa/
+.DS_Store
 .claude/settings.local.json
+
+# rejected early renders, not used by the site
+art/

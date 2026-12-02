@@ -1,0 +1,95 @@
+---
+import Emblem from './Emblem.astro';
+const year = 2026;
+---
+<footer class="foot">
+  <!-- final page of the issue: three panels, then the city -->
+  <div class="foot__page">
+    <div class="fpanel fpanel--a">
+      <p class="fpanel__cap">Meanwhile, back on Earth-6754…</p>
+      <h2 class="foot__h">To be<br /><span>continued</span></h2>
+      <a class="btn foot__cta" href="/contact" data-web>Send a signal</a>
+    </div>
+    <nav class="fpanel fpanel--b" aria-label="Footer">
+      <p class="fpanel__cap fpanel__cap--y">Pages</p>
+      <a href="/">Home</a><a href="/work">Work</a><a href="/about">About</a><a href="/experiments">Lab</a><a href="/contact">Contact</a>
+    </nav>
+    <div class="fpanel fpanel--c">
+      <p class="fpanel__cap fpanel__cap--y">Issues</p>
+      <a href="/work/rcmexcel"><i>#001</i>RCMExcel</a><a href="/work/qyverix"><i>#002</i>Qyverix</a><a href="/work/avirbhav"><i>#003</i>Avirbhav</a><a href="/work/living-lines"><i>#004</i>Living Lines</a><a href="/work/bandhan-ceramics"><i>#005</i>Bandhan</a>
+    </div>
+    <button class="fpanel fpanel--d" id="to-top" type="button" aria-label="Back to top">
+      <span class="foot__thwip">THWIP!</span><span class="foot__up">Back to the top ↑</span>
+    </button>
+  </div>
+
+  <div class="foot__city" id="foot-city" aria-hidden="true"></div>
+  <svg class="foot__line" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path id="foot-strand" d="M1010 -10 L560 330" /></svg>
+  <img class="foot__fig" src="/art/spider-hang.svg" alt="" aria-hidden="true" width="400" height="1000" />
+
+  <div class="foot__base">
+    <span class="foot__mark"><Emblem /></span>
+    <p>Earth-6754 · © {year} Harshith Gangaraju</p>
+    <a href="https://github.com/hotaro6754" rel="noopener">GitHub ↗</a>
+    <p class="foot__note">An original universe · art, marks and sound made for this site</p>
+  </div>
+</footer>
+
+<style>
+  .foot { position: relative; z-index: 2; overflow: hidden; background: var(--red); color: var(--ink); }
+  .foot::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgb(11 10 12 / 0.16) 0 28%, transparent 31%); background-size: 9px 9px; pointer-events: none; }
+  .foot__page { position: relative; z-index: 2; display: grid; grid-template-columns: 1.6fr 1fr 1fr 0.9fr; gap: 14px; padding: 12vh var(--pad) 0; }
+  .fpanel { position: relative; background: var(--paper); border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--ink); padding: 22px 22px 26px; display: flex; flex-direction: column; gap: 8px; min-height: 340px; }
+  .fpanel--a { background: var(--ink); color: var(--paper); justify-content: space-between; }
+  .fpanel__cap { align-self: flex-start; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); padding: 6px 10px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; transform: rotate(-1.5deg); margin-bottom: 8px; }
+  .foot__h { font: 400 clamp(64px, 9vw, 168px)/0.82 var(--display); text-transform: uppercase; }
+  .foot__h span { font-family: var(--sfx); color: var(--red); -webkit-text-stroke: 3px var(--paper); paint-order: stroke fill; letter-spacing: 0.02em; }
+  .foot__cta { align-self: flex-start; --b: var(--red); box-shadow: 6px 6px 0 var(--paper); }
+  .fpanel--b a, .fpanel--c a { text-decoration: none; font: 400 clamp(24px, 2.2vw, 36px)/1.05 var(--display); text-transform: uppercase; width: fit-content; position: relative; }
+  .fpanel--b a:hover, .fpanel--c a:hover { color: var(--red); }
+  .fpanel--c a i { font: 500 11px/1 var(--mono); font-style: normal; color: var(--red); margin-right: 8px; vertical-align: middle; }
+  .fpanel--d { align-items: center; justify-content: center; text-align: center; cursor: pointer; background: var(--yellow); font: inherit; color: var(--ink); }
+  .foot__thwip { font: 400 clamp(54px, 6vw, 100px)/0.9 var(--sfx); color: var(--red); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); transform: rotate(-8deg); }
+  .foot__up { font: 500 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 16px; }
+  .foot__city { position: relative; z-index: 1; height: clamp(220px, 34vw, 520px); margin-top: -40px; }
+  .foot__city :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .foot__line { position: absolute; z-index: 3; right: 0; bottom: 60px; width: 60%; height: clamp(260px, 38vw, 560px); pointer-events: none; }
+  .foot__line path { fill: none; stroke: var(--paper); stroke-width: 3; vector-effect: non-scaling-stroke; }
+  .foot__fig { position: absolute; z-index: 4; right: 18%; bottom: 120px; width: clamp(120px, 12vw, 200px); height: auto; filter: drop-shadow(6px 6px 0 var(--ink)); transform-origin: 50% 0; }
+  .foot__base { position: relative; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 16px var(--pad); background: var(--ink); color: var(--paper-2); font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+  .foot__base a { color: var(--paper); text-decoration: none; }
+  .foot__mark { font-size: 22px; color: var(--red); }
+  .foot__note { margin-left: auto; color: var(--dim); }
+  @media (max-width: 960px) {
+    .foot__page { grid-template-columns: 1fr 1fr; }
+    .fpanel--a { grid-column: span 2; min-height: 300px; }
+    .fpanel { min-height: 240px; }
+    .foot__fig { right: 10%; width: 24vw; }
+    .foot__line { width: 90%; }
+    .foot__note { margin-left: 0; }
+  }
+</style>
+
+<script>
+  import { onPage, gsap } from '../scripts/core';
+  import { skyline } from '../scripts/art';
+  import { play } from '../scripts/sound';
+  onPage(() => {
+    const city = document.getElementById('foot-city');
+    if (!city) return;
+    city.innerHTML = skyline(1600, 520, { seed: 6754, layers: [
+      { fill: '#8e0e1a', minH: 220, maxH: 430, density: 1 },
+      { fill: '#3a0a12', minH: 150, maxH: 330, density: 1.1, win: '#e5202e' },
+      { fill: '#0b0a0c', minH: 70, maxH: 210, density: 1.3, win: '#ffe600' },
+    ] });
+    gsap.from('#foot-city rect', { yPercent: 100, duration: 0.9, ease: 'expo.out', stagger: { each: 0.002, from: 'random' }, scrollTrigger: { trigger: '#foot-city', start: 'top 95%' } });
+    gsap.fromTo('#foot-strand', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.5, ease: 'thwip', scrollTrigger: { trigger: '.foot__city', start: 'top 80%' } });
+    gsap.from('.foot__fig', { yPercent: -110, duration: 1.4, ease: 'elastic.out(1, 0.45)', scrollTrigger: { trigger: '.foot__city', start: 'top 80%' } });
+    gsap.from('.fpanel', { y: 80, rotate: (i: number) => [-4, 3, -2, 5][i], opacity: 0, duration: 0.7, ease: 'back.out(1.6)', stagger: 0.08, scrollTrigger: { trigger: '.foot__page', start: 'top 80%' } });
+    document.getElementById('to-top')!.addEventListener('click', () => {
+      play('thwip');
+      if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.6, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+      else scrollTo({ top: 0 });
+    });
+  });
+</script>
