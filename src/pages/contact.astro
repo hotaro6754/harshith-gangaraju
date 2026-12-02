@@ -82,6 +82,7 @@ const kinds = ['Brand film', 'Art direction', 'Website / interface', 'Product bu
   .sig__status { font: 500 13px/1.4 var(--mono); max-width: 46ch; }
   .sig__status.is-err { color: var(--red); }
   .sig__done { position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 12px; text-align: center; padding: 30px; background: var(--yellow); }
+  .sig__done[hidden] { display: none; }
   .sig__done .sfx { font-size: clamp(64px, 8vw, 130px); }
   .sig__done h2 { font: 400 clamp(40px, 4vw, 70px)/0.9 var(--display); text-transform: uppercase; }
   @media (max-width: 900px) { .ct { grid-template-columns: 1fr; } .sig__row { grid-template-columns: 1fr; } }

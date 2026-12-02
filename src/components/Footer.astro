@@ -1,5 +1,6 @@
 ---
 import Emblem from './Emblem.astro';
+import { projects } from '../data/projects';
 import { ART, verse } from '../data/art';
 const year = 2026;
 ---
@@ -17,7 +18,7 @@ const year = 2026;
     </nav>
     <div class="fpanel fpanel--c">
       <p class="fpanel__cap fpanel__cap--y">Issues</p>
-      <a href="/work/rcmexcel"><i>#001</i>RCMExcel</a><a href="/work/qyverix"><i>#002</i>Qyverix</a><a href="/work/avirbhav"><i>#003</i>Avirbhav</a><a href="/work/living-lines"><i>#004</i>Living Lines</a><a href="/work/bandhan-ceramics"><i>#005</i>Bandhan</a>
+      {projects.map((p) => <a href={`/work/${p.slug}`}><i>#{p.issue}</i>{p.title.replace(' Ceramics', '').replace(' 2K26', '')}</a>)}
     </div>
     <button class="fpanel fpanel--d" id="to-top" type="button" aria-label="Back to top">
       <span class="foot__thwip">THWIP!</span><span class="foot__up">Back to the top ↑</span>
@@ -46,7 +47,7 @@ const year = 2026;
   .foot__h { font: 400 clamp(64px, 9vw, 168px)/0.82 var(--display); text-transform: uppercase; }
   .foot__h span { font-family: var(--sfx); color: var(--red); -webkit-text-stroke: 3px var(--paper); paint-order: stroke fill; letter-spacing: 0.02em; }
   .foot__cta { align-self: flex-start; --b: var(--red); box-shadow: 6px 6px 0 var(--paper); }
-  .fpanel--b a, .fpanel--c a { text-decoration: none; font: 400 clamp(24px, 2.2vw, 36px)/1.05 var(--display); text-transform: uppercase; width: fit-content; position: relative; }
+  .fpanel--b a, .fpanel--c a { text-decoration: none; font: 400 clamp(22px, 1.9vw, 32px)/1.05 var(--display); text-transform: uppercase; width: fit-content; position: relative; }
   .fpanel--b a:hover, .fpanel--c a:hover { color: var(--red); }
   .fpanel--c a i { font: 500 11px/1 var(--mono); font-style: normal; color: var(--red); margin-right: 8px; vertical-align: middle; }
   .fpanel--d { align-items: center; justify-content: center; text-align: center; cursor: pointer; background: var(--yellow); font: inherit; color: var(--ink); }

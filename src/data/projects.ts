@@ -131,12 +131,25 @@ export const projects: Project[] = [
     stack: ['Next.js', 'TypeScript', 'Prisma', 'Tailwind', 'Vitest', 'Worker queue'],
     href: 'https://github.com/hotaro6754/Ideaspace',
   },
+  {
+    slug: 'zeroslop',
+    issue: '008',
+    title: 'ZeroSlop',
+    kicker: 'Written is not working',
+    dimension: 'D-02 SIGNAL',
+    categories: ['Security / AI', 'Developer Tools'],
+    color: '#c6ff3d',
+    cover: '/work/gen/zeroslop.svg',
+    coverArt: '',
+    year: '2026',
+    role: 'Author · methodology and prompt pipeline',
+    logline: 'A development method you clone into your IDE: quality gates, self-scoring and codebase grounding, so an AI stops calling unwired work done.',
+    stack: ['Claude', 'GPT-4', 'Gemini', 'Cursor', 'Markdown pipeline'],
+    href: 'https://github.com/hotaro6754/ZeroSlop',
+  },
 ];
 
-export const more = [
-  { title: 'BusinessOS launch film', note: '45 s · 4K · every claim traced to code', href: '/work/qyverix#launch' },
-  { title: 'ZeroSlop', note: 'A method against vibe-coded slop', href: 'https://github.com/hotaro6754/ZeroSlop' },
-];
+export const more: { title: string; note: string; href: string }[] = [];
 
 export const powers = [
   { k: 'Motion design', sfx: 'THWIP!', d: 'Three films directed in ten days: storyboards, transition studies, cue sheets, cut after cut.' },

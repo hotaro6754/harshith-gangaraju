@@ -81,7 +81,7 @@ const plates = [
       <div class="issues__track" id="issues-track">
         <header class="issues__head">
           <p class="caption-box">The spinner rack</p>
-          <h2 class="issues__h" id="issues-h"><span>Seven issues.</span><span class="issues__red">One universe.</span></h2>
+          <h2 class="issues__h" id="issues-h"><span>Eight issues.</span><span class="issues__red">One universe.</span></h2>
           <p class="issues__hint meta"><b class="issues__eye" aria-hidden="true"></b>Hover a cover. The back of every issue holds the parts most people skip.</p>
           <p class="issues__count" aria-hidden="true"><span id="issue-n">01</span> / {String(projects.length).padStart(2, '0')}</p>
         </header>
@@ -128,10 +128,14 @@ const plates = [
     <div class="powers__grid">
       {powers.map((p, i) => (
         <article class={`power power--${i}`} data-web>
-          <PowerArt i={i} />
-          <span class="power__sfx sfx" aria-hidden="true">{p.sfx}</span>
-          <h3 class="power__k">{p.k}</h3>
-          <p class="power__d">{p.d}</p>
+          <div class="power__stage" aria-hidden="true">
+            <PowerArt i={i} />
+            <span class="power__sfx sfx">{p.sfx}</span>
+          </div>
+          <div class="power__body">
+            <h3 class="power__k">{p.k}</h3>
+            <p class="power__d">{p.d}</p>
+          </div>
         </article>
       ))}
     </div>
@@ -289,22 +293,19 @@ const plates = [
   /* POWERS */
   .powers { background: var(--paper); color: var(--ink); }
   .powers__head { display: grid; gap: 16px; justify-items: start; margin-bottom: 7vh; }
-  .powers__grid { display: grid; grid-template-columns: repeat(12, 1fr); grid-auto-rows: minmax(220px, auto); gap: 14px; }
-  .power { position: relative; overflow: hidden; border: 4px solid var(--ink); background: var(--ink); color: var(--paper); padding: 20px; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 7px 7px 0 var(--ink); min-height: 260px; }
+  .powers__grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 14px; }
+  .power { position: relative; overflow: hidden; display: grid; grid-template-rows: minmax(190px, 1fr) auto; min-height: 380px; border: 4px solid var(--ink); background: var(--ink); color: var(--paper); box-shadow: 7px 7px 0 var(--ink); }
   .power--0 { grid-column: 1 / 8; grid-row: span 2; }
-  .power--1 { grid-column: 8 / 13; }
-  .power--2 { grid-column: 8 / 13; }
-  .power--3 { grid-column: 1 / 5; }
-  .power--4 { grid-column: 5 / 10; }
-  .power--5 { grid-column: 10 / 13; }
-  .power--0 { background: #14131a; } .power--1 { background: #1a0c10; } .power--2 { background: #101833; } .power--3 { background: #0b0a0c; } .power--4 { background: #121019; } .power--5 { background: #1a0a0d; }
-  .power :global(.pa) { opacity: 0.85; transition: opacity 0.5s; }
-  .power:hover :global(.pa) { opacity: 1; }
-  .power::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(transparent 40%, rgb(11 10 12 / 0.85)); }
-  .power > :not(:global(.pa)) { z-index: 2; }
-  .power__sfx { position: absolute; top: 14px; right: 14px; font-size: clamp(34px, 4vw, 64px); }
-  .power__k { position: relative; font: 400 clamp(32px, 3.4vw, 60px)/0.9 var(--display); text-transform: uppercase; text-shadow: 3px 3px 0 var(--ink); }
-  .power__d { position: relative; margin-top: 10px; max-width: 40ch; font-size: 15px; background: rgb(11 10 12 / 0.75); padding: 8px 10px; border-left: 4px solid var(--red); }
+  .power--1 { grid-column: 8 / 13; } .power--2 { grid-column: 8 / 13; }
+  .power--3 { grid-column: 1 / 5; } .power--4 { grid-column: 5 / 10; } .power--5 { grid-column: 10 / 13; }
+  .power__stage { position: relative; overflow: hidden; border-bottom: 4px solid var(--paper); background: #14131a; }
+  .power--1 .power__stage { background: #1a0c10; } .power--2 .power__stage { background: #101833; } .power--3 .power__stage { background: #0b0a0c; } .power--4 .power__stage { background: #121019; } .power--5 .power__stage { background: #1a0a0d; }
+  .power__stage :global(.pa) { opacity: 0.9; transition: opacity 0.5s; }
+  .power:hover .power__stage :global(.pa) { opacity: 1; }
+  .power__sfx { position: absolute; z-index: 2; top: 12px; right: 14px; font-size: clamp(30px, 3vw, 52px); }
+  .power__body { display: grid; gap: 10px; align-content: start; padding: 18px 20px 22px; }
+  .power__k { font: 400 clamp(30px, 2.8vw, 52px)/0.9 var(--display); text-transform: uppercase; }
+  .power__d { max-width: 44ch; font-size: 15px; line-height: 1.5; color: var(--paper-2); border-left: 4px solid var(--red); padding-left: 10px; }
 
   /* ORIGIN */
   .origin { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: 4vw; align-items: center; background: var(--ink-2); overflow: hidden; }

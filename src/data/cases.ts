@@ -89,4 +89,11 @@ export const cases: Record<string, Block[]> = {
     { t: 'stats', items: [['5', 'earned tiers, Initiate to Legend'], ['4,000+', 'points to reach Legend'], ['0–100', 'idea health score']], note: 'From the project README. Every point event is logged with its reason.' },
     { t: 'credits', items: [['Product & full-stack', 'hotaro6754/Ideaspace'], ['Stack', 'Next.js · TypeScript · Prisma · Tailwind · Vitest · background worker']] },
   ],
+
+  zeroslop: [
+    { t: 'story', kicker: 'The problem', h: 'Every demo broke when it mattered.', body: ['Three hackathons, every project vibe-coded, and every demo failed in front of the judge. Not because the AI could not build, but because it had no judgement about what it built: it shipped, called things done and moved on.', 'ZeroSlop is the gate between “written” and “actually works”: a methodology you clone into your IDE so the assistant runs a full pipeline on everything it makes.'] },
+    { t: 'rejected', h: 'What it catches before the judge does', items: [['Forms that submit to nowhere', 'No handler, no database write'], ['Backend and frontend never wired', 'Both built, never connected'], ['localhost hardcoded in config', 'Works on one machine only'], ['Fake leaderboard numbers', 'The table was never created'], ['API keys in the frontend', 'Visible in devtools'], ['No error states', 'Failures look like success']] },
+    { t: 'flow', h: 'Two pastes', steps: [{ k: 'Load', d: 'The method loads into your AI session' }, { k: 'Ground', d: 'Your codebase loads; the model works from real files' }, { k: 'Gate', d: 'Quality gates run on everything it builds' }, { k: 'Score', d: 'The model scores its own work before calling it done' }] },
+    { t: 'credits', items: [['Author', 'hotaro6754/ZeroSlop (MIT)'], ['Works with', 'Claude · GPT-4 · Gemini · Cursor']] },
+  ],
 };
