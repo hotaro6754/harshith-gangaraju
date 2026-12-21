@@ -35,7 +35,7 @@ const person = {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0d0c0b" />
+    <meta name="theme-color" content="#9fc0f2" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />
@@ -50,7 +50,9 @@ const person = {
     {ogImage && <meta name="twitter:image" content={ogImage} />}
     <link rel="sitemap" href="/sitemap.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
     <script is:inline>document.documentElement.classList.add('js');</script>
     <ClientRouter fallback="swap" />
