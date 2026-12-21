@@ -10,3 +10,6 @@ masters/
 qa/
 .DS_Store
 .claude/settings.local.json
+
+# local talk build
+dist-talk/

@@ -2,7 +2,7 @@
 
 Portfolio of Harshith Gangaraju: designer, director and developer, CTO of Qyverix. Live at [harshith.qyverix.in](https://harshith.qyverix.in).
 
-The site is built as a comic universe, Earth-6754. Every issue is a project. Everything here is original: the art plates, the spider mark, the webs and the sound are all generated in code.
+The site is built as a comic universe, Earth-6754. Every project is an issue: films, products, platforms and art direction, each with its own cover and case study.
 
 ## Stack
 
@@ -15,7 +15,9 @@ The site is built as a comic universe, Earth-6754. Every issue is a project. Eve
 
 ## Routes
 
-`/` · `/work` · `/work/[slug]` (7 issues) · `/about` · `/experiments` · `/contact` · `404`
+`/` · `/work` · `/work/[slug]` (8 issues) · `/about` · `/experiments` · `/contact` · `404`
+
+The eight issues: RCMExcel, Qyverix, Avirbhav 2K26, Living Lines, Bandhan Ceramics, CyberOS, IdeaSpace and ZeroSlop. Their content lives in `src/data/projects.ts` (covers, roles, stacks) and `src/data/cases.ts` (case-study blocks).
 
 ## Develop
 
@@ -23,8 +25,19 @@ The site is built as a comic universe, Earth-6754. Every issue is a project. Eve
 npm install
 npm run dev      # http://localhost:4321
 npm run build    # static site in dist/
-npm run preview
+npm start        # serves dist/ on $PORT (default 3000); builds first if dist/ is missing
 ```
+
+`server.mjs` is a dependency-free static server: `/health` for container checks, byte ranges for the films, security headers, and GET/HEAD only. A `Dockerfile` is included for stacks that build from it.
+
+## Art
+
+`src/data/art.ts` picks the art set at build time:
+
+- **`PUBLIC_ART=verse`** (set in `.env`) uses the reference images in `public/verse/img/`.
+- **Without it**, the build uses the original plates in `public/art/`, rendered from code by `tools/gen-plates.mjs` (cities, webs and the Earth-6754 mark). Run that script from a folder that has `playwright-core` installed.
+
+The images in `public/verse/` are third-party artwork kept for personal reference. They are not covered by this repository's code and are not licensed for redistribution.
 
 ## Contact form
 
@@ -35,11 +48,6 @@ Set one of these at build time (see `.env.example`):
 
 With neither set, the form says so and copies the message for the visitor.
 
-## Art
+## Films
 
-`tools/gen-plates.mjs` renders the background plates in `public/art/` from code: cities, webs and the Earth-6754 mark. Run it from a folder that has `playwright-core` installed.
-
-## Not in this repository
-
-- `public/films/qyverix.mp4`, the Qyverix brand film. Its score is waiting on a licence for public release. Add the file locally to show the film; the player falls back to its poster without it.
-- Full-resolution film masters.
+`public/films/` holds web cuts of the RCMExcel, Qyverix and BusinessOS films. The BusinessOS film is a 1440p web cut; its 4K master and other full-resolution masters stay out of the repository.

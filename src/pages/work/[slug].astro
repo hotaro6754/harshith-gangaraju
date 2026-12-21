@@ -1,324 +1,185 @@
 ---
+import { exists } from '../../lib/exists';
 import Base from '../../layouts/Base.astro';
-import Cover from '../../components/Cover.astro';
-import FilmPlayer from '../../components/FilmPlayer.astro';
-import { projects } from '../../data/projects';
-import { cases } from '../../data/cases';
+import { works, filmCredit } from '../../data/works';
+import { cases, type Block } from '../../data/cases';
 
 export function getStaticPaths() {
-  return projects.map((p, i) => ({ params: { slug: p.slug }, props: { i } }));
+  return works.map((w, i) => ({ params: { slug: w.slug }, props: { i } }));
 }
 const { i } = Astro.props as { i: number };
-const p = projects[i];
-const blocks = cases[p.slug] ?? [];
-const prev = projects[(i - 1 + projects.length) % projects.length];
-const next = projects[(i + 1) % projects.length];
-const pad = (n: number) => String(n).padStart(2, '0');
-let chapter = 0;
+const w = works[i];
+const next = works[(i + 1) % works.length];
+
+// Extra real captures per project (live pages and public repo screenshots only).
+const gallery: Record<string, { src: string; cap: string }[]> = {
+  cloud: [{ src: '/work/live/cloud2.webp', cap: 'cloud.qyverix.in · “Put the last one back.” Rollback is the product.' }],
+  businessos: [
+    { src: '/work/live/os2.webp', cap: 'os.qyverix.in · each business type gets the paper it already keeps' },
+    { src: '/work/product/bos-dash.webp', cap: 'BusinessOS · dashboard' },
+    { src: '/work/product/bos-kot-board.webp', cap: 'Kitchen board: every ticket shows its age' },
+  ],
+  toniandguy: [{ src: '/work/live/toni2.webp', cap: 'toniandguyvzm.com · the lookbook, “Edition One”' }],
+  rcmexcel: [{ src: '/work/live/rcm2.webp', cap: 'rcmexcel.com · ten stages a claim has to clear' }],
+  'the-company': [
+    { src: '/work/company/floor.webp', cap: 'The floor: who is working on what' },
+    { src: '/work/company/person.webp', cap: 'A specialist’s desk and charter' },
+    { src: '/work/company/court.webp', cap: 'The court: verdicts the company remembers' },
+    { src: '/work/company/limits.webp', cap: 'Limits: what each run is allowed to spend' },
+  ],
+  'living-lines': [{ src: '/work/live/living2.webp', cap: 'livinglines.in · “Our journey begins with trust and ends with satisfaction.”' }],
+  'bandhan-ceramics': [{ src: '/work/live/bandhan2.webp', cap: 'bandhanceramic.com · “Designed for life.”' }],
+};
+const shots = (gallery[w.slug] ?? []).filter((g) => exists(g.src));
+const blocks: Block[] = (cases[w.slug] ?? []).filter((b) => (b.t === 'film' ? exists(b.src) : true));
+const host = (w.url ?? w.repo ?? '').replace('https://', '');
 ---
-<Base title={`${p.title} · Issue #${p.issue} · Earth-6754`} description={p.logline} dimension={p.dimension} acc={p.color} image={p.cover.endsWith('.svg') ? undefined : p.cover}>
-  <article class="case" style={`--c:${p.color}`}>
-    <!-- ───── masthead: the issue opens ───── -->
-    <header class="ch">
-      <span class="ch__field" aria-hidden="true"></span>
-      <div class="ch__copy">
-        <p class="ch__issue"><span>Issue #{p.issue}</span><span>{p.dimension}</span><span>{p.year}</span></p>
-        <h1 class="ch__t" id="case-t">{p.title}</h1>
-        <p class="ch__k">{p.kicker}</p>
-        <p class="ch__l">{p.logline}</p>
-        <dl class="ch__meta">
-          <div><dt>Role</dt><dd>{p.role}</dd></div>
-          <div><dt>Disciplines</dt><dd>{p.categories.join(' · ')}</dd></div>
-        </dl>
-        {p.stack && <ul class="ch__stack" aria-label="Tools">{p.stack.map((s) => <li>{s}</li>)}</ul>}
-        {p.href && <a class="btn btn--paper ch__src" href={p.href} rel="noopener" data-web>Source on GitHub ↗</a>}
-      </div>
-      <div class="ch__cover"><Cover p={p} i={i} /></div>
+<Base title={`${w.title} · Harshith Gangaraju`} description={`${w.kicker} ${w.argument}`} image={w.cover}>
+  <article class="cs" style={`--tone:${w.tone}`}>
+    <header class="cs__head wrap">
+      <a class="cs__back mono" href="/#work">← All work</a>
+      <p class="cs__meta mono"><b>{w.n}</b><span>{w.year}</span><span class={`status ${w.status === 'live' ? 'status--live' : 'status--open'}`}>{w.statusLabel}</span></p>
+      <h1 class="cs__t">{w.title}</h1>
+      <p class="cs__kick">“{w.kicker}”</p>
     </header>
 
-    <!-- ───── the blocks: each project tells its own sequence ───── -->
-    <div class="cb">
-      {blocks.map((b, k) => {
-        if (b.t === 'film') return (
-          <section class="blk blk--film">
-            <p class="cap">Now showing · {b.duration}</p>
-            <FilmPlayer id={`${b.id}-${k}`} src={b.src} poster={b.poster} title={b.title} duration={b.duration} color={p.color} />
-            <p class="blk__fn meta">{b.title}</p>
-          </section>
-        );
-        if (b.t === 'story') { chapter++; return (
-          <section class="blk blk--story">
-            <p class="story__n" aria-hidden="true">{pad(chapter)}</p>
-            <div>
-              <p class="cap">{b.kicker}</p>
-              <h2 class="blk__h">{b.h}</h2>
-              {b.body.map((t) => <p class="story__p">{t}</p>)}
-            </div>
-          </section>
-        ); }
-        if (b.t === 'stats') return (
-          <section class="blk blk--stats">
-            <ul class="stats">{b.items.map(([n, l]) => <li class="stat"><b class="stat__n" data-count={n}>{n}</b><span>{l}</span></li>)}</ul>
-            {b.note && <p class="blk__note">{b.note}</p>}
-          </section>
-        );
-        if (b.t === 'panels') return (
-          <section class={`blk blk--panels panels--${b.layout ?? 'grid'}`}>
-            {b.h && <h2 class="blk__h blk__h--s">{b.h}</h2>}
-            <div class="panels">
-              {b.items.map((it) => (
-                <figure class={`pnl ${it.wide ? 'pnl--wide' : ''}`}>
-                  <img src={it.src} alt={it.cap} loading="lazy" decoding="async" />
-                  <figcaption>{it.cap}</figcaption>
-                </figure>
-              ))}
-            </div>
-          </section>
-        );
-        if (b.t === 'shots') return (
-          <section class="blk blk--shots">
-            <h2 class="blk__h blk__h--s">{b.h}</h2>
-            <ol class="sheet">
-              {b.items.map((it) => <li class="shot"><img src={it.src} alt="" loading="lazy" decoding="async" /><span class="shot__tc">{it.tc}</span><span class="shot__n">{it.name}</span></li>)}
-            </ol>
-          </section>
-        );
-        if (b.t === 'notes') return (
-          <section class="blk blk--notes">
-            <h2 class="blk__h blk__h--s">{b.h}</h2>
-            <ol class="notes">
-              {b.items.map((it) => (
-                <li class="note">
-                  <img src={it.src} alt="" loading="lazy" decoding="async" />
-                  <span class="note__tc">{it.tc}</span>
-                  <p class="note__say">“{it.note}”</p>
-                  <p class="note__fix"><b>Fix</b> {it.fix}</p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        );
-        if (b.t === 'versions') return (
-          <section class="blk blk--versions">
-            <h2 class="blk__h blk__h--s">{b.h}</h2>
-            <ol class="vers">{b.items.map(([v, time, len, what]) => <li><b>{v}</b><span class="vers__t">{time}</span><span class="vers__l">{len}</span><span>{what}</span></li>)}</ol>
-          </section>
-        );
-        if (b.t === 'rejected') return (
-          <section class="blk blk--rejected">
-            <h2 class="blk__h blk__h--s">{b.h}</h2>
-            <ul class="rej">{b.items.map(([what, why]) => <li><s>{what}</s><span>{why}</span></li>)}</ul>
-          </section>
-        );
-        if (b.t === 'flow') return (
-          <section class="blk blk--flow">
-            <h2 class="blk__h blk__h--s">{b.h}</h2>
-            <ol class="flow">
-              {b.steps.map((s, n) => <li class="step"><span class="step__n">{pad(n + 1)}</span><b>{s.k}</b><span>{s.d}</span></li>)}
-            </ol>
-          </section>
-        );
-        if (b.t === 'code') return (
-          <section class="blk blk--code">
-            <h2 class="blk__h blk__h--s">{b.h}</h2>
-            <figure class="code">
-              <figcaption>{b.where}</figcaption>
-              <pre><code>{b.code}</code></pre>
-            </figure>
-            {b.note && <p class="blk__note">{b.note}</p>}
-          </section>
-        );
-        if (b.t === 'claims') return (
-          <section class="blk blk--claims">
-            <h2 class="blk__h blk__h--s">{b.h}</h2>
-            <ul class="claims">{b.items.map(([c, src]) => <li><p>{c}</p><code>{src}</code></li>)}</ul>
-          </section>
-        );
-        if (b.t === 'credits') return (
-          <section class="blk blk--credits">
-            <p class="cap">Credits</p>
-            <dl class="credits">{b.items.map(([k2, v]) => <div><dt>{k2}</dt><dd>{v}</dd></div>)}</dl>
-          </section>
-        );
-        return null;
-      })}
-    </div>
+    <figure class="cs__hero wrap">
+      <div class="cs__frame">
+        <span class="cs__chrome" aria-hidden="true"><i></i><i></i><i></i><span>{host}</span></span>
+        <img src={w.cover} alt={w.coverAlt} width="1600" height="1000" fetchpriority="high" />
+      </div>
+    </figure>
 
-    <!-- ───── next issue: swing onward ───── -->
-    <nav class="nx" aria-label="More issues">
-      <a class="nx__a nx__a--prev" href={`/work/${prev.slug}`} style={`--c:${prev.color}`} data-web>
-        <span class="meta">← Previous · #{prev.issue}</span><b>{prev.title}</b>
-      </a>
-      <a class="nx__a nx__a--next" href={`/work/${next.slug}`} style={`--c:${next.color}`} data-web>
-        <span class="meta">Next issue · #{next.issue} →</span><b>{next.title}</b><em class="sfx" aria-hidden="true">THWIP!</em>
-      </a>
-    </nav>
+    <section class="cs__brief wrap">
+      <dl class="cs__facts">
+        <div><dt class="mono">Role</dt><dd>{w.role}</dd></div>
+        <div><dt class="mono">Disciplines</dt><dd>{w.disciplines.join(' · ')}</dd></div>
+        <div><dt class="mono">Status</dt><dd>{w.statusLabel}</dd></div>
+        {(w.url || w.repo) && <div><dt class="mono">{w.url ? 'Live' : 'Source'}</dt><dd><a href={w.url ?? w.repo} rel="noopener">{host} ↗</a></dd></div>}
+      </dl>
+      <div class="cs__arg">
+        <p class="mono cs__k">The argument</p>
+        <p class="cs__argt">{w.argument}</p>
+      </div>
+    </section>
+
+    {shots.length > 0 && (
+      <section class="cs__gal wrap">
+        {shots.map((g) => (
+          <figure class="cs__shot">
+            <img src={g.src} alt={g.cap} loading="lazy" decoding="async" width="1600" height="1000" />
+            <figcaption class="mono">{g.cap}</figcaption>
+          </figure>
+        ))}
+      </section>
+    )}
+
+    {blocks.map((b) => (
+      <section class={`blk blk--${b.t} wrap`}>
+        {b.t === 'story' && (<div class="blk__story"><p class="mono cs__k">{b.kicker}</p><h2 class="blk__h">{b.h}</h2><div class="blk__body">{b.body.map((p) => <p>{p}</p>)}</div></div>)}
+        {b.t === 'film' && (<figure class="blk__film"><video src={b.src} poster={b.poster} controls preload="none" playsinline></video><figcaption class="mono">{b.title} · {b.duration} · {filmCredit}</figcaption></figure>)}
+        {b.t === 'stats' && (<div><ul class="blk__stats">{b.items.map(([n, l]) => <li><b>{n}</b><span>{l}</span></li>)}</ul>{b.note && <p class="blk__note">{b.note}</p>}</div>)}
+        {b.t === 'panels' && (<div>{b.h && <h2 class="blk__h2">{b.h}</h2>}<div class={`blk__panels blk__panels--${b.layout ?? 'grid'}`}>{b.items.filter((p) => exists(p.src)).map((p) => <figure class={p.wide ? 'wide' : ''}><img src={p.src} alt={p.cap} loading="lazy" decoding="async" /><figcaption class="mono">{p.cap}</figcaption></figure>)}</div></div>)}
+        {b.t === 'shots' && (<div><h2 class="blk__h2">{b.h}</h2><ol class="blk__shots">{b.items.filter((s) => exists(s.src)).map((s) => <li><img src={s.src} alt={s.name} loading="lazy" decoding="async" /><span class="mono">{s.tc} · {s.name}</span></li>)}</ol></div>)}
+        {b.t === 'notes' && (<div><h2 class="blk__h2">{b.h}</h2><ol class="blk__notes">{b.items.map((n) => <li>{exists(n.src) && <img src={n.src} alt="" loading="lazy" decoding="async" />}<span class="mono">{n.tc}</span><p><s>{n.note}</s> → {n.fix}</p></li>)}</ol></div>)}
+        {b.t === 'versions' && (<div><h2 class="blk__h2">{b.h}</h2><table class="blk__table"><tbody>{b.items.map((r) => <tr>{r.map((c) => <td>{c}</td>)}</tr>)}</tbody></table></div>)}
+        {b.t === 'rejected' && (<div><h2 class="blk__h2">{b.h}</h2><ul class="blk__rej">{b.items.map(([a, why]) => <li><s>{a}</s><span>{why}</span></li>)}</ul></div>)}
+        {b.t === 'flow' && (<div><h2 class="blk__h2">{b.h}</h2><ol class="blk__flow">{b.steps.map((s, k) => <li><span class="mono">0{k + 1}</span><b>{s.k}</b><span>{s.d}</span></li>)}</ol></div>)}
+        {b.t === 'claims' && (<div><h2 class="blk__h2">{b.h}</h2><ul class="blk__rej">{b.items.map(([a, where]) => <li><b>{a}</b><span class="mono">{where}</span></li>)}</ul></div>)}
+        {b.t === 'code' && (<div><h2 class="blk__h2">{b.h}</h2><pre class="blk__code"><code>{b.code}</code></pre><p class="blk__note mono">{b.where}{b.note && ` · ${b.note}`}</p></div>)}
+        {b.t === 'credits' && (<dl class="blk__credits">{b.items.map(([k, v]) => <div><dt class="mono">{k}</dt><dd>{v}</dd></div>)}</dl>)}
+      </section>
+    ))}
+
+    <a class="cs__next" href={`/work/${next.slug}`}>
+      <span class="mono">Next · {next.n}</span>
+      <span class="cs__nt">{next.title} <span class="arrow">→</span></span>
+      <img src={next.cover.replace('.webp', exists(next.cover.replace('.webp', '-s.webp')) ? '-s.webp' : '.webp')} alt="" loading="lazy" />
+    </a>
   </article>
 </Base>
 
-<style>
-  .case { --pc: color-mix(in srgb, var(--c) 18%, var(--ink)); }
-  .cap { align-self: flex-start; justify-self: start; display: inline-block; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); padding: 6px 10px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; transform: rotate(-1.5deg); box-shadow: 3px 3px 0 var(--ink); }
-
-  /* masthead */
-  .ch { position: relative; min-height: 100svh; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 4vw; align-items: center; padding: calc(var(--nav-h) + 6vh) var(--pad) 10vh; overflow: hidden; background: var(--pc); }
-  .ch__field { position: absolute; inset: 0; pointer-events: none; background:
-      radial-gradient(circle at 78% 40%, color-mix(in srgb, var(--c) 55%, transparent), transparent 55%),
-      radial-gradient(circle, rgb(11 10 12 / 0.55) 0 28%, transparent 31%) 0 0 / 8px 8px; }
-  .ch__field::after { content: ''; position: absolute; inset: 0; background: repeating-conic-gradient(from 0deg at 78% 40%, transparent 0 5deg, rgb(243 236 221 / 0.05) 5deg 5.4deg); }
-  .ch__copy { position: relative; display: grid; gap: 18px; justify-items: start; }
-  .ch__issue { display: flex; flex-wrap: wrap; }
-  .ch__issue span { padding: 7px 10px; border: 2px solid var(--paper); margin-right: -2px; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; }
-  .ch__issue span:first-child { background: var(--c); color: var(--ink); border-color: var(--c); }
-  .ch__t { font: 400 clamp(72px, 11vw, 220px)/0.82 var(--display); text-transform: uppercase; color: var(--paper); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; text-shadow: 10px 10px 0 var(--c); overflow-wrap: anywhere; }
-  .ch__k { font: 400 clamp(26px, 2.6vw, 44px)/1 var(--sfx); color: var(--c); letter-spacing: 0.03em; -webkit-text-stroke: 1px var(--ink); }
-  .ch__l { max-width: 52ch; font: 400 clamp(17px, 1.35vw, 21px)/1.5 var(--body); color: var(--paper-2); }
-  .ch__meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 32px; max-width: 760px; }
-  .ch__meta dt { font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--c); margin-bottom: 6px; }
-  .ch__meta dd { font-size: 15px; line-height: 1.45; }
-  .ch__stack { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
-  .ch__stack li { font: 500 11px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; padding: 7px 9px; border: 2px solid rgb(243 236 221 / 0.35); }
-  .ch__cover { position: relative; display: grid; place-items: center; }
-  .ch__cover :global(.cover) { width: min(100%, 420px); height: auto; }
-
-  /* blocks */
-  .cb { background: var(--paper); color: var(--ink); padding: 12vh var(--pad) 6vh; display: grid; gap: 16vh; }
-  .blk { display: grid; gap: 4vh; }
-  .blk__h { font: 400 clamp(48px, 6.4vw, 120px)/0.86 var(--display); text-transform: uppercase; max-width: 16ch; }
-  .blk__h--s { font-size: clamp(40px, 4.6vw, 84px); }
-  .blk__note { max-width: 70ch; font: 500 12px/1.6 var(--mono); letter-spacing: 0.04em; color: var(--graphite); border-left: 4px solid var(--c); padding-left: 12px; }
-  .blk__fn { color: var(--graphite); }
-  .blk--film { background: var(--ink); color: var(--paper); margin: 0 calc(var(--pad) * -1); padding: 10vh var(--pad); }
-
-  .blk--story { grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); align-items: start; gap: 4vw; }
-  .story__n { font: 400 clamp(120px, 16vw, 300px)/0.8 var(--display); color: transparent; -webkit-text-stroke: 3px var(--ink); text-shadow: 8px 8px 0 var(--c); }
-  .blk--story > div { display: grid; gap: 3vh; justify-items: start; }
-  .story__p { max-width: 62ch; font: 400 clamp(18px, 1.5vw, 23px)/1.55 var(--body); }
-  .story__p:first-of-type::first-letter { float: left; font: 400 4.2em/0.8 var(--display); margin: 0.06em 0.1em 0 0; color: var(--c); -webkit-text-stroke: 2px var(--ink); }
-
-  .stats { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-  .stat { display: grid; gap: 10px; align-content: end; min-height: 190px; padding: 18px; border: 4px solid var(--ink); background: var(--ink); color: var(--paper); box-shadow: 7px 7px 0 var(--c); }
-  .stat:nth-child(3n + 2) { background: var(--c); color: var(--ink); box-shadow: 7px 7px 0 var(--ink); }
-  .stat__n { font: 400 clamp(56px, 6vw, 110px)/0.85 var(--display); font-weight: 400; }
-  .stat span { font: 500 12px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-
-  .panels { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .pnl { position: relative; margin: 0; border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--ink); background: var(--ink); overflow: hidden; }
-  .pnl img { display: block; width: 100%; height: 100%; object-fit: cover; aspect-ratio: 16 / 10; transition: transform 1.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .pnl:hover img { transform: scale(1.04); }
-  .pnl figcaption { position: absolute; left: 12px; bottom: 12px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); padding: 6px 9px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-  .pnl--wide { grid-column: span 2; }
-  .pnl--wide img { aspect-ratio: 16 / 8; }
-  .panels--spread .panels { grid-template-columns: 1fr; gap: 6vh; }
-  .panels--spread .pnl:nth-child(even) { margin-left: 10vw; } .panels--spread .pnl:nth-child(odd) { margin-right: 10vw; }
-  .panels--strip .panels { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .panels--strip .pnl { grid-column: auto; } .panels--strip .pnl img { aspect-ratio: 3 / 4; }
-
-  .sheet { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; background: var(--ink); padding: 10px; border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--c); }
-  .shot { position: relative; display: grid; }
-  .shot img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
-  .shot__tc { position: absolute; top: 6px; left: 6px; background: var(--ink); color: var(--yellow); padding: 3px 6px; font: 500 10px/1 var(--mono); }
-  .shot__n { padding: 7px 2px 4px; font: 500 10.5px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--paper-2); }
-
-  .notes { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; }
-  .note { position: relative; display: grid; gap: 10px; padding: 10px 10px 16px; background: var(--paper-2); border: 4px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
-  .note img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border: 3px solid var(--ink); }
-  .note__tc { position: absolute; top: 18px; left: 18px; background: var(--yellow); border: 2px solid var(--ink); padding: 3px 6px; font: 500 10px/1 var(--mono); }
-  .note__say { position: relative; background: var(--paper); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 12px; font: 400 18px/1.1 var(--sfx); letter-spacing: 0.02em; }
-  .note__fix { font: 500 12px/1.4 var(--mono); letter-spacing: 0.03em; }
-  .note__fix b { background: var(--c); color: var(--ink); padding: 2px 6px; margin-right: 6px; font-weight: 500; }
-
-  .vers { list-style: none; padding: 0; border-top: 4px solid var(--ink); }
-  .vers li { display: grid; grid-template-columns: 80px 90px 90px 1fr; gap: 18px; align-items: baseline; padding: 16px 0; border-bottom: 2px solid rgb(11 10 12 / 0.15); }
-  .vers b { font: 400 40px/1 var(--display); color: var(--c); -webkit-text-stroke: 1.5px var(--ink); }
-  .vers__t, .vers__l { font: 500 12px/1 var(--mono); color: var(--graphite); }
-  .vers li:last-child b { color: var(--red); }
-
-  .rej { list-style: none; padding: 0; display: grid; gap: 12px; }
-  .rej li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: baseline; padding: 16px 18px; background: var(--ink); color: var(--paper); border-left: 8px solid var(--red); }
-  .rej s { font: 400 clamp(22px, 2vw, 34px)/1.05 var(--display); text-transform: uppercase; text-decoration-color: var(--red); text-decoration-thickness: 4px; }
-  .rej span { font: 500 12px/1.5 var(--mono); color: var(--paper-2); }
-
-  .flow { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0; counter-reset: s; border: 4px solid var(--ink); box-shadow: 9px 9px 0 var(--c); }
-  .step { position: relative; display: grid; gap: 10px; align-content: start; padding: 22px 18px 26px; min-height: 220px; background: var(--paper); border-right: 4px solid var(--ink); }
-  .step:last-child { border-right: 0; background: var(--c); }
-  .step::after { content: ''; position: absolute; right: -14px; top: 34px; z-index: 1; width: 24px; height: 24px; background: var(--paper); border: 4px solid var(--ink); clip-path: polygon(0 0, 100% 50%, 0 100%); }
-  .step:last-child::after { display: none; }
-  .step__n { font: 400 54px/0.9 var(--display); color: transparent; -webkit-text-stroke: 2px var(--ink); }
-  .step b { font: 400 26px/1 var(--display); text-transform: uppercase; font-weight: 400; }
-  .step span:last-child { font-size: 14px; line-height: 1.45; }
-
-  .code { margin: 0; border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--c); background: var(--ink); color: var(--paper); max-width: 980px; }
-  .code figcaption { padding: 10px 14px; border-bottom: 2px solid rgb(243 236 221 / 0.15); font: 500 11px/1.3 var(--mono); letter-spacing: 0.06em; color: var(--yellow); }
-  .code pre { margin: 0; padding: 22px 20px; overflow-x: auto; font: 400 15px/1.65 var(--mono); }
-
-  .claims { list-style: none; padding: 0; display: grid; gap: 0; border-top: 4px solid var(--ink); }
-  .claims li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 28px; padding: 18px 0; border-bottom: 2px solid rgb(11 10 12 / 0.15); align-items: baseline; }
-  .claims p { font: 400 clamp(20px, 1.8vw, 30px)/1.1 var(--display); text-transform: uppercase; }
-  .claims code { font: 500 12px/1.4 var(--mono); color: var(--graphite); background: rgb(11 10 12 / 0.06); padding: 6px 8px; justify-self: start; }
-
-  .blk--credits { border-top: 4px solid var(--ink); padding-top: 4vh; }
-  .credits { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px 40px; }
-  .credits dt { font: 500 10.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--graphite); margin-bottom: 8px; }
-  .credits dd { font-size: 15px; line-height: 1.5; }
-
-  /* next issue */
-  .nx { display: grid; grid-template-columns: 1fr 1.4fr; background: var(--ink); }
-  .nx__a { position: relative; display: grid; gap: 14px; align-content: end; min-height: 46svh; padding: 6vh var(--pad); text-decoration: none; overflow: hidden; border-top: 6px solid var(--c); }
-  .nx__a--next { background: var(--c); color: var(--ink); }
-  .nx__a b { font: 400 clamp(54px, 7vw, 140px)/0.84 var(--display); text-transform: uppercase; font-weight: 400; transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  .nx__a:hover b { transform: translateX(14px); }
-  .nx__a--next .meta { color: var(--ink); }
-  .nx__a .sfx { position: absolute; right: var(--pad); top: 5vh; font-size: clamp(44px, 5vw, 90px); }
-
-  @media (max-width: 900px) {
-    .ch { grid-template-columns: 1fr; min-height: auto; }
-    .ch__cover { order: -1; } .ch__cover :global(.cover) { width: 64vw; }
-    .ch__meta { grid-template-columns: 1fr; }
-    .blk--story { grid-template-columns: 1fr; }
-    .story__n { font-size: 110px; }
-    .panels { grid-template-columns: 1fr; } .pnl--wide { grid-column: auto; }
-    .panels--strip .panels { grid-template-columns: 1fr 1fr; }
-    .panels--spread .pnl:nth-child(n) { margin: 0; }
-    .vers li { grid-template-columns: 56px 1fr; } .vers li > span:last-child { grid-column: 2; }
-    .rej li, .claims li { grid-template-columns: 1fr; gap: 8px; }
-    .step { border-right: 0; border-bottom: 4px solid var(--ink); min-height: 0; } .step::after { display: none; }
-    .nx { grid-template-columns: 1fr; }
+<style is:global>
+  .cs { background: var(--cream); color: var(--ink); color-scheme: light; }
+  .cs__head { position: relative; }
+  .cs::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 70vh; z-index: 0; background: linear-gradient(180deg, #b9d3f6, var(--cream)); pointer-events: none; }
+  .cs > * { position: relative; }
+  .cs__head { padding-top: clamp(120px, 14vw, 180px); max-width: 1200px; }
+  .cs__back { display: inline-block; color: var(--mute-2); margin-bottom: clamp(36px, 5vw, 64px); }
+  .cs__back:hover { color: var(--ver); }
+  .cs__meta { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; color: var(--mute-2); margin-bottom: 20px; }
+  .cs__meta b { color: var(--ver); }
+  .cs .status { color: var(--mute-2); }
+  .cs__t { font: 400 clamp(52px, 9vw, 160px)/0.92 var(--display); letter-spacing: -0.02em; }
+  .cs__kick { margin-top: 18px; font: 400 italic clamp(26px, 3vw, 46px)/1.1 var(--serif); color: var(--blue); }
+  .cs__hero { margin-top: clamp(48px, 6vw, 88px); }
+  .cs__frame { border-radius: 16px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgb(20 18 16 / 0.1), 0 60px 120px -60px color-mix(in srgb, var(--tone) 60%, #000); }
+  .cs__chrome { display: flex; align-items: center; gap: 6px; height: 38px; padding: 0 16px; background: #f3f1ec; color: #8b909b; font: 500 12px/1 var(--mono); }
+  .cs__chrome i { width: 10px; height: 10px; border-radius: 50%; background: #d6d2ca; }
+  .cs__chrome span { margin-left: 12px; }
+  .cs__frame img { width: 100%; height: auto; }
+  .cs__brief { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 96px); padding-block: clamp(64px, 9vw, 140px); }
+  .cs__facts { display: grid; gap: 22px; align-content: start; }
+  .cs__facts dt { color: var(--mute-2); margin-bottom: 6px; }
+  .cs__facts dd { margin: 0; font-size: 17px; }
+  .cs__facts a { border-bottom: 1px solid var(--ver); }
+  .cs__k { color: var(--ver); margin-bottom: 18px; }
+  .cs__argt { font-weight: 560; letter-spacing: -0.035em; line-height: 1.08; font-size: clamp(28px, 3.4vw, 54px); text-wrap: balance; }
+  .cs__gal { display: grid; gap: clamp(28px, 4vw, 56px); padding-bottom: clamp(64px, 9vw, 140px); }
+  .cs__shot img { width: 100%; height: auto; border-radius: 14px; box-shadow: 0 0 0 1px rgb(20 18 16 / 0.1), 0 30px 60px -40px rgb(20 18 16 / 0.5); }
+  .cs__shot figcaption, .blk figcaption { margin-top: 12px; color: var(--mute-2); }
+  .blk { padding-bottom: clamp(64px, 8vw, 120px); }
+  .blk__story { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(28px, 5vw, 96px); }
+  .blk__story .cs__k { grid-column: 1; }
+  .blk__h { grid-column: 2; font: 400 clamp(34px, 4.2vw, 68px)/1 var(--display); letter-spacing: -0.015em; }
+  .blk__body { grid-column: 2; display: grid; gap: 16px; font-size: 18px; line-height: 1.6; color: rgb(20 18 16 / 0.75); max-width: 40em; }
+  .blk__h2 { font-weight: 600; letter-spacing: -0.035em; font-size: clamp(24px, 2.4vw, 36px); margin-bottom: 28px; }
+  .blk__film video { width: 100%; border-radius: 14px; background: #0d0c0b; }
+  .blk__stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--line-ink); border: 1px solid var(--line-ink); }
+  .blk__stats li { background: var(--cream); padding: 24px; display: grid; gap: 8px; }
+  .blk__stats b { font-weight: 620; letter-spacing: -0.05em; font-size: clamp(36px, 4vw, 60px); line-height: 1; }
+  .blk__stats span { color: rgb(20 18 16 / 0.7); }
+  .blk__note { margin-top: 14px; color: var(--mute-2); font-size: 14px; }
+  .blk__panels { display: grid; gap: var(--g); grid-template-columns: repeat(2, 1fr); }
+  .blk__panels .wide { grid-column: 1 / -1; }
+  .blk__panels--strip { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  .blk__panels--strip .wide { grid-column: auto; }
+  .blk__panels img { width: 100%; border-radius: 12px; }
+  .blk__shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .blk__shots img { width: 100%; border-radius: 8px; aspect-ratio: 16/9; object-fit: cover; }
+  .blk__shots span { display: block; margin-top: 8px; color: var(--mute-2); }
+  .blk__notes { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 20px; }
+  .blk__notes img { width: 100%; border-radius: 8px; aspect-ratio: 16/9; object-fit: cover; margin-bottom: 10px; }
+  .blk__notes span { color: var(--ver); }
+  .blk__notes p { margin-top: 4px; font-size: 15px; }
+  .blk__notes s { color: var(--mute-2); }
+  .blk__table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  .blk__table td { padding: 14px 10px; border-top: 1px solid var(--line-ink); }
+  .blk__table td:first-child { font: 600 12px var(--mono); color: var(--ver); }
+  .blk__rej { display: grid; gap: 0; }
+  .blk__rej li { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding: 16px 0; border-top: 1px solid var(--line-ink); }
+  .blk__rej span { color: rgb(20 18 16 / 0.65); }
+  .blk__flow { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1px; background: var(--line-ink); border: 1px solid var(--line-ink); }
+  .blk__flow li { background: var(--cream); padding: 22px; display: grid; gap: 8px; align-content: start; }
+  .blk__flow .mono { color: var(--ver); }
+  .blk__flow b { font-size: 18px; letter-spacing: -0.02em; }
+  .blk__flow span:last-child { color: rgb(20 18 16 / 0.7); font-size: 15px; }
+  .blk__code { background: #141210; color: #efe9df; padding: 24px; border-radius: 12px; overflow-x: auto; font: 14px/1.6 var(--mono); }
+  .blk__credits { display: grid; gap: 14px; border-top: 1px solid var(--line-ink); padding-top: 24px; }
+  .blk__credits div { display: grid; grid-template-columns: 16em 1fr; gap: 20px; }
+  .blk__credits dt { color: var(--mute-2); }
+  .blk__credits dd { margin: 0; }
+  .cs__next { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; padding: clamp(48px, 6vw, 88px) var(--m); background: linear-gradient(160deg, #8fb6f1, #dbe8fb); color: var(--ink); }
+  .cs__next .mono { grid-column: 1; color: var(--ink-2); }
+  .cs__nt { grid-column: 1; font: 400 clamp(40px, 6.4vw, 104px)/1 var(--display); letter-spacing: -0.02em; }
+  .cs__next img { grid-column: 2; grid-row: 1 / span 2; width: clamp(160px, 26vw, 420px); border-radius: 12px; transition: transform 0.8s var(--ease-out); }
+  .cs__next:hover img { transform: rotate(-2deg) scale(1.03); }
+  @media (max-width: 860px) {
+    .cs__brief, .blk__story { grid-template-columns: 1fr; }
+    .blk__h, .blk__body { grid-column: 1; }
+    .blk__panels { grid-template-columns: 1fr; }
+    .blk__rej li, .blk__credits div { grid-template-columns: 1fr; gap: 6px; }
+    .cs__next { grid-template-columns: 1fr; }
+    .cs__next img { grid-column: 1; grid-row: auto; width: 100%; }
   }
 </style>
-
-<script>
-  import { onPage, gsap, ScrollTrigger, SplitText, reduced } from '../../scripts/core';
-  import { coverHover } from '../../scripts/lens';
-  onPage(({ cleanup }) => {
-    if (!document.querySelector('.case')) return;
-    const offs = [...document.querySelectorAll<HTMLElement>('.ch__cover .cover')].map((c) => coverHover(c));
-    cleanup(() => offs.forEach((f) => f()));
-    if (reduced()) return;
-    // the issue opens: title chars drop in on strands, cover swings onto the rack
-    const sp = SplitText.create('#case-t', { type: 'chars' });
-    cleanup(() => sp.revert());
-    gsap.timeline({ delay: 0.15 })
-      .from(sp.chars, { yPercent: -120, rotate: () => gsap.utils.random(-20, 20), opacity: 0, duration: 0.8, ease: 'back.out(1.6)', stagger: 0.03 })
-      .from('.ch__issue span, .ch__k, .ch__l, .ch__meta, .ch__stack, .ch__src', { y: 30, opacity: 0, duration: 0.7, ease: 'expo.out', stagger: 0.06 }, 0.25)
-      .from('.ch__cover .cover', { y: -220, rotate: 18, opacity: 0, duration: 1.2, ease: 'swing' }, 0.1);
-    gsap.to('.ch__field', { yPercent: 18, ease: 'none', scrollTrigger: { trigger: '.ch', start: 'top top', end: 'bottom top', scrub: true } });
-    // blocks: headings rise out of a mask, panels slam, numbers count
-    gsap.utils.toArray<HTMLElement>('.blk__h').forEach((h) => {
-      const s = SplitText.create(h, { type: 'lines', mask: 'lines' });
-      gsap.from(s.lines, { yPercent: 105, duration: 0.9, ease: 'expo.out', stagger: 0.08, scrollTrigger: { trigger: h, start: 'top 85%' } });
-    });
-    ScrollTrigger.batch('.pnl, .stat, .note, .step, .shot, .rej li, .claims li, .vers li', { start: 'top 90%', once: true,
-      onEnter: (els) => gsap.from(els, { y: 70, opacity: 0, duration: 0.8, ease: 'expo.out', stagger: 0.06 }) });
-    document.querySelectorAll<HTMLElement>('.stat__n').forEach((el) => {
-      const raw = el.dataset.count || '';
-      const m = raw.match(/^([\d,]+)(.*)$/);
-      if (!m) return;
-      const target = Number(m[1].replace(/,/g, '')), tail = m[2];
-      const o = { v: 0 };
-      gsap.to(o, { v: target, duration: 1.4, ease: 'power3.out', scrollTrigger: { trigger: el, start: 'top 90%', once: true },
-        onUpdate: () => (el.textContent = Math.round(o.v).toLocaleString('en-IN') + tail) });
-    });
-    gsap.utils.toArray<HTMLElement>('.blk--film .fp').forEach((fp) => gsap.from(fp, { clipPath: 'inset(50% 0 50% 0)', duration: 1, ease: 'expo.inOut', scrollTrigger: { trigger: fp, start: 'top 80%' } }));
-  });
-</script>

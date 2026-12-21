@@ -1,10 +1,9 @@
 // Boots once per visit: Lenis, web cursor, page transitions, entered-state carry-over.
 import { gsap, ScrollTrigger, lenis, reduced } from './core';
-import { startCursor } from './cursor';
+// (the old web-shooter cursor is retired: the site uses Mac-style CSS cursors, see global.css)
 import { play } from './sound';
 
 lenis();
-startCursor();
 
 // the preloader runs once per session; keep that state across client-side swaps
 document.addEventListener('astro:after-swap', () => {

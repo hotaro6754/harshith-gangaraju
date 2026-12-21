@@ -1,98 +1,248 @@
 ---
-import Emblem from './Emblem.astro';
-import { projects } from '../data/projects';
-import { ART, verse } from '../data/art';
-const year = 2026;
+// Footer: the end of the flight. The sky the tastes rose through warms into dawn (his own sunrise
+// photos set the palette), the sun comes up out of a sea of clouds and is the way to say hi, and his
+// name rises with it, half in the clouds. Landscape-wordmark footers are the reference; the clouds,
+// the sun and the colours are this site's own.
+const year = new Date().getFullYear();
+// high clouds drift across the top of the sky (one crosses the sun); the last screen: the name in warm white across a deepening sunrise, clouds at its feet
+const sky = [
+  { s: 2, x: -5, t: 9, w: 22, z: 0, d: 0.7 },
+  { s: 4, x: 44, t: 11, w: 20, z: 0, d: 0.8 },
+  { s: 1, x: 66, t: 30, w: 17, z: 2, d: 0.5 },
+  { s: 3, x: 88, t: 8, w: 18, z: 0, d: 0.75 },
+];
+// the elsewhere links, big; hover and its mark pops out from behind the word, arcing up to the top right
+const big = [
+  { t: 'GitHub', k: 'Code', h: 'https://github.com/hotaro6754', ext: true, ic: '/taste/logos/github.svg' },
+  { t: 'LinkedIn', k: 'Career', h: 'https://www.linkedin.com/in/harshith-gangaraju-09a69638b/', ext: true, ic: '/taste/logos/linkedin.svg' },
+  { t: 'Qyverix', k: 'Studio', h: 'https://qyverix.in', ext: true, ic: '/logos/qyverix.webp' },
+  { t: 'cto@qyverix.in', k: 'Write', h: 'mailto:cto@qyverix.in', ext: false, ic: '' },
+];
+const clouds = [
+  { s: 1, x: -8, b: -16, w: 30, d: 0.4 },
+  { s: 3, x: 18, b: -20, w: 32, d: 0.6 },
+  { s: 2, x: 46, b: -18, w: 28, d: 0.3 },
+  { s: 4, x: 72, b: -16, w: 32, d: 0.5 },
+  { s: 2, x: 6, b: 62, w: 16, d: 0.85 },
+  { s: 1, x: 78, b: 66, w: 14, d: 0.9 },
+];
 ---
-<footer class="foot">
-  <!-- final page of the issue: three panels, then the city -->
-  <div class="foot__page">
-    <div class="fpanel fpanel--a">
-      <p class="fpanel__cap">Meanwhile, back on Earth-6754…</p>
-      <h2 class="foot__h">To be<br /><span>continued</span></h2>
-      <a class="btn foot__cta" href="/contact" data-web>Send a signal</a>
+<footer class="ft" id="contact" data-ft>
+  <div class="ft__top">
+    <p class="ft__k">Contact</p>
+    <h2 class="ft__h">Have a product that should <i>feel obvious?</i></h2>
+    <div class="ft__row">
+      <button class="ft__copy" type="button" data-ft-copy><span data-ft-copy-t>Copy email</span> <span aria-hidden="true">⧉</span></button>
+      <nav class="ft__links" aria-label="Footer">
+        <a href="/">Home</a><a href="/#work">Work</a><a href="/#beyond">Beyond</a>
+      </nav>
     </div>
-    <nav class="fpanel fpanel--b" aria-label="Footer">
-      <p class="fpanel__cap fpanel__cap--y">Pages</p>
-      <a href="/">Home</a><a href="/work">Work</a><a href="/about">About</a><a href="/experiments">Lab</a><a href="/contact">Contact</a>
-    </nav>
-    <div class="fpanel fpanel--c">
-      <p class="fpanel__cap fpanel__cap--y">Issues</p>
-      {projects.map((p) => <a href={`/work/${p.slug}`}><i>#{p.issue}</i>{p.title.replace(' Ceramics', '').replace(' 2K26', '')}</a>)}
-    </div>
-    <button class="fpanel fpanel--d" id="to-top" type="button" aria-label="Back to top">
-      <span class="foot__thwip">THWIP!</span><span class="foot__up">Back to the top ↑</span>
-    </button>
+
+    <ul class="ft__big">
+      {big.map((l, i) => (
+        <li>
+          <a href={l.h} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>
+            <small>{String(i + 1).padStart(2, '0')} · {l.k}</small>
+            <span class="ft__big-t"><span class="ft__pop" aria-hidden="true">{l.ic ? <img src={l.ic} alt="" width="26" height="26" /> : <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></svg>}</span><span class="ft__w">{l.t}</span>{l.ext && <i aria-hidden="true">↗</i>}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+
   </div>
 
-  <div class="foot__city" id="foot-city" aria-hidden="true"></div>
-  <svg class="foot__line" viewBox="0 0 1000 400" preserveAspectRatio="none" aria-hidden="true"><path id="foot-strand" d="M1010 -10 L560 330" /></svg>
-  <img class:list={['foot__fig', { 'foot__fig--ink': verse }]} src={ART.fig} alt="" aria-hidden="true" width={verse ? 1514 : 400} height={verse ? 1287 : 1000} />
+  <a class="ft__sun" href="mailto:cto@qyverix.in" data-ft-sun aria-label="Email cto@qyverix.in">
+    <span class="ft__glow" aria-hidden="true"></span>
+    <span class="ft__eyes" aria-hidden="true">
+      {[0, 1].map((k) => (
+        <svg class="ft__eye" viewBox="0 0 40 52"><path d={k ? 'M19 3 C 32 2, 38 15, 37 27 C 36 41, 29 49, 19 49 C 8 49, 3 39, 3 26 C 3 12, 10 4, 22 4' : 'M21 3 C 33 3, 38 15, 37 26 C 36 40, 30 49, 20 49 C 9 49, 3 38, 4 25 C 4 13, 10 3, 19 4'} /><circle cx="20" cy="28" r="8.5" data-ft-pup /></svg>
+      ))}
+    </span>
+    <span class="ft__say"><i>Say hi</i><span aria-hidden="true">→</span></span>
+    <span class="ft__mail">cto@qyverix.in</span>
+  </a>
 
-  <div class="foot__base">
-    <span class="foot__mark"><Emblem /></span>
-    <p>Earth-6754 · © {year} Harshith Gangaraju</p>
-    <a href="https://github.com/hotaro6754" rel="noopener">GitHub ↗</a>
-    <p class="foot__note">An original universe · art, marks and sound made for this site</p>
+  {sky.map((c) => (
+    <img class="ft__cloud ft__cloud--sky" src={`/clouds/cloud-${c.s}.webp`} alt="" width="420" height="290" loading="lazy" decoding="async" data-ft-cloud data-d={c.d} style={`--x:${c.x}%;--t:${c.t}%;--w:${c.w}vw;z-index:${c.z}`} />
+  ))}
+
+  <div class="ft__end" data-ft-dawn data-ft-name>
+    <p class="ft__word" aria-hidden="true" data-ft-word>Harshith</p>
+    {clouds.map((c) => (
+      <img class="ft__cloud" src={`/clouds/cloud-${c.s}.webp`} alt="" width="420" height="290" loading="lazy" decoding="async" data-ft-cloud data-d={c.d} style={`--x:${c.x}%;--b:${c.b}%;--w:${c.w}vw`} />
+    ))}
+    <div class="ft__base">
+      <span>© {year} Harshith Gangaraju</span>
+      <span>Visakhapatnam · <span data-ft-clock>IST --:--</span></span>
+      <a href="#top" data-ft-top>Back to top ↑</a>
+    </div>
   </div>
 </footer>
 
 <style>
-  .foot { position: relative; z-index: 2; overflow: hidden; background: var(--red); color: var(--ink); }
-  .foot::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgb(11 10 12 / 0.16) 0 28%, transparent 31%); background-size: 9px 9px; pointer-events: none; }
-  .foot__page { position: relative; z-index: 2; display: grid; grid-template-columns: 1.6fr 1fr 1fr 0.9fr; gap: 14px; padding: 12vh var(--pad) 0; }
-  .fpanel { position: relative; background: var(--paper); border: 5px solid var(--ink); box-shadow: 9px 9px 0 var(--ink); padding: 22px 22px 26px; display: flex; flex-direction: column; gap: 8px; min-height: 340px; }
-  .fpanel--a { background: var(--ink); color: var(--paper); justify-content: space-between; }
-  .fpanel__cap { align-self: flex-start; background: var(--yellow); color: var(--ink); border: 3px solid var(--ink); padding: 6px 10px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; transform: rotate(-1.5deg); margin-bottom: 8px; }
-  .foot__h { font: 400 clamp(64px, 9vw, 168px)/0.82 var(--display); text-transform: uppercase; }
-  .foot__h span { font-family: var(--sfx); color: var(--red); -webkit-text-stroke: 3px var(--paper); paint-order: stroke fill; letter-spacing: 0.02em; }
-  .foot__cta { align-self: flex-start; --b: var(--red); box-shadow: 6px 6px 0 var(--paper); }
-  .fpanel--b a, .fpanel--c a { text-decoration: none; font: 400 clamp(22px, 1.9vw, 32px)/1.05 var(--display); text-transform: uppercase; width: fit-content; position: relative; }
-  .fpanel--b a:hover, .fpanel--c a:hover { color: var(--red); }
-  .fpanel--c a i { font: 500 11px/1 var(--mono); font-style: normal; color: var(--red); margin-right: 8px; vertical-align: middle; }
-  .fpanel--d { align-items: center; justify-content: center; text-align: center; cursor: pointer; background: var(--yellow); font: inherit; color: var(--ink); }
-  .foot__thwip { font: 400 clamp(54px, 6vw, 100px)/0.9 var(--sfx); color: var(--red); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; text-shadow: 6px 6px 0 var(--ink); transform: rotate(-8deg); }
-  .foot__up { font: 500 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; margin-top: 16px; }
-  .foot__city { position: relative; z-index: 1; height: clamp(220px, 34vw, 520px); margin-top: -40px; }
-  .foot__city :global(svg) { position: absolute; inset: 0; width: 100%; height: 100%; }
-  .foot__line { position: absolute; z-index: 3; right: 0; bottom: 60px; width: 60%; height: clamp(260px, 38vw, 560px); pointer-events: none; }
-  .foot__line path { fill: none; stroke: var(--paper); stroke-width: 3; vector-effect: non-scaling-stroke; }
-  .foot__fig { position: absolute; z-index: 4; right: 18%; bottom: 120px; width: clamp(120px, 12vw, 200px); height: auto; filter: drop-shadow(6px 6px 0 var(--ink)); transform-origin: 50% 0; }
-  .foot__base { position: relative; z-index: 5; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 16px var(--pad); background: var(--ink); color: var(--paper-2); font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
-  .foot__base a { color: var(--paper); text-decoration: none; }
-  .foot__mark { font-size: 22px; color: var(--red); }
-  .foot__note { margin-left: auto; color: var(--dim); }
-  .foot__fig--ink { right: 16%; bottom: 90px; width: clamp(260px, 34vw, 560px); filter: drop-shadow(3px 0 0 var(--paper)) drop-shadow(-3px 0 0 var(--paper)) drop-shadow(0 3px 0 var(--paper)) drop-shadow(0 -3px 0 var(--paper)); }
-  @media (max-width: 960px) {
-    .foot__page { grid-template-columns: 1fr 1fr; }
-    .fpanel--a { grid-column: span 2; min-height: 300px; }
-    .fpanel { min-height: 240px; }
-    .foot__fig { right: 10%; width: 24vw; }
-    .foot__line { width: 90%; }
-    .foot__note { margin-left: 0; }
+  .ft { position: relative; overflow: hidden; color: #0b0c0e;
+    background: linear-gradient(180deg, #9cc0f2 0%, #b4c8ee 20%, #dcc6d0 38%, #f0bfa6 56%, #f3ad86 74%, #ee9a70 90%, #e88d66 100%); }
+  .ft__top { position: relative; z-index: 4; min-height: 100svh; padding: clamp(96px, 14vh, 160px) var(--m) 0; }
+  /* the contact layer spans the screen; let the sun under it still feel the pointer */
+  .ft__top { pointer-events: none; }
+  .ft__top > * { pointer-events: auto; width: fit-content; }
+  .ft__k { margin-bottom: 22px; font: 400 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(11 12 14 / 0.6); }
+  .ft__h { max-width: 15ch; font: 400 clamp(46px, 6.4vw, 112px)/0.98 var(--display); letter-spacing: -0.03em; }
+  .ft__h i { color: var(--blue); }
+  .ft__row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; margin-top: clamp(26px, 4vh, 44px); }
+  .ft__copy { display: inline-flex; align-items: center; gap: 10px; padding: 14px 22px; border: 0; border-radius: 999px; background: rgb(255 255 255 / 0.6); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); box-shadow: inset 0 1px 0 #fff, 0 10px 30px -14px rgb(30 60 140 / 0.45); font: 450 15px/1 var(--sans); cursor: var(--hand); transition: background 0.25s, translate 0.25s var(--ease-out); }
+  .ft__copy:hover { background: #fff; translate: 0 -2px; }
+  .ft__links { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 450 15px/1 var(--sans); }
+  .ft__links a { color: rgb(11 12 14 / 0.75); transition: color 0.2s; }
+  .ft__links a:hover { color: var(--blue); }
+
+  /* the elsewhere links, big. An ink loop scribbles round one when you hover it */
+  .ft__big { display: flex; flex-wrap: wrap; gap: clamp(18px, 3vh, 34px) clamp(34px, 4.5vw, 76px); max-width: 64vw; margin: clamp(44px, 9vh, 100px) 0 0; padding: 0 0 clamp(60px, 10vh, 120px); list-style: none; }
+  .ft__big a { display: grid; gap: 8px; color: #0b0c0e; }
+  .ft__big small { font: 400 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(11 12 14 / 0.5); }
+  .ft__big-t { position: relative; display: inline-flex; align-items: flex-start; gap: 6px; font: 400 clamp(40px, 4.6vw, 80px)/0.95 var(--display); letter-spacing: -0.03em; transition: color 0.3s; }
+  .ft__big-t i { font: 400 0.32em/1 var(--sans); font-style: normal; color: var(--blue); margin-top: 0.3em; }
+  .ft__big a:hover .ft__big-t, .ft__big a:focus-visible .ft__big-t { color: var(--blue); }
+  .ft__big a:focus-visible { outline: none; }
+  /* the mark sits hidden behind the word; on hover it pops out and arcs up to the top right (x and y
+     ease differently, which bends the path into a curve), lands with a little spin */
+  .ft__big-t { isolation: isolate; }
+  .ft__w { position: relative; z-index: 1; }
+  .ft__pop { position: absolute; z-index: 0; left: 50%; top: 55%; display: grid; place-items: center; width: 0.78em; height: 0.78em; margin: -0.39em 0 0 -0.39em; border-radius: 50%; background: #fff; box-shadow: 0 10px 24px -10px rgb(20 40 110 / 0.55), inset 0 -2px 0 rgb(0 0 0 / 0.06); scale: 0.4; rotate: -40deg; opacity: 0;
+    transition: left 0.25s cubic-bezier(0.5, 0, 0.75, 0), top 0.25s cubic-bezier(0.25, 1, 0.5, 1), scale 0.2s, rotate 0.25s, opacity 0.12s 0.08s; }
+  .ft__pop img, .ft__pop svg { width: 46%; height: 46%; object-fit: contain; }
+  .ft__pop svg { fill: none; stroke: #0b0c0e; stroke-width: 1.8; stroke-linejoin: round; }
+  .ft__big a:hover .ft__pop, .ft__big a:focus-visible .ft__pop { left: 100%; top: -8%; scale: 1; rotate: 12deg; opacity: 1;
+    transition: left 0.34s cubic-bezier(0.2, 0.9, 0.3, 1), top 0.34s cubic-bezier(0.1, 0.6, 0.3, 1.25), scale 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), rotate 0.34s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.06s; }
+  /* the hover starts a little before the cursor reaches the word */
+  .ft__big a { position: relative; }
+  .ft__big a::before { content: ''; position: absolute; inset: -18px -26px -14px -14px; }
+  .ft__big a:hover .ft__big-t i { opacity: 0; }
+  .ft__big-t i { transition: opacity 0.2s; }
+  @media (prefers-reduced-motion: reduce) { .ft__pop { transition: opacity 0.2s !important; } }
+
+  /* ink eyes doodled on the sun: they follow the pointer and blink now and then */
+  .ft__sun { container-type: inline-size; }
+  .ft__eyes { position: relative; display: flex; gap: 9cqw; margin-bottom: 3cqw; }
+  .ft__eye { width: 11cqw; height: auto; overflow: visible; animation: ft-blink 6s infinite; transform-origin: 50% 55%; }
+  .ft__eye:nth-child(2) { animation-delay: 0.05s; }
+  .ft__eye path { fill: #fffdf6; stroke: #2a1a08; stroke-width: 2.6; stroke-linecap: round; }
+  .ft__eye circle { fill: #2a1a08; }
+  @keyframes ft-blink { 0%, 93%, 100% { scale: 1 1; } 96% { scale: 1 0.08; } }
+  @media (prefers-reduced-motion: reduce) { .ft__eye { animation: none; } }
+
+  /* the ending: one full screen, the name across the bottom of it */
+  .ft__end { position: relative; z-index: 3; min-height: 100svh; }
+  .ft__sun { position: absolute; right: calc(var(--m) + 2vw); top: clamp(90px, 13vh, 150px); z-index: 1; display: grid; place-items: center; width: clamp(190px, 22vw, 360px); aspect-ratio: 1; border-radius: 50%; color: #6b3a10; }
+  .ft__glow { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 50% 45%, #fffaf0 0%, #ffe6a8 45%, #ffc070 75%, #ff9f5a 100%); box-shadow: 0 0 80px 30px rgb(255 205 130 / 0.75), 0 0 220px 90px rgb(255 190 120 / 0.45); transition: box-shadow 0.5s var(--ease-out), scale 0.5s var(--ease-out); }
+  .ft__sun:hover .ft__glow, .ft__sun:focus-visible .ft__glow { scale: 1.05; box-shadow: 0 0 110px 44px rgb(255 205 130 / 0.9), 0 0 280px 120px rgb(255 190 120 / 0.55); }
+  .ft__sun:focus-visible { outline: none; }
+  .ft__say { position: relative; display: inline-flex; align-items: baseline; gap: 10px; font: 400 clamp(30px, 3.2vw, 52px)/1 var(--display); letter-spacing: -0.02em; }
+  .ft__say i { font-style: italic; }
+  .ft__sun { align-content: center; gap: 10px; }
+  .ft__mail { position: relative; font: 400 clamp(10px, 0.8vw, 12px)/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: #8a4a12; }
+  .ft__say span { font: 400 0.6em/1 var(--sans); transition: translate 0.35s var(--ease-out); }
+  .ft__sun:hover .ft__say span { translate: 6px 0; }
+
+  /* the name: warm white, the whole width, standing at the bottom of the sunrise */
+  .ft__word { position: absolute; left: 0; right: 0; bottom: 7%; z-index: 2; margin: 0; font: 400 25vw/0.78 var(--display); letter-spacing: -0.05em; text-align: center; white-space: nowrap;
+    background: linear-gradient(180deg, #ffffff 25%, #fff3df 70%, #ffe2c0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #fff;
+    filter: drop-shadow(0 18px 40px rgb(190 90 40 / 0.35)) drop-shadow(0 0 60px rgb(255 230 190 / 0.5)); pointer-events: none; }
+
+  .ft__cloud { position: absolute; z-index: 3; left: var(--x); bottom: var(--b); width: min(var(--w), 620px); max-width: none; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 -10px 30px rgb(255 200 150 / 0.35)); }
+
+  .ft__cloud--sky { top: var(--t); bottom: auto; opacity: 0.92; }
+  .ft__base { position: absolute; left: 0; right: 0; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 0 var(--m) 22px; font: 400 11.5px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(60 30 15 / 0.7); }
+  .ft__base a:hover { color: #0b0c0e; }
+
+  @media (max-width: 760px) {
+    .ft__end { min-height: 70svh; }
+    .ft__word { bottom: 12%; }
+    .ft__top { min-height: 0; padding-top: calc(34vw + 110px); padding-bottom: 40px; }
+    .ft__sun { width: 34vw; top: 84px; right: auto; left: calc(var(--m) + 4vw); }
+    .ft__cloud:not(.ft__cloud--sky) { width: calc(var(--w) * 1.4); }
+    .ft__say { font-size: 20px; }
+    .ft__mail { display: none; }
+    .ft__cloud--sky { width: calc(var(--w) * 1.8); }
+    .ft__cloud { width: calc(var(--w) * 1.6); }
+    .ft__base { justify-content: center; text-align: center; }
+    .ft__big { max-width: none; }
+    .ft__big-t { font-size: 40px; }
+
   }
 </style>
 
 <script>
-  import { onPage, gsap } from '../scripts/core';
-  import { skyline } from '../scripts/art';
-  import { play } from '../scripts/sound';
-  onPage(() => {
-    const city = document.getElementById('foot-city');
-    if (!city) return;
-    city.innerHTML = skyline(1600, 520, { seed: 6754, layers: [
-      { fill: '#8e0e1a', minH: 220, maxH: 430, density: 1 },
-      { fill: '#3a0a12', minH: 150, maxH: 330, density: 1.1, win: '#e5202e' },
-      { fill: '#0b0a0c', minH: 70, maxH: 210, density: 1.3, win: '#ffe600' },
-    ] });
-    gsap.from('#foot-city rect', { yPercent: 100, duration: 0.9, ease: 'expo.out', stagger: { each: 0.002, from: 'random' }, scrollTrigger: { trigger: '#foot-city', start: 'top 95%' } });
-    gsap.fromTo('#foot-strand', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.5, ease: 'thwip', scrollTrigger: { trigger: '.foot__city', start: 'top 80%' } });
-    gsap.from('.foot__fig', { yPercent: -110, duration: 1.4, ease: 'elastic.out(1, 0.45)', scrollTrigger: { trigger: '.foot__city', start: 'top 80%' } });
-    gsap.from('.fpanel', { y: 80, rotate: (i: number) => [-4, 3, -2, 5][i], opacity: 0, duration: 0.7, ease: 'back.out(1.6)', stagger: 0.08, scrollTrigger: { trigger: '.foot__page', start: 'top 80%' } });
-    document.getElementById('to-top')!.addEventListener('click', () => {
-      play('thwip');
-      if (window.__lenis) window.__lenis.scrollTo(0, { duration: 1.6, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
-      else scrollTo({ top: 0 });
+  import { animate } from 'motion';
+  import { gsap, onPage, reduced, touch } from '../scripts/core';
+
+  onPage(({ cleanup }) => {
+    const ft = document.querySelector<HTMLElement>('[data-ft]');
+    if (!ft) return;
+    const rm = reduced();
+
+    const clock = ft.querySelector<HTMLElement>('[data-ft-clock]');
+    
+    const tick = () => { if (clock) clock.textContent = `IST ${new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Kolkata' }).format(new Date())}`; };
+    tick();
+    const iv = setInterval(tick, 30000);
+    cleanup(() => clearInterval(iv));
+
+    ft.querySelector('[data-ft-top]')?.addEventListener('click', (e) => {
+      e.preventDefault();
+      const l = (window as any).__lenis;
+      l ? l.scrollTo(0, { duration: 1.6 }) : scrollTo({ top: 0, behavior: 'smooth' });
     });
+
+    const copy = ft.querySelector<HTMLButtonElement>('[data-ft-copy]');
+    const copyT = ft.querySelector<HTMLElement>('[data-ft-copy-t]');
+    copy?.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText('cto@qyverix.in'); if (copyT) copyT.textContent = 'Copied'; } catch { if (copyT) copyT.textContent = 'cto@qyverix.in'; }
+      setTimeout(() => { if (copyT) copyT.textContent = 'Copy email'; }, 2200);
+    });
+
+    const fitName = () => {
+      const w = ft.querySelector<HTMLElement>('[data-ft-word]');
+      if (!w) return;
+      w.style.fontSize = '100px';
+      const r = document.createRange(); r.selectNodeContents(w);
+      const tw = r.getBoundingClientRect().width;
+      if (tw) w.style.fontSize = `${(100 * ft.clientWidth * 0.985) / tw}px`;
+    };
+    fitName();
+    document.fonts?.ready.then(fitName);
+    addEventListener('resize', fitName);
+    cleanup(() => removeEventListener('resize', fitName));
+
+    if (rm) return;
+
+    const dawn = ft.querySelector<HTMLElement>('[data-ft-dawn]')!;
+    const sun = ft.querySelector<HTMLElement>('[data-ft-sun]')!;
+    const word = ft.querySelector<HTMLElement>('[data-ft-word]')!;
+    const cls = [...ft.querySelectorAll<HTMLElement>('[data-ft-cloud]')];
+
+    // as the footer arrives the sun rises out of the clouds, the name lifts, the clouds part
+    const tl = gsap.timeline({ scrollTrigger: { trigger: ft, start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } });
+    tl.fromTo(sun, { yPercent: 70 }, { yPercent: 0, ease: 'none', duration: 0.4 }, 0)
+      .fromTo(cls, { xPercent: 0 }, { xPercent: (i: number) => (i % 2 ? 14 : -14) * (1 - +cls[i].dataset.d!), ease: 'none' }, 0);
+    cleanup(() => { tl.scrollTrigger?.kill(); tl.kill(); });
+
+    // the name climbs up out of the bottom edge as you reach it
+    const rise = gsap.fromTo(word, { yPercent: 40 }, { yPercent: 0, ease: 'none', scrollTrigger: { trigger: ft.querySelector('[data-ft-name]'), start: 'top bottom', end: 'bottom bottom', scrub: 0.8 } });
+    cleanup(() => { rise.scrollTrigger?.kill(); rise.kill(); });
+
+    // the sun's ink eyes follow the pointer anywhere on the page
+    const pups = [...ft.querySelectorAll<SVGCircleElement>('[data-ft-pup]')];
+    if (!touch() && pups.length) {
+      const qs = pups.map((p) => ({ x: gsap.quickTo(p, 'x', { duration: 0.35, ease: 'power3' }), y: gsap.quickTo(p, 'y', { duration: 0.35, ease: 'power3' }) }));
+      const mv = (e: PointerEvent) => {
+        const r = sun.getBoundingClientRect(); if (r.bottom < -200 || r.top > innerHeight + 200) return;
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height * 0.4);
+        const d = Math.hypot(dx, dy) || 1, k = Math.min(d / 240, 1);
+        qs.forEach((q) => { q.x((dx / d) * 8 * k); q.y((dy / d) * 11 * k); });
+      };
+      addEventListener('pointermove', mv, { passive: true });
+      cleanup(() => removeEventListener('pointermove', mv));
+    }
   });
 </script>

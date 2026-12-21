@@ -1,178 +1,95 @@
 ---
-import { ART } from '../data/art';
-import Emblem from './Emblem.astro';
+// Header: the name, and a three-line button that stays with you down the page. The links, the role and
+// the Vizag clock live in the menu it opens, not across the hero.
 const links = [
-  { href: '/', n: '00', label: 'Home', note: 'The leap', bg: ART.moves },
-  { href: '/work', n: '01', label: 'Work', note: 'Eight issues', bg: ART.layer },
-  { href: '/about', n: '02', label: 'About', note: 'Origin story', bg: ART.looks },
-  { href: '/experiments', n: '03', label: 'Experiments', note: 'The lab', bg: ART.runs },
-  { href: '/contact', n: '04', label: 'Contact', note: 'Send a signal', bg: ART.inverted },
+  { href: '/', label: 'Home' },
+  { href: '/#work', label: 'Work' },
+  { href: '/#beyond', label: 'Beyond' },
+  { href: '/#contact', label: 'Contact' },
 ];
+const path = Astro.url.pathname;
 ---
-<header class="nav" id="nav" transition:persist>
-  <a class="nav__brand" href="/" aria-label="Harshith Gangaraju, home">
-    <span class="nav__mark"><Emblem /></span>
-    <span class="nav__name">Harshith<br />Gangaraju</span>
-  </a>
-  <nav class="nav__tabs" aria-label="Primary">
-    {links.slice(1).map((l) => <a class="nav__tab" href={l.href} data-nav={l.href}><i>{l.n}</i><span>{l.label}</span></a>)}
-  </nav>
-  <div class="nav__tools">
-    <button class="nav__sound" id="sound-btn" type="button" aria-pressed="false" aria-label="Sound effects">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor" /><path class="w1" d="M15.5 8.5a5 5 0 0 1 0 7" /><path class="w2" d="M18 6a8.5 8.5 0 0 1 0 12" /></svg>
-      <span id="sound-label">SFX off</span>
-    </button>
-    <button class="nav__menu" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">
-      <span class="nav__burger" aria-hidden="true"><i></i><i></i><i></i></span><span>Menu</span>
-    </button>
-  </div>
-
-  <div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Site menu" hidden>
-    <div class="menu__grid">
-      {links.map((l, i) => (
-        <a class={`mpanel mpanel--${i}`} href={l.href} data-nav={l.href} style={`--bg:url(${l.bg})`}>
-          <span class="mpanel__art" aria-hidden="true"></span>
-          <span class="mpanel__n">{l.n}</span>
-          <span class="mpanel__t">{l.label}</span>
-          <span class="mpanel__note">{l.note}</span>
-        </a>
-      ))}
-      <div class="mpanel mpanel--meta">
-        <p class="meta">EARTH-6754 · issue in progress</p>
-        <p><a class="link-u" href="https://github.com/hotaro6754" rel="noopener">GitHub ↗</a></p>
-        <label class="vol"><span class="meta">Volume</span><input type="range" min="0" max="1" step="0.05" id="vol" /></label>
-      </div>
-    </div>
-    <button class="menu__close" id="menu-close" type="button" aria-label="Close menu">✕</button>
-  </div>
+<header class="nav">
+  <a class="nav__logo" href="/" aria-label="Harshith Gangaraju, home"><span>Harshith</span><span>Gangaraju<i>.</i></span></a>
+  <button class="nav__burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu" data-nav-btn>
+    <i></i><i></i><i></i>
+  </button>
 </header>
 
+<div class="menu" id="nav-menu" data-nav-menu hidden>
+  <nav class="menu__links" aria-label="Primary">
+    <ul>
+      {links.map((l, i) => (
+        <li><a href={l.href} data-nav-link aria-current={l.href === path ? 'page' : undefined}><span class="menu__n">0{i + 1}</span>{l.label}</a></li>
+      ))}
+    </ul>
+  </nav>
+  <div class="menu__info">
+    <p>Product engineer</p>
+    <p>Based in Visakhapatnam, India</p>
+    <p data-clock>Vizag · --:--</p>
+  </div>
+</div>
+
 <style>
-  .nav { position: fixed; inset: 0 0 auto; z-index: 800; height: var(--nav-h); display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 0 var(--pad); pointer-events: none; }
+  .nav { position: absolute; inset: 0 0 auto 0; z-index: 100; display: flex; justify-content: space-between; align-items: start; padding: clamp(22px, 3.4vh, 40px) var(--m) 0; color: var(--ink); pointer-events: none; }
   .nav > * { pointer-events: auto; }
-  .nav__brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-  .nav__mark { font-size: 34px; color: var(--red); display: grid; place-items: center; width: 46px; height: 46px; background: var(--ink); border: 3px solid var(--paper); box-shadow: 3px 3px 0 var(--red); }
-  .nav__name { font: 400 15px/0.95 var(--display); text-transform: uppercase; letter-spacing: 0.04em; text-shadow: 0 0 12px rgb(0 0 0 / 0.6); }
-  .nav__tabs { display: flex; gap: 8px; }
-  .nav__tab { display: flex; align-items: baseline; gap: 7px; padding: 8px 12px 7px; background: var(--paper); color: var(--ink); border: 3px solid var(--ink); text-decoration: none; font: 400 15px/1 var(--display); text-transform: uppercase; letter-spacing: 0.05em; box-shadow: 3px 3px 0 var(--ink); transform: rotate(var(--r, 0deg)); }
-  .nav__tab:nth-child(1) { --r: -1.5deg; } .nav__tab:nth-child(2) { --r: 1deg; } .nav__tab:nth-child(3) { --r: -0.8deg; } .nav__tab:nth-child(4) { --r: 1.4deg; }
-  .nav__tab i { font: 500 9px/1 var(--mono); font-style: normal; color: var(--red); }
-  .nav__tab[aria-current='page'] { background: var(--red); color: var(--paper); }
-  .nav__tab[aria-current='page'] i { color: var(--yellow); }
-  .nav__tools { display: flex; gap: 8px; }
-  .nav__sound, .nav__menu { display: flex; align-items: center; gap: 8px; height: 42px; padding: 0 12px; background: var(--ink); border: 3px solid var(--paper); color: var(--paper); cursor: pointer; font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; box-shadow: 3px 3px 0 var(--red); }
-  .nav__sound svg { width: 20px; height: 20px; }
-  .nav__sound svg path:not(:first-child) { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; opacity: 0.25; }
-  :global(html[data-sound='on']) .nav__sound { background: var(--red); }
-  :global(html[data-sound='on']) .nav__sound svg path:not(:first-child) { opacity: 1; }
-  .nav__burger { display: grid; gap: 4px; width: 18px; }
-  .nav__burger i { height: 2px; background: currentColor; display: block; }
-  .nav__burger i:nth-child(2) { width: 70%; }
+  .nav__logo { display: grid; font: 400 clamp(22px, 1.9vw, 30px)/0.86 var(--display); letter-spacing: -0.01em; }
+  .nav__logo span:last-child { padding-left: 0.9em; }
+  .nav__logo i { font-style: normal; color: var(--blue); }
 
-  .menu { position: fixed; inset: 0; z-index: 900; background: rgb(11 10 12 / 0.94); padding: calc(var(--nav-h) + 10px) var(--pad) 24px; }
+  .nav__burger { position: fixed; top: clamp(18px, 3vh, 34px); right: var(--m); z-index: 120; display: grid; place-content: center; gap: 5px; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.55); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 10px 30px -12px rgb(30 60 140 / 0.45); cursor: var(--hand); transition: background 0.3s, scale 0.3s var(--ease-out); }
+  .nav__burger:hover { scale: 1.06; background: rgb(255 255 255 / 0.85); }
+  .nav__burger:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .nav__burger i { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--blue); transition: translate 0.4s var(--ease-out), rotate 0.4s var(--ease-out), opacity 0.2s; }
+  .nav__burger[aria-expanded='true'] i:nth-child(1) { translate: 0 7px; rotate: 45deg; }
+  .nav__burger[aria-expanded='true'] i:nth-child(2) { opacity: 0; }
+  .nav__burger[aria-expanded='true'] i:nth-child(3) { translate: 0 -7px; rotate: -45deg; }
+
+  .menu { position: fixed; inset: 0; z-index: 99; display: grid; grid-template-rows: 1fr auto; padding: clamp(96px, 14vh, 140px) var(--m) clamp(28px, 5vh, 48px); background: linear-gradient(180deg, #cfe0f8, #fbf8f2 70%); color: #0b0c0e; clip-path: circle(0% at calc(100% - var(--m) - 26px) clamp(44px, 6vh, 60px)); }
   .menu[hidden] { display: none; }
-  .menu__grid { height: 100%; display: grid; grid-template-columns: 1.3fr 1fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; }
-  .mpanel { position: relative; display: flex; flex-direction: column; justify-content: flex-end; padding: 18px; border: 4px solid var(--paper); background: var(--ink-2); color: var(--paper); text-decoration: none; overflow: hidden; box-shadow: 7px 7px 0 var(--red); }
-  .mpanel--0 { grid-row: span 2; }
-  .mpanel__art { position: absolute; inset: 0; background: var(--bg) center / cover; filter: saturate(1.2) contrast(1.05); opacity: 0.55; transition: opacity 0.4s; }
-  .mpanel__art::after { content: ''; position: absolute; inset: 0; background-image: radial-gradient(circle, rgb(11 10 12 / 0.7) 0 30%, transparent 33%); background-size: 6px 6px; }
-  .mpanel:hover .mpanel__art, .mpanel:focus-visible .mpanel__art { opacity: 0.9; }
-  .mpanel__n { position: absolute; top: 14px; left: 16px; font: 500 12px/1 var(--mono); background: var(--yellow); color: var(--ink); padding: 5px 7px; border: 2px solid var(--ink); }
-  .mpanel__t { position: relative; font: 400 clamp(48px, 7vw, 120px)/0.85 var(--display); text-transform: uppercase; text-shadow: 4px 4px 0 var(--ink); }
-  .mpanel__note { position: relative; margin-top: 8px; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
-  .mpanel[aria-current='page'] { border-color: var(--red); box-shadow: 7px 7px 0 var(--paper); }
-  .mpanel--meta { justify-content: space-between; gap: 14px; background: var(--paper); color: var(--ink); border-color: var(--ink); box-shadow: 7px 7px 0 var(--red); }
-  .vol { display: grid; gap: 8px; }
-  .vol input { accent-color: var(--red); width: 100%; }
-  .menu__close { position: absolute; top: 12px; right: var(--pad); width: 46px; height: 46px; background: var(--red); color: var(--paper); border: 3px solid var(--paper); font-size: 20px; cursor: pointer; }
-
-  @media (max-width: 860px) {
-    .nav__tabs { display: none; }
-    .nav__sound span { display: none; }
-    .menu__grid { grid-template-columns: 1fr 1fr; grid-template-rows: auto; grid-auto-rows: minmax(120px, 1fr); overflow-y: auto; }
-    .mpanel--0 { grid-row: auto; grid-column: span 2; }
-    .mpanel--meta { grid-column: span 2; }
-  }
+  .menu__links ul { display: grid; gap: 0.06em; }
+  .menu__links a { display: inline-flex; align-items: baseline; gap: 18px; font: 400 clamp(56px, 10vw, 150px)/0.95 var(--display); letter-spacing: -0.03em; transition: color 0.25s, translate 0.35s var(--ease-out); }
+  .menu__links a:hover, .menu__links a:focus-visible { color: var(--blue); translate: 12px 0; }
+  .menu__links a[aria-current] { font-style: italic; }
+  .menu__n { font: 400 13px/1 var(--mono); letter-spacing: 0.06em; color: var(--blue); }
+  .menu__info { display: flex; flex-wrap: wrap; gap: 8px 40px; font: 400 13px/1.4 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: rgb(11 12 14 / 0.55); }
 </style>
 
 <script>
-  import { animate } from 'motion';
-  import { isOn, setOn, setVolume, volume, play } from '../scripts/sound';
-  import { lenis } from '../scripts/core';
+  import { gsap, onPage, reduced, lenis } from '../scripts/core';
 
-  const nav = document.getElementById('nav')!;
-  const menu = document.getElementById('menu')!;
-  const btn = document.getElementById('menu-btn')!;
-  const close = document.getElementById('menu-close')!;
-  const sbtn = document.getElementById('sound-btn')!;
-  const slabel = document.getElementById('sound-label')!;
-  const vol = document.getElementById('vol') as HTMLInputElement;
-  const spring = { type: 'spring' as const, stiffness: 520, damping: 30 };
+  onPage(({ cleanup }) => {
+    const btn = document.querySelector<HTMLButtonElement>('[data-nav-btn]');
+    const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
+    if (!btn || !menu) return;
+    const rm = reduced();
+    const items = [...menu.querySelectorAll<HTMLElement>('li, .menu__info p')];
+    let open = false;
 
-  // sound toggle (off by default, persists)
-  const renderSound = () => { const on = isOn(); sbtn.setAttribute('aria-pressed', String(on)); slabel.textContent = on ? 'SFX on' : 'SFX off'; document.documentElement.dataset.sound = on ? 'on' : 'off'; };
-  renderSound();
-  sbtn.addEventListener('click', () => { setOn(!isOn()); renderSound(); animate(sbtn, { scale: [1, 0.9, 1] }, { duration: 0.3 }); });
-  vol.value = String(volume());
-  vol.addEventListener('input', () => setVolume(Number(vol.value)));
+    const set = (v: boolean) => {
+      open = v;
+      btn.setAttribute('aria-expanded', String(v));
+      btn.setAttribute('aria-label', v ? 'Close menu' : 'Menu');
+      if (v) {
+        menu.hidden = false; lenis()?.stop(); document.documentElement.style.overflow = 'hidden';
+        if (rm) { menu.style.clipPath = 'none'; return; }
+        gsap.fromTo(menu, { clipPath: 'circle(0% at calc(100% - 60px) 50px)' }, { clipPath: 'circle(150% at calc(100% - 60px) 50px)', duration: 0.8, ease: 'power3.inOut' });
+        gsap.fromTo(items, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay: 0.25 });
+        menu.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+      } else {
+        lenis()?.start(); document.documentElement.style.overflow = '';
+        const done = () => { menu.hidden = true; };
+        if (rm) return done();
+        gsap.to(menu, { clipPath: 'circle(0% at calc(100% - 60px) 50px)', duration: 0.6, ease: 'power3.inOut', onComplete: done });
+      }
+    };
 
-  // active route
-  const mark = () => {
-    const path = location.pathname.replace(/\/$/, '') || '/';
-    document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) => {
-      const h = a.dataset.nav!;
-      const on = h === '/' ? path === '/' : path === h || path.startsWith(h + '/');
-      on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current');
-    });
-  };
-  document.addEventListener('astro:page-load', mark);
-
-  // scroll-aware: tuck away on the way down, return on the way up
-  let lastY = scrollY, hidden = false;
-  addEventListener('scroll', () => {
-    const y = scrollY, down = y > lastY && y > 160;
-    if (down !== hidden && menu.hidden) { hidden = down; animate(nav, { y: down ? -90 : 0 }, spring); }
-    lastY = y;
-  }, { passive: true });
-
-  // menu: comic panels slam in (Motion owns the menu)
-  let lastFocus: Element | null = null;
-  const panels = () => [...menu.querySelectorAll<HTMLElement>('.mpanel')];
-  function open() {
-    lastFocus = document.activeElement;
-    menu.hidden = false;
-    btn.setAttribute('aria-expanded', 'true');
-    lenis()?.stop();
-    play('swing');
-    animate(menu, { opacity: [0, 1] }, { duration: 0.2 });
-    panels().forEach((p, i) => animate(p, { y: ['-120%', '0%'], rotate: [i % 2 ? 6 : -6, i % 2 ? 0.6 : -0.6] }, { ...spring, delay: 0.04 * i }));
-    (menu.querySelector('a') as HTMLElement).focus();
-  }
-  async function shut() {
-    if (menu.hidden) return;
-    btn.setAttribute('aria-expanded', 'false');
-    await Promise.all(panels().map((p, i) => animate(p, { y: '120%', rotate: i % 2 ? -4 : 4 }, { duration: 0.32, ease: [0.7, 0, 0.84, 0], delay: 0.025 * i }).finished));
-    menu.hidden = true;
-    lenis()?.start();
-    (lastFocus as HTMLElement | null)?.focus?.();
-  }
-  btn.addEventListener('click', open);
-  close.addEventListener('click', shut);
-  menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) shut(); });
-  addEventListener('keydown', (e) => {
-    if (menu.hidden) return;
-    if (e.key === 'Escape') shut();
-    if (e.key === 'Tab') {
-      const f = [...menu.querySelectorAll<HTMLElement>('a, button, input')];
-      const first = f[0], last = f[f.length - 1];
-      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
-      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
-    }
-  });
-
-  // hover: tabs wobble like stickers (Motion)
-  document.querySelectorAll<HTMLElement>('.nav__tab').forEach((t) => {
-    t.addEventListener('pointerenter', () => animate(t, { y: -3, rotate: 0 }, spring));
-    t.addEventListener('pointerleave', () => animate(t, { y: 0, rotate: parseFloat(getComputedStyle(t).getPropertyValue('--r')) || 0 }, spring));
+    const onBtn = () => set(!open);
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape' && open) { set(false); btn.focus(); } };
+    btn.addEventListener('click', onBtn);
+    document.addEventListener('keydown', onKey);
+    menu.querySelectorAll('[data-nav-link]').forEach((a) => a.addEventListener('click', () => set(false)));
+    cleanup(() => { btn.removeEventListener('click', onBtn); document.removeEventListener('keydown', onKey); if (open) { lenis()?.start(); document.documentElement.style.overflow = ''; } });
   });
 </script>

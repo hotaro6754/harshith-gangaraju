@@ -1,0 +1,675 @@
+---
+// After the work you keep rising through the sky. Ten things Harshith loves float past at different
+// depths, each as its own object; tap one and it opens a card built for it: a music player with wired
+// earphones, ticket stubs, a manga shelf, a character select, design words that do what they say.
+import fs from 'node:fs';
+import { interests, music, films, shelf, games, design, tools, builds, photos, sketches } from '../data/interests';
+
+// real cover art when it was fetched into public/taste/covers; anything missing falls back to type
+const cover = (c?: string) => (c && fs.existsSync(`public/taste/covers/${c}.webp`) ? `/taste/covers/${c}.webp` : '');
+// art for each game: its cover, or for the ones that are a brand more than a box (Miniclip, Roblox, Minecraft) the logo
+const gameLogo: Record<string, string> = { 'Miniclip flash games': '/taste/logos/miniclip.svg', Roblox: '/taste/logos/roblox.svg', Minecraft: '/taste/logos/minecraft.svg' };
+function withArt(g: (typeof games)[number]) { const c = cover(g.cover); return { ...g, art: c || gameLogo[g.name] || '', logo: !c && !!gameLogo[g.name] }; }
+const gameGroups = [
+  { id: 'fav', name: 'Favourites', tag: 'Favourite' },
+  { id: 'kid', name: 'Childhood', tag: 'Childhood' },
+].map((g) => ({ ...g, items: games.filter((x) => x.group === g.id).map((x) => withArt(x)) }));
+const g0 = withArt(games[0]);
+// a face for every artist on the playlists: their photo if we have it, the anime's cover for openings, else initials
+const openings: Record<string, string> = { 'Your Lie in April · opening': 'a-ylia', 'Tokyo Ghoul · opening': 'a-tokyoghoul', 'Tokyo Revengers S2 · White Noise': 'a-tokyorevengers', 'Naruto · Blue Bird': 'a-naruto' };
+const artistPh = (a: string) => {
+  if (openings[a]) return cover(openings[a]);
+  const sl = a.replace(' (sometimes)', '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  return fs.existsSync(`public/taste/artists/${sl}.webp`) ? `/taste/artists/${sl}.webp` : '';
+};
+const animeCv = ['a-ylia', 'a-bleach', 'a-deathnote', 'a-aot', 'a-monster', 'a-naruto', 'a-tokyoghoul', 'a-tokyorevengers'];
+const mangaCv = ['m-homunculus', 'm-climber', 'm-berserk', 'm-vinland', 'm-vagabond', 'm-punpun'];
+// Simple Icons marks for tools that have one; Motion, HyperFrames and agents stay as type
+const logo: Record<string, string> = { Figma: 'figma', Blender: 'blender', GSAP: 'greensock', Astro: 'astro', 'Next.js': 'nextdotjs', Python: 'python', FastAPI: 'fastapi', 'Claude Code': 'claude' };
+
+// cloud field: x/y in % of viewport, z depth 0..1, w width in px, sprite 1..4
+const clouds = [
+  { x: 12, y: 78, z: 0.05, w: 760, s: 1 }, { x: 88, y: 20, z: 0.12, w: 640, s: 2 },
+  { x: 60, y: 86, z: 0.26, w: 820, s: 3 }, { x: 6, y: 18, z: 0.36, w: 600, s: 4 },
+  { x: 94, y: 70, z: 0.48, w: 720, s: 1 }, { x: 40, y: 12, z: 0.6, w: 680, s: 2 },
+  { x: 72, y: 90, z: 0.72, w: 760, s: 4 }, { x: 18, y: 60, z: 0.86, w: 640, s: 3 },
+];
+const ext = (h: string) => h.startsWith('http');
+---
+<section class="atm" id="beyond" aria-labelledby="atm-h" data-atm>
+  <div class="atm__pin" data-atm-pin>
+    <div class="atm__sky" aria-hidden="true" data-atm-sky></div>
+
+    <header class="atm__intro" data-atm-intro>
+      <p class="atm__eyebrow">Off the clock</p>
+      <h2 id="atm-h" class="atm__h">The things I <i>love</i>, floating past.</h2>
+      <p class="atm__note">Scroll to rise through them. Tap any one.</p>
+    </header>
+
+    <div class="atm__world atm__world--clouds" data-atm-world aria-hidden="true">
+      {clouds.map((c) => (
+        <img class="atm__cloud" src={`/clouds/cloud-${c.s}.webp`} alt="" width="420" height="290" loading="lazy" decoding="async" aria-hidden="true" data-atm-item data-kind="cloud" data-x={c.x} data-y={c.y} data-z={c.z} style={`--w:${c.w}px`} />
+      ))}
+    </div>
+    <!-- objects get their own 3D layer, painted above the clouds: a cloud can never hide something you can tap -->
+    <div class="atm__world">
+      {interests.map((it) => (
+        <button class="atm__obj" type="button" data-atm-item data-kind="obj" data-x={it.x} data-y={it.y} data-z={it.z} data-open={it.id} aria-haspopup="dialog" style={`--r:${it.r}deg`}>
+          <span class="atm__float"><img src={`/taste/${it.sprite}.webp`} alt="" width="760" height="680" draggable="false" /></span>
+          <span class="atm__tag">{it.name}</span>
+        </button>
+      ))}
+    </div>
+
+    <p class="atm__outro" data-atm-outro><span>That’s me, <i>off the clock.</i></span></p>
+    <p class="atm__meter" aria-hidden="true"><span data-atm-alt>0</span> m · <span data-atm-count>0</span>/{interests.length} found</p>
+  </div>
+
+  <dialog class="atm__card" data-atm-card data-lenis-prevent aria-label="What I love">
+    <button class="atm__x" type="button" data-atm-close aria-label="Close">×</button>
+    {interests.map((it) => (
+      <article data-card={it.id} hidden class={`tc tc--${it.id}`}>
+        <header class="tc__head">
+          <img class="atm__cicon" src={`/taste/${it.sprite}.webp`} alt="" width="760" height="680" />
+          <div><h3>{it.name}</h3><p class="atm__line">{it.line}</p></div>
+        </header>
+
+        {it.id === 'music' && (
+          <div class="mp" data-mp>
+            <div class="mp__dev" data-mp-dev>
+              <span class="mp__jack" data-mp-jack></span>
+              <div class="mp__screen" aria-live="polite">
+                <p class="mp__bar"><span data-mp-state>❚❚ Paused</span><span><b data-mp-i>1</b>/{music.moods.length}</span></p>
+                {music.moods.map((m, i) => (
+                  <div class="mp__list" data-mp-list={i} hidden={i !== 0}>
+                    <p class="mp__mood">{m.name} <em>{m.note}</em></p>
+                    <ol>{m.artists.map((a) => { const ph = artistPh(a); return <li data-mp-a data-ph={ph} data-n={a.replace(' (sometimes)', '')} data-m={i}>{a}</li>; })}</ol>
+                  </div>
+                ))}
+                <p class="mp__prog"><i data-mp-prog></i></p>
+              </div>
+              <div class="mp__wheel" data-mp-wheel role="group" aria-label="Click wheel">
+                <button class="mp__k mp__k--menu" data-mp-step="menu" aria-label="Next playlist">MENU</button>
+                <button class="mp__k mp__k--prev" data-mp-step="-1" aria-label="Previous artist">⏮</button>
+                <button class="mp__k mp__k--next" data-mp-step="1" aria-label="Next artist">⏭</button>
+                <button class="mp__k mp__k--play" data-mp-play aria-label="Play or pause">⏯</button>
+                <button class="mp__hub" data-mp-play aria-label="Select"></button>
+              </div>
+            </div>
+            <figure class="mp__now" data-mp-now aria-live="polite">
+              <span class="mp__ph"><img data-mp-ph alt="" /><b data-mp-ini></b></span>
+              <figcaption><small data-mp-mood></small><strong data-mp-name></strong><span data-mp-of></span></figcaption>
+            </figure>
+            <svg class="mp__cord" data-mp-cord aria-hidden="true"><path data-mp-c0 /><path data-mp-c1 /><path data-mp-c2 /></svg>
+            <span class="mp__bud mp__bud--l" data-mp-bud="0" aria-hidden="true"></span>
+            <span class="mp__bud mp__bud--r" data-mp-bud="1" aria-hidden="true"></span>
+            <p class="mp__hint">Turn the wheel, or tap ⏯ to play through every artist. MENU skips a playlist. (Names only, no audio.)</p>
+          </div>
+        )}
+
+        {it.id === 'films' && (
+          <div class="tk" data-tk>
+            <div class="tk__threads" role="group" aria-label="The thread through them">
+              {films.threads.map((t) => <button type="button" class="tk__thread" data-thread={t.id} aria-pressed="false">{t.name}</button>)}
+            </div>
+            <p class="tk__also" data-thread-also aria-live="polite">Tap a thread to see what it runs through.</p>
+            <p class="atm__k">Shows, favourites</p>
+            <div class="tk__shows">
+              {films.shows.map((sh) => (
+                <button type="button" class={`tv tv--${sh.id} tv--${sh.kind}`} data-th={sh.threads.join(' ')} data-tv={sh.kind} data-a={sh.a} data-b={sh.b} aria-label={`${sh.title}: ${sh.a} to ${sh.b}`}>
+                  <span class="tv__in">
+                    <span class="tv__face">
+                      <span class="tv__tag">FAVOURITE · TV</span>
+                      <span class="tv__t">{sh.title}</span>
+                      {sh.kind === 'arc' && <span class="tv__arc"><span>{sh.a}</span><i><b></b></i><span>{sh.b}</span></span>}
+                      {sh.kind === 'morph' && <span class="tv__morph" data-morph>{sh.a}</span>}
+                      {sh.kind === 'flip' && <span class="tv__by">{sh.a}</span>}
+                    </span>
+                    {sh.kind === 'flip' && <span class="tv__back"><span class="tv__tag">BY NIGHT</span><span class="tv__t">{sh.b}</span></span>}
+                  </span>
+                </button>
+              ))}
+            </div>
+            <p class="atm__k">Films</p>
+            <div class="tk__grid">
+              {films.tickets.map((t, i) => (
+                <div class:list={['tk__stub', `tk__stub--${t.id}`, { 'tk__stub--fav': i === 0 }]} data-th={t.threads.join(' ')} style={`--rot:${[-1.5, 1.2, -1, 1.6, -1.2, 1, -0.8][i]}deg`}>
+                  <div class="tk__main">
+                    <p class="tk__adm">ADMIT ONE · {t.tag}</p>
+                    <p class="tk__t">{t.title}</p>
+                    {t.note && <p class="tk__note">{t.note}</p>}
+                    {t.toy === 'dilation' && <p class="tk__toy tk__dil" data-dil><span>On Miller’s planet <b data-dil-you>0:00</b></span><span>Back on Earth <b data-dil-earth>0 days</b></span></p>}
+                    {t.toy === 'top' && <p class="tk__toy tk__topw" aria-label="A spinning top that never falls"><i class="tk__top"></i><span>Still spinning?</span></p>}
+                    {t.toy === 'invert' && <p class="tk__toy tk__inv">Hover to run it backwards</p>}
+                    {t.toy === 'comet' && <p class="tk__toy tk__sky" aria-label="A comet crossing the sky, splitting in two"><i class="tk__comet"></i><i class="tk__comet tk__comet--b"></i></p>}
+                    {t.toy === 'crawl' && <p class="tk__toy tk__crawl" aria-label="Opening crawl"><span>A farm boy, a smuggler, a princess, and one very bad father. Somewhere, a trench run is about to begin…</span></p>}
+                    <p class="tk__script" aria-label="Colour script">{t.palette.map((c) => <i style={`background:${c}`}></i>)}</p>
+                  </div>
+                  <div class:list={['tk__tear', { 'has-pv': !!cover(`f-${t.id}`) }]} style={cover(`f-${t.id}`) ? `--pv:url(${cover(`f-${t.id}`)})` : undefined}><span>{t.seat}</span><span>No. 00{i + 1}</span></div>
+                </div>
+              ))}
+              <div class="tk__stub tk__stub--crime" data-th={films.crime.threads.join(' ')}>
+                <div class="tk__main">
+                  <p class="tk__adm">ADMIT ONE · {films.crime.tag}</p>
+                  <p class="tk__t">{films.crime.title}</p>
+                  <p class="tk__note">{films.crime.note}</p>
+                  <button class="box" data-box-btn aria-expanded="false"><span class="box__lid"></span><span class="box__body">What’s in the box?</span></button>
+                  <p class="box__ans" data-box-ans hidden>Not telling. Watch it.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {it.id === 'anime' && (
+          <div class="sh">
+            <span class="sh__lights" aria-hidden="true">{Array.from({ length: 11 }, (_, i) => <i style={`--d:${(i * 0.37) % 2}s`}></i>)}</span>
+            {[['Anime', shelf.anime, animeCv], ['Manga', shelf.manga, mangaCv]].map(([label, titles, cvs]) => (
+              <div class="sh__rack">
+                <p class="sh__k">{label as string}</p>
+                <ul class="sh__row">
+                  {(titles as string[]).map((t, i) => (
+                    <li tabindex="0" style={`--t:${[-2, 1.5, -1, 2.5, -1.5, 1, -2.5, 2][i % 8]}deg`}>
+                      {cover((cvs as string[])[i]) ? <img src={cover((cvs as string[])[i])} alt={`${t}, volume 1 cover`} loading="lazy" decoding="async" /> : <b>{t}</b>}
+                      <span class="sh__lab">{t}</span>
+                    </li>
+                  ))}
+                  {label === 'Manga' && <li class="sh__more" aria-label="and many more"><i></i><i></i><i></i><span>…and many more</span></li>}
+                </ul>
+                <span class="sh__plank" aria-hidden="true"></span>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {it.id === 'games' && (
+          <div class="ps" data-sel>
+            <div class="ps__bg" aria-hidden="true"><img data-sel-art src={g0.art || undefined} alt="" class:list={{ 'is-logo': g0.logo }} /></div>
+            <p class="ps__top"><span>Library</span><span class="ps__dot">●</span><span>{games.length} games</span></p>
+            <div class="ps__rows" role="listbox" aria-label="Games">
+              {gameGroups.map((grp) => (
+                <div class="ps__row">
+                  <p class="ps__g">{grp.id === 'fav' ? 'Favourites' : 'Where it started'}</p>
+                  <ul class="ps__tiles" role="group" aria-label={grp.name}>
+                    {grp.items.map((g) => {
+                      const i = games.findIndex((x) => x.name === g.name);
+                      return (
+                        <li role="option" tabindex={i === 0 ? 0 : -1} aria-selected={i === 0 ? 'true' : 'false'} data-sel-it={i} data-art={g.art} data-logo={g.logo ? '1' : undefined} data-tag={grp.tag} data-name={g.name} class:list={{ 'is-logo': g.logo }} aria-label={g.name}>
+                          {g.art ? <img src={g.art} alt="" loading="lazy" decoding="async" /> : <span>{g.name}</span>}
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div class="ps__info">
+              <span class="ps__tag" data-sel-tag>Favourite</span>
+              <p class="ps__name" data-sel-name>{g0.name}</p>
+              <p class="ps__hint"><span class="ps__fine">Hover or use the arrow keys.</span><span class="ps__touch">Tap a game. Swipe a row for more.</span></p>
+            </div>
+            <p class="cs-sel__foot">Flash games on Miniclip after school, then every console I could reach.</p>
+          </div>
+        )}
+
+        {it.id === 'design' && (
+          <div class="dz">
+            <ul class="dz__words">
+              {design.words.map((w) => (
+                <li class={`dz__w dz__w--${w.id}`}>
+                  <div class="dz__demo" aria-hidden="true">
+                    {w.id === 'space' && <i class="dz__dot"></i>}
+                    {w.id === 'kinetic' && <span class="dz__kin" data-kin>motion</span>}
+                    {w.id === 'grid' && <span class="dz__grid"><i></i><i></i><i></i><b>01</b></span>}
+                    {w.id === 'ease' && <i class="dz__ball"></i>}
+                  </div>
+                  <p class="dz__n">{w.name}</p>
+                  <p class="dz__l">{w.line}</p>
+                </li>
+              ))}
+            </ul>
+            <p class="atm__k">References I keep going back to</p>
+            <ul class="dz__refs">
+              {design.refs.map((r) => (
+                <li>{r.href ? <a href={r.href} target="_blank" rel="noopener"><b>{r.name}</b><span>{r.note}</span><em aria-hidden="true">↗</em></a> : <p><b>{r.name}</b><span>{r.note}</span></p>}</li>
+              ))}
+            </ul>
+            <p class="atm__k">Where it shows</p>
+            <ul class="atm__tools">{design.built.map((b) => <li><a href={b.href}>{b.title}</a></li>)}</ul>
+          </div>
+        )}
+
+        {it.id === 'tools' && (
+          <div class="kc">
+            {tools.map((g) => (
+              <div class="kc__g"><p class="atm__k">{g.group}</p><ul>{g.items.map((t) => <li><kbd>{logo[t] && <img src={`/taste/logos/${logo[t]}.svg`} alt="" width="16" height="16" />}{t}</kbd></li>)}</ul></div>
+            ))}
+          </div>
+        )}
+
+        {(it.id === 'ai' || it.id === 'break') && (
+          <ul class="atm__built">
+            {builds[it.id as 'ai' | 'break'].map((b) => (
+              <li><a class:list={{ 'is-star': 'star' in b && b.star }} href={b.href} target={ext(b.href) ? '_blank' : undefined} rel={ext(b.href) ? 'noopener' : undefined}><b>{b.title}</b><span>{b.note}</span><em aria-hidden="true">↗</em></a></li>
+            ))}
+          </ul>
+        )}
+
+        {it.id === 'photo' && (
+          <div class="ph" data-photos>
+            <div class="ph__vf">
+              {photos.map((p, i) => (
+                <figure class:list={['ph__fr', { 'is-tall': p.tall }]} data-ph-fr={i} hidden={i !== 0}>
+                  <img class="ph__bg" src={`/taste/photos/p${p.n}-t.webp`} alt="" loading="lazy" decoding="async" />
+                  <img class="ph__img" src={`/taste/photos/p${p.n}.webp`} alt={p.alt} loading="lazy" decoding="async" />
+                </figure>
+              ))}
+              <i class="ph__thirds" aria-hidden="true"></i>
+              <span class="ph__rec" aria-hidden="true">● REC</span>
+              <span class="ph__meta" data-ph-when>{photos[0].when}</span>
+              <i class="ph__focus" data-ph-focus aria-hidden="true"></i>
+              <i class="ph__shut" data-ph-shut aria-hidden="true"></i>
+              <button type="button" class="ph__nav ph__nav--prev" data-ph-step="-1" aria-label="Previous photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6 8.5 12l6 6" /></svg></button>
+              <button type="button" class="ph__nav ph__nav--next" data-ph-step="1" aria-label="Next photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" /></svg></button>
+            </div>
+            <div class="ph__strip" role="group" aria-label="Photos">
+              {photos.map((p, i) => (
+                <button type="button" class="ph__th" data-ph-th={i} aria-pressed={i === 0 ? 'true' : 'false'} aria-label={`${p.alt}, ${p.when}`}>
+                  <img src={`/taste/photos/p${p.n}-t.webp`} alt="" loading="lazy" decoding="async" />
+                </button>
+              ))}
+            </div>
+            <p class="ph__cap">My own frames. Hover to find the thirds; arrows, swipe or the strip to change the shot.</p>
+          </div>
+        )}
+
+        {it.id === 'sketch' && (
+          <div class="sk" data-sk>
+            <div class="sk__stack">
+              {sketches.map((d, i) => (
+                <figure class="sk__pg" data-sk-pg style={`--i:${i};--t:${[-3, 2.5, -1.5, 3.5, -2.5, 1.5, -4][i]}deg`}>
+                  <img src={`/taste/sketch/s${d.n}.webp`} alt={d.alt} loading={i < 2 ? "eager" : "lazy"} decoding="async" draggable="false" />
+                </figure>
+              ))}
+              <button type="button" class="sk__next" data-sk-next aria-label="Next drawing"></button>
+            </div>
+            <p class="sk__cap"><span><b data-sk-i>1</b>/{sketches.length}</span> <span data-sk-alt>{sketches[0].alt}</span></p>
+            <p class="sk__hint">Pick a page up and throw it. Signed, every one.</p>
+          </div>
+        )}
+      </article>
+    ))}
+  </dialog>
+</section>
+
+<style is:global>
+  .atm { position: relative; height: 520vh; background: #eef4fd; }
+  .atm__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 900px; perspective-origin: 50% 50%; isolation: isolate; }
+  .atm__sky { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #cfe0f8 0%, #eef4fd 70%); }
+  .atm__intro { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 var(--m); pointer-events: none; }
+  .atm__eyebrow { margin-bottom: 18px; font: 400 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(11 12 14 / 0.55); }
+  .atm__h { max-width: 12em; font: 400 clamp(40px, min(5vw, 9vh), 84px)/1 var(--display); letter-spacing: -0.02em; color: #0b0c0e; }
+  .atm__h i { color: var(--blue); }
+  .atm__note { margin-top: 18px; font: 400 15px/1.5 var(--sans); color: rgb(11 12 14 / 0.6); }
+
+  .atm__world { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
+  [data-atm-item] { position: absolute; left: 50%; top: 50%; will-change: transform; backface-visibility: hidden; }
+  .atm__cloud { width: var(--w); max-width: none; height: auto; pointer-events: none; user-select: none; }
+  .atm__obj { pointer-events: auto; display: grid; justify-items: center; gap: 10px; padding: 0; border: 0; background: none; cursor: var(--hand); color: #0b0c0e; -webkit-tap-highlight-color: transparent; }
+  .atm__float { display: block; width: clamp(120px, 12vw, 190px); animation: atm-bob 5s ease-in-out infinite; }
+  .atm__obj:nth-of-type(2n) .atm__float { animation-duration: 6.2s; animation-delay: -2s; }
+  .atm__obj:nth-of-type(3n) .atm__float { animation-duration: 4.4s; animation-delay: -1s; }
+  .atm__float img { width: 100%; height: auto; rotate: var(--r); filter: drop-shadow(0 22px 26px rgb(30 60 140 / 0.28)); transition: transform 0.5s var(--ease-out); pointer-events: none; }
+  .atm__obj:hover .atm__float img, .atm__obj:focus-visible .atm__float img { transform: scale(1.08) rotate(-4deg); }
+  .atm__tag { padding: 7px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.8); box-shadow: inset 0 1px 0 #fff, 0 8px 20px -12px rgb(30 60 140 / 0.5); font: 450 14px/1 var(--sans); white-space: nowrap; }
+  .atm__obj:focus-visible { outline: none; }
+  .atm__obj:focus-visible .atm__tag { box-shadow: 0 0 0 2px var(--blue); }
+  @keyframes atm-bob { 50% { transform: translateY(-14px); } }
+
+  .atm__outro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 var(--m); font: 400 clamp(40px, min(5vw, 9vh), 84px)/1 var(--display); letter-spacing: -0.02em; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 10px 40px rgb(20 50 140 / 0.35); }
+  .atm__outro i { color: #dfe9ff; }
+  .atm__meter { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; z-index: 3; padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / 0.75); font: 400 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(11 12 14 / 0.7); font-variant-numeric: tabular-nums; }
+
+  /* card */
+  .atm__card { width: min(640px, calc(100vw - 28px)); max-height: min(90vh, 820px); margin: auto 28px auto auto; padding: 26px 26px 24px; border: 0; border-radius: 26px; background: #fbf8f2; color: #0b0c0e; box-shadow: inset 0 1px 0 #fff, 0 40px 80px -30px rgb(20 40 100 / 0.5); overflow: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  .atm__card::-webkit-scrollbar { display: none; }
+  .atm.is-all-found .atm__meter { color: var(--blue); }
+  .atm__card::backdrop { background: rgb(30 60 140 / 0.16); }
+  .atm__x { position: absolute; right: 16px; top: 14px; z-index: 5; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgb(11 12 14 / 0.06); font: 400 22px/1 var(--sans); color: #0b0c0e; cursor: var(--hand); }
+  .atm__x:hover { background: rgb(11 12 14 / 0.12); }
+  .tc__head { display: flex; align-items: center; gap: 16px; padding-right: 40px; margin-bottom: 20px; }
+  .atm__cicon { flex: none; width: 78px; height: auto; filter: drop-shadow(0 12px 16px rgb(30 60 140 / 0.3)); }
+  .atm__card h3 { font: 400 34px/1.02 var(--display); letter-spacing: -0.015em; }
+  .atm__line { margin-top: 6px; font: 400 15px/1.45 var(--sans); color: rgb(11 12 14 / 0.7); }
+  .atm__k { margin: 22px 0 10px; font: 400 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(11 12 14 / 0.5); }
+  .atm__built { display: grid; gap: 8px; }
+  .atm__built a { position: relative; display: grid; gap: 4px; padding: 14px 40px 14px 16px; border-radius: 14px; background: rgb(11 12 14 / 0.04); transition: background 0.25s; }
+  .atm__built a.is-star { background: #0f1116; color: #f1ede4; }
+  .atm__built a.is-star span { color: rgb(241 237 228 / 0.7); }
+  .atm__built a:hover { background: rgb(47 107 255 / 0.12); }
+  .atm__built a.is-star:hover { background: #1a1e2a; }
+  .atm__built b { font: 500 16px/1.2 var(--sans); }
+  .atm__built span { font: 400 13.5px/1.45 var(--sans); color: rgb(11 12 14 / 0.62); }
+  .atm__built em { position: absolute; right: 16px; top: 14px; font-style: normal; color: var(--blue); }
+  .atm__tools { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; }
+  .atm__tools li a, .atm__tools li { display: inline-block; padding: 7px 11px; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px rgb(11 12 14 / 0.08); font: 400 13px/1 var(--sans); }
+  .atm__tools li:has(a) { padding: 0; box-shadow: none; background: none; }
+  .atm__tools a:hover { color: var(--blue); }
+
+  /* music player + wired earphones */
+  /* the player starts centred on its own; the first touch slides it left and the artist steps in beside it */
+  .mp { position: relative; min-height: 460px; }
+  .mp__dev { position: absolute; left: 50%; top: 0; translate: -50% 0; transition: left 0.7s cubic-bezier(0.22, 1, 0.36, 1), translate 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+  .mp.is-on .mp__dev { left: 0; translate: 0 0; }
+  .mp__now { position: absolute; left: 290px; right: 0; top: 6px; margin: 0; display: grid; justify-items: start; gap: 14px; opacity: 0; translate: 30px 0; pointer-events: none; transition: opacity 0.5s 0.25s, translate 0.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
+  .mp:not(.is-on) .mp__hint { right: auto; left: 0; text-align: left; }
+  .mp.is-on .mp__now { opacity: 1; translate: 0 0; pointer-events: auto; }
+  .mp__ph { position: relative; display: grid; place-items: center; width: min(100%, 230px); aspect-ratio: 1; border-radius: 18px; overflow: hidden; background: linear-gradient(140deg, #cfe0f8, #2f6bff); box-shadow: 0 26px 40px -24px rgb(20 40 100 / 0.6), inset 0 0 0 1px rgb(255 255 255 / 0.5); rotate: 2deg; }
+  .mp__ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .mp__ph img:not([src]), .mp__ph img[src=''] { display: none; }
+  .mp__ph b { font: 400 64px/1 var(--display); color: #fff; letter-spacing: -0.03em; }
+  .mp__now figcaption { display: grid; gap: 4px; }
+  .mp__now small { font: 400 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(11 12 14 / 0.5); }
+  .mp__now strong { font: 400 30px/1.05 var(--display); letter-spacing: -0.02em; font-weight: 400; }
+  .mp__now span[data-mp-of] { font: 400 12.5px/1 var(--sans); color: rgb(11 12 14 / 0.55); }
+  .mp__list li.is-cur { color: #12151b; background: #b9f0c8; border-radius: 3px; }
+  .mp__list li.is-cur::before { content: '▶ '; color: #12151b; }
+  .mp__list ol { transition: translate 0.35s var(--ease-out); }
+  .mp__dev { z-index: 2; width: 250px; padding: 16px 16px 22px; border-radius: 30px; background: linear-gradient(160deg, #f4f4f2, #cfd0cd 60%, #e7e7e4); box-shadow: inset 0 1px 0 #fff, inset 0 -2px 0 rgb(0 0 0 / 0.08), 0 30px 50px -26px rgb(20 30 60 / 0.6); }
+  .mp__jack { position: absolute; top: -5px; left: 40px; width: 14px; height: 8px; border-radius: 3px 3px 0 0; background: #2a2b2e; }
+  .mp__screen { height: 210px; padding: 10px 12px; border-radius: 10px; background: #12151b; color: #b9f0c8; font: 400 11.5px/1.45 var(--mono); box-shadow: inset 0 0 0 3px #0a0c10, inset 0 8px 18px rgb(0 0 0 / 0.5); display: flex; flex-direction: column; overflow: hidden; }
+  .mp__bar { display: flex; justify-content: space-between; padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid rgb(185 240 200 / 0.2); font-size: 10px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .mp__mood { color: #fff; font-size: 12.5px; }
+  .mp__mood em { color: rgb(185 240 200 / 0.6); font-style: normal; }
+  .mp__list ol { margin-top: 4px; list-style: none; columns: 1; }
+  .mp__list li { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .mp__list li::before { content: '♪ '; color: rgb(185 240 200 / 0.45); }
+  .mp__list { flex: 1; overflow: hidden; }
+  .mp__prog { height: 3px; margin-top: 6px; background: rgb(185 240 200 / 0.18); border-radius: 2px; }
+  .mp__prog i { display: block; width: 0; height: 100%; background: #b9f0c8; border-radius: 2px; }
+  .mp__wheel { position: relative; width: 190px; height: 190px; margin: 18px auto 0; border-radius: 50%; background: radial-gradient(circle at 50% 40%, #fdfdfc, #e3e3df 70%); box-shadow: inset 0 2px 3px #fff, inset 0 -3px 8px rgb(0 0 0 / 0.1), 0 2px 0 rgb(0 0 0 / 0.04); touch-action: none; cursor: var(--grab); }
+  .mp__k { position: absolute; padding: 6px; font: 600 11px/1 var(--sans); color: #7a7b7f; letter-spacing: 0.04em; background: none; border: 0; cursor: var(--hand); }
+  .mp__k:hover, .mp__k:focus-visible { color: var(--blue); }
+  .mp__k--menu { top: 12px; left: 50%; translate: -50% 0; }
+  .mp__k--play { bottom: 10px; left: 50%; translate: -50% 0; font-size: 13px; }
+  .mp__k--prev { left: 10px; top: 50%; translate: 0 -50%; font-size: 13px; }
+  .mp__k--next { right: 10px; top: 50%; translate: 0 -50%; font-size: 13px; }
+  .mp__hub { position: absolute; left: 50%; top: 50%; width: 70px; height: 70px; translate: -50% -50%; border-radius: 50%; border: 0; background: linear-gradient(180deg, #e9e9e6, #f8f8f6); box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.12), 0 1px 0 #fff; cursor: var(--hand); }
+  .mp__hub:active { scale: 0.97; }
+  .mp__cord { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  .mp__cord path { fill: none; stroke: #f3f3f1; stroke-width: 3.2; stroke-linecap: round; filter: drop-shadow(0 2px 1.5px rgb(0 0 0 / 0.25)); }
+  .mp__bud { position: absolute; z-index: 3; width: 30px; height: 38px; margin: -19px 0 0 -15px; border-radius: 50% 50% 46% 46% / 58% 58% 42% 42%; background: radial-gradient(circle at 40% 30%, #fff, #dcdcd8 70%); box-shadow: 0 8px 12px -6px rgb(0 0 0 / 0.45); cursor: var(--grab); touch-action: none; left: 70%; top: 70%; }
+  .mp__bud::after { content: ''; position: absolute; left: 50%; bottom: -14px; width: 8px; height: 18px; translate: -50% 0; border-radius: 4px; background: #ecece9; }
+  .mp__bud.is-drag { cursor: var(--grabbing); }
+  .mp__hint { position: absolute; right: 0; bottom: 0; max-width: 230px; font: 400 12px/1.45 var(--sans); color: rgb(11 12 14 / 0.5); text-align: right; }
+  .mp.is-playing .mp__dev { animation: mp-thump 0.5s ease-in-out infinite; }
+  @keyframes mp-thump { 50% { translate: 0 -1px; } }
+
+
+  /* threads: the analysis, as a filter */
+  .tk { display: block; }
+  .tk__threads { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tk__thread { padding: 9px 13px; border: 0; border-radius: 999px; background: rgb(11 12 14 / 0.06); font: 450 13px/1 var(--sans); color: #0b0c0e; cursor: var(--hand); transition: background 0.2s, color 0.2s; }
+  .tk__thread:hover { background: rgb(47 107 255 / 0.14); }
+  .tk__thread[aria-pressed='true'] { background: #0b0c0e; color: #fbf8f2; }
+  .tk__also { min-height: 1.4em; margin-top: 8px; font: 400 italic 15px/1.4 var(--display); color: rgb(11 12 14 / 0.6); }
+  [data-th] { transition: opacity 0.35s, filter 0.35s, rotate 0.4s var(--ease-out), translate 0.4s var(--ease-out); }
+  .tk.is-filter [data-th]:not(.is-on) { opacity: 0.25; filter: saturate(0.2); }
+  .tk.is-filter [data-th].is-on { translate: 0 -3px; }
+
+  /* shows: three box sets, each with its turn */
+  .tk__shows { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; perspective: 900px; }
+  .tv { position: relative; min-height: 170px; padding: 0; border: 0; background: none; text-align: left; color: inherit; cursor: var(--hand); }
+  .tv__in { position: absolute; inset: 0; display: block; transform-style: preserve-3d; transition: transform 0.7s var(--ease-out); }
+  .tv__face, .tv__back { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: 14px; border-radius: 12px; backface-visibility: hidden; overflow: hidden; box-shadow: 0 14px 24px -16px rgb(10 10 20 / 0.6); }
+  .tv__tag { font: 400 9px/1 var(--mono); letter-spacing: 0.14em; opacity: 0.7; }
+  .tv__t { font: 400 clamp(22px, 2.3vw, 28px)/0.98 var(--display); letter-spacing: -0.01em; }
+  .tv__by { margin-top: auto; font: 400 12px/1.3 var(--sans); opacity: 0.75; }
+  .tv:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; border-radius: 12px; }
+  .tv--dexter .tv__face { background: #f2ede6; color: #1a1416; box-shadow: inset 0 0 0 1px rgb(26 20 22 / 0.1), 0 14px 24px -16px rgb(10 10 20 / 0.6); }
+  .tv--dexter .tv__face::after { content: ''; position: absolute; right: 14px; bottom: 16px; width: 9px; height: 9px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: #b3121b; }
+  .tv--dexter .tv__back { background: #120c0e; color: #f2ede6; transform: rotateY(180deg); }
+  .tv--dexter .tv__back .tv__t { color: #e0353f; font-style: italic; }
+  .tv--dexter:hover .tv__in, .tv--dexter:focus-visible .tv__in, .tv--dexter.is-flip .tv__in { transform: rotateY(180deg); }
+  .tv--bb .tv__face { background: #10251a; color: #e9f0dc; }
+  .tv__arc { margin-top: auto; display: grid; gap: 6px; font: 400 11px/1.2 var(--mono); letter-spacing: 0.04em; }
+  .tv__arc span:last-child { text-align: right; color: #8fd14f; }
+  .tv__arc i { position: relative; height: 4px; border-radius: 2px; background: rgb(233 240 220 / 0.18); }
+  .tv__arc b { position: absolute; inset: 0 auto 0 0; width: 8%; border-radius: 2px; background: #8fd14f; transition: width 1.4s var(--ease-out); }
+  .tv--bb:hover .tv__arc b, .tv--bb:focus-visible .tv__arc b, .tv--bb.is-flip .tv__arc b { width: 100%; }
+  .tv--bcs .tv__face { background: #f0cf4a; color: #1d1a12; }
+  .tv__morph { margin-top: auto; font: 700 13px/1.2 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; }
+
+  /* tickets */
+  .tk__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .tk__toy { margin-top: 4px; font: 400 12px/1.35 var(--sans); }
+  .tk__dil { display: grid; gap: 2px; font: 400 11px/1.35 var(--mono); letter-spacing: 0.02em; }
+  .tk__dil b { font-weight: 500; font-variant-numeric: tabular-nums; }
+  .tk__topw { display: flex; align-items: center; gap: 10px; font: 400 italic 15px/1 var(--display); }
+  .tk__top { position: relative; width: 26px; height: 30px; animation: tk-wobble 1.6s ease-in-out infinite; transform-origin: 50% 100%; }
+  .tk__top::before { content: ''; position: absolute; left: 0; top: 4px; width: 26px; height: 22px; clip-path: polygon(0 0, 100% 0, 50% 100%); background: conic-gradient(from 0deg, #6b6f76, #d8d4cb, #8a8e96, #f1eee8, #6b6f76); animation: tk-spin 0.35s linear infinite; }
+  .tk__top::after { content: ''; position: absolute; left: 11px; top: 0; width: 4px; height: 7px; border-radius: 2px; background: #3a3d42; }
+  @keyframes tk-spin { to { filter: hue-rotate(0deg); background-position: 26px 0; transform: scaleX(-1); } }
+  @keyframes tk-wobble { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+  .tk__inv { font: 400 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; opacity: 0.7; }
+  .tk__stub--tenet .tk__t, .tk__stub--tenet .tk__script { transition: transform 0.8s var(--ease-out); }
+  .tk__stub--tenet:hover .tk__t, .tk__stub--tenet:hover .tk__script { transform: scaleX(-1); }
+  .tk__grid .tk__stub--tenet { background: #0e2a47; color: #f2f2f2; }
+  .tk__grid .tk__stub--starwars { background: #05060a; color: #f4d03f; }
+  .tk__crawl { position: relative; height: 70px; overflow: hidden; perspective: 160px; -webkit-mask: linear-gradient(transparent, #000 40%); mask: linear-gradient(transparent, #000 40%); }
+  .tk__crawl span { position: absolute; inset: auto 0 0; display: block; text-align: justify; font: 600 13px/1.4 var(--sans); transform-origin: 50% 100%; transform: rotateX(28deg); animation: tk-crawl 14s linear infinite; }
+  @keyframes tk-crawl { from { translate: 0 100%; } to { translate: 0 -120%; } }
+  .tk__grid .tk__stub--interstellar { background: #e8dcc0; }
+  .tk__grid .tk__stub--yourname { background: linear-gradient(170deg, #1f2c5c 0%, #4a4f8f 45%, #e8789f 85%, #f7c96b 100%); color: #fbeef3; }
+  .tk__sky { position: relative; height: 54px; margin: 2px 0 0; border-radius: 6px; overflow: hidden;
+    background: radial-gradient(1px 1px at 12% 30%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 38% 62%, #fff 50%, transparent 51%), radial-gradient(1.4px 1.4px at 64% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 82% 70%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 18%, #fff 50%, transparent 51%), rgb(10 14 40 / 0.35); }
+  .tk__comet { position: absolute; left: -30%; top: 6px; width: 90px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, #bfe3ff 70%, #fff); box-shadow: 0 0 8px #9fd0ff; rotate: 14deg; animation: tk-comet 4.2s cubic-bezier(0.3, 0.1, 0.4, 1) infinite; }
+  .tk__comet::after { content: ''; position: absolute; right: -2px; top: -2px; width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px 2px #cfe9ff; }
+  .tk__comet--b { background: linear-gradient(90deg, transparent, #ffc2d6 70%, #fff); box-shadow: 0 0 8px #ff9fc0; animation-name: tk-comet-b; }
+  .tk__comet--b::after { box-shadow: 0 0 10px 2px #ffc2d6; }
+  @keyframes tk-comet { 0% { translate: 0 0; opacity: 0; } 8% { opacity: 1; } 70% { opacity: 1; } 100% { translate: 160% 30px; opacity: 0; } }
+  @keyframes tk-comet-b { 0%, 45% { translate: 0 0; opacity: 0; } 46% { translate: 80% 16px; opacity: 0; } 52% { opacity: 1; } 100% { translate: 165% 44px; rotate: 22deg; opacity: 0; } }
+  .tk__stub--yourname:hover .tk__comet { animation-duration: 2.2s; }
+  /* film tickets */
+  .tk__stub { position: relative; display: grid; grid-template-columns: 1fr 64px; min-height: 150px; border-radius: 10px; background: #f1e7d3; color: #2a1d12; rotate: var(--rot, 0deg); box-shadow: 0 14px 24px -16px rgb(40 25 10 / 0.6); transition: rotate 0.4s var(--ease-out), translate 0.4s var(--ease-out); -webkit-mask: radial-gradient(circle 8px at calc(100% - 64px) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 64px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; mask: radial-gradient(circle 8px at calc(100% - 64px) 0, #0000 98%, #000) top / 100% 51% no-repeat, radial-gradient(circle 8px at calc(100% - 64px) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat; }
+  .tk__stub:hover { rotate: 0deg; translate: 0 -3px; }
+  .tk__stub--fav { grid-column: 1 / -1; background: #1b2a6b; color: #f6e7a8; }
+  .tk__stub--crime { grid-column: 1 / -1; grid-template-columns: 1fr; background: #23251d; color: #d7cfae; -webkit-mask: none; mask: none; }
+  .tk__main { padding: 14px 16px; display: grid; align-content: start; gap: 6px; }
+  .tk__adm { font: 400 9.5px/1 var(--mono); letter-spacing: 0.14em; opacity: 0.7; }
+  .tk__t { font: 400 clamp(22px, 2.6vw, 30px)/1 var(--display); letter-spacing: -0.01em; }
+  .tk__stub--fav .tk__t { font-size: clamp(34px, 4vw, 46px); font-style: italic; }
+  .tk__note { font: 400 13.5px/1.4 var(--sans); opacity: 0.85; }
+  .tk__script { display: flex; height: 12px; margin-top: 6px; border-radius: 3px; overflow: hidden; }
+  .tk__script i { flex: 1; }
+  .tk__tear.has-pv { position: relative; opacity: 1; color: #fff; background: linear-gradient(rgb(0 0 0 / 0.35), rgb(0 0 0 / 0.55)), var(--pv) center / cover; text-shadow: 0 1px 3px rgb(0 0 0 / 0.8); transition: filter 0.3s; filter: saturate(0.85); }
+  .tk__stub:hover .tk__tear.has-pv { filter: none; }
+  .tk__tear { display: grid; align-content: space-between; justify-items: center; padding: 14px 0; border-left: 2px dashed currentColor; opacity: 0.75; font: 400 9px/1.2 var(--mono); letter-spacing: 0.08em; writing-mode: vertical-rl; }
+    .box { position: relative; justify-self: start; margin-top: 26px; display: grid; justify-items: center; padding: 0; border: 0; background: none; color: inherit; cursor: var(--hand); }
+  .box__lid { width: 130px; height: 18px; border-radius: 3px; background: #8a7a55; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.25); transform-origin: 100% 100%; transition: transform 0.7s var(--ease-out); }
+  .box__body { display: grid; place-items: center; width: 120px; height: 54px; background: #a8946a; color: #1d1a12; font: 500 12px/1.2 var(--sans); box-shadow: inset 0 -6px 12px rgb(0 0 0 / 0.2); }
+  .box[aria-expanded='true'] .box__lid { transform: translate(16px, -8px) rotate(6deg); }
+  .box:focus-visible { outline: 2px solid #d7cfae; outline-offset: 4px; }
+  .box__ans { font: 400 italic 22px/1.1 var(--display); }
+
+  /* anime + manga shelf: ink, screentone */
+  /* a cosy corner: warm wall, a string of fairy lights, two wooden racks with the covers stood face-out */
+  .sh { position: relative; margin: 0 -26px -24px; padding: 34px 26px 28px; border-radius: 0 0 26px 26px; background: radial-gradient(120% 70% at 15% 0%, #fff1d6 0%, transparent 60%), linear-gradient(180deg, #f6e9d6, #eedcc2); }
+  .sh__lights { position: absolute; left: 14px; right: 14px; top: 6px; height: 26px; display: flex; justify-content: space-between; border-top: 1px solid rgb(90 60 30 / 0.35); border-radius: 50% 50% 0 0 / 22px 22px 0 0; }
+  .sh__lights i { width: 7px; height: 9px; margin-top: calc(8px + (var(--d) * 4px)); border-radius: 50% 50% 45% 45%; background: #ffd27a; box-shadow: 0 0 10px 3px rgb(255 190 90 / 0.65); animation: sh-tw 2.4s ease-in-out var(--d) infinite; }
+  @keyframes sh-tw { 50% { opacity: 0.55; box-shadow: 0 0 5px 1px rgb(255 190 90 / 0.4); } }
+  .sh__rack { position: relative; margin-top: 14px; }
+  .sh__k { margin: 0 0 8px; font: 400 10.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(80 50 25 / 0.65); }
+  .sh__row { position: relative; z-index: 1; display: flex; align-items: flex-end; gap: 8px; padding: 0 10px; list-style: none; perspective: 700px; }
+  .sh__row li { position: relative; flex: 1 1 0; max-width: 96px; aspect-ratio: 2 / 3; border-radius: 2px 4px 4px 2px; background: #2a2018; rotate: var(--t); transform-origin: 50% 100%; box-shadow: inset 3px 0 0 rgb(255 255 255 / 0.18), 0 10px 14px -8px rgb(60 30 10 / 0.6); transition: transform 0.45s var(--ease-out), rotate 0.45s var(--ease-out), box-shadow 0.45s; }
+  .sh__row li img { width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+  .sh__row li b { display: grid; place-items: center; height: 100%; padding: 6px; font: 400 13px/1.1 var(--display); color: #fbf3e4; text-align: center; }
+  .sh__row li::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(100deg, rgb(255 255 255 / 0.16), transparent 30%); pointer-events: none; }
+  .sh__row li:hover, .sh__row li:focus-visible { rotate: 0deg; transform: translateY(-12px) rotateX(10deg) scale(1.08); z-index: 3; box-shadow: inset 3px 0 0 rgb(255 255 255 / 0.18), 0 22px 26px -12px rgb(60 30 10 / 0.6); outline: none; }
+  .sh__lab { position: absolute; left: 50%; top: calc(100% + 16px); translate: -50% 4px; padding: 4px 7px; border-radius: 3px; background: #fffaf0; box-shadow: 0 4px 10px -4px rgb(60 30 10 / 0.5); font: 400 10.5px/1 var(--mono); white-space: nowrap; color: #3a2614; opacity: 0; pointer-events: none; transition: opacity 0.2s, translate 0.3s var(--ease-out); z-index: 4; }
+  .sh__row li:hover .sh__lab, .sh__row li:focus-visible .sh__lab { opacity: 1; translate: -50% 0; }
+  .sh__plank { position: relative; display: block; height: 14px; margin: 0 -4px 26px; border-radius: 3px; background: linear-gradient(180deg, #c48a55 0%, #a46b3c 45%, #7d4f2a 100%); box-shadow: inset 0 1px 0 rgb(255 225 180 / 0.6), 0 14px 18px -10px rgb(60 30 10 / 0.55); }
+  .sh__plank::before, .sh__plank::after { content: ''; position: absolute; top: 100%; width: 12px; height: 16px; border-radius: 0 0 3px 3px; background: #6d4424; }
+  .sh__plank::before { left: 12%; } .sh__plank::after { right: 12%; }
+  .sh__row .sh__more { flex: 0 0 auto; max-width: none; width: 92px; aspect-ratio: auto; display: grid; align-content: end; gap: 0; background: none; box-shadow: none; rotate: 0deg; }
+  .sh__row .sh__more::after { display: none; }
+  .sh__more i { display: block; height: 11px; margin: 0 4px; border-radius: 2px; background: #2f6bff; box-shadow: inset 0 -2px 0 rgb(0 0 0 / 0.2); }
+  .sh__more i:nth-child(2) { margin: 0 0 0 10px; background: #e9dcc6; }
+  .sh__more i:nth-child(3) { margin: 0 8px 0 0; background: #c2412d; }
+  .sh__more span { position: absolute; bottom: calc(100% - 4px); left: 0; font: 400 italic 13px/1.1 var(--display); color: rgb(80 50 25 / 0.75); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .sh__lights i { animation: none; } }
+
+  /* character select */
+  /* games as a console home screen: rows of cover tiles; the one you land on fills the screen behind */
+  .ps { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 16px 16px 14px; border-radius: 18px; overflow: hidden; isolation: isolate; background: #070912; color: #fff; }
+  .ps__bg { position: absolute; inset: 0; z-index: -1; }
+  .ps__bg img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 25%; opacity: 0.6; transition: opacity 0.3s; }
+  .ps__bg img.is-logo { object-fit: contain; padding: 18% 30% 40%; opacity: 0.9; background: radial-gradient(circle at 50% 35%, #2b3160, #070912 70%); }
+  .ps__bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(7 9 18 / 0.25) 0%, rgb(7 9 18 / 0.1) 30%, rgb(7 9 18 / 0.85) 78%, #070912 100%), linear-gradient(90deg, rgb(7 9 18 / 0.6), transparent 60%); }
+  .ps__top { display: flex; gap: 8px; align-items: center; font: 500 11px/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(255 255 255 / 0.75); }
+  .ps__dot { font-size: 6px; color: rgb(255 255 255 / 0.4); }
+  .ps__rows { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .ps__row { min-width: 0; }
+  .ps__g { margin: 0 0 10px; font: 500 11px/1 var(--sans); letter-spacing: 0.04em; color: rgb(255 255 255 / 0.65); }
+  .ps__tiles { display: flex; gap: 12px; padding: 10px 8px 12px; margin: -10px -8px -12px; overflow-x: auto; scrollbar-width: none; list-style: none; }
+  .ps__tiles li { position: relative; flex: 0 0 62px; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #1a1f38; cursor: var(--hand); opacity: 0.72; transform-origin: 50% 50%; transition: scale 0.3s var(--ease-out), opacity 0.25s, box-shadow 0.25s; }
+  .ps__tiles li img { width: 100%; height: 100%; object-fit: cover; }
+  .ps__tiles li.is-logo { background: #f6f3ec; }
+  .ps__tiles li.is-logo img { object-fit: contain; padding: 18%; }
+  .ps__tiles li span { display: grid; place-items: center; height: 100%; padding: 4px; font: 600 9px/1.1 var(--sans); text-align: center; }
+  .ps__tiles li:hover { opacity: 1; }
+  .ps__tiles li[aria-selected='true'] { scale: 1.16; z-index: 1; opacity: 1; box-shadow: 0 0 0 2px #070912, 0 0 0 4px #fff, 0 14px 24px -10px rgb(0 0 0 / 0.8); }
+  .ps__tiles li:focus-visible { outline: none; }
+  .ps__info { display: grid; justify-items: start; gap: 6px; min-height: 92px; align-content: end; }
+  .ps__tag { padding: 4px 8px; border-radius: 999px; background: rgb(255 255 255 / 0.16); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); font: 600 10px/1 var(--sans); letter-spacing: 0.08em; text-transform: uppercase; }
+  .ps__name { font: 400 clamp(28px, 3.4vw, 40px)/1 var(--display); letter-spacing: -0.02em; text-shadow: 0 4px 20px rgb(0 0 0 / 0.6); }
+  .ps__hint { font: 400 12px/1 var(--sans); color: rgb(255 255 255 / 0.55); }
+  .ps .cs-sel__foot { margin-top: 0; }
+  .ps__touch { display: none; }
+  @media (pointer: coarse) { .ps__fine { display: none; } .ps__touch { display: inline; } }
+  .cs-sel__foot { margin-top: 12px; font: 400 12.5px/1.45 var(--sans); color: rgb(255 255 255 / 0.65); }
+
+  /* design words that do what they say */
+  .dz__words { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; list-style: none; }
+  .dz__w { padding: 12px; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgb(11 12 14 / 0.07); }
+  .dz__demo { position: relative; height: 84px; margin-bottom: 10px; border-radius: 8px; background: #f3efe6; overflow: hidden; }
+  .dz__n { font: 400 19px/1.1 var(--display); }
+  .dz__l { margin-top: 4px; font: 400 12.5px/1.4 var(--sans); color: rgb(11 12 14 / 0.6); }
+  .dz__dot { position: absolute; right: 18%; bottom: 22%; width: 8px; height: 8px; border-radius: 50%; background: #0b0c0e; transition: right 1.2s var(--ease-out), bottom 1.2s var(--ease-out); }
+  .dz__w--space:hover .dz__dot { right: 70%; bottom: 60%; }
+  .dz__kin { position: absolute; inset: 0; display: grid; place-items: center; font: 400 italic 34px/1 var(--display); color: var(--blue); }
+  .dz__grid { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(3, 1fr); background: #e9381f; }
+  .dz__grid i { border-right: 1px solid rgb(255 255 255 / 0.35); }
+  .dz__grid b { position: absolute; left: 8px; bottom: 2px; font: 800 44px/1 var(--sans); color: #fff; letter-spacing: -0.04em; }
+  .dz__w--grid:hover .dz__grid b { animation: dz-jump 0.5s steps(3) 1; }
+  @keyframes dz-jump { 33% { left: 34%; } 66% { left: 67%; } }
+  .dz__ball { position: absolute; left: 12px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: var(--blue); transition: left 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), scale 0.3s; }
+  .dz__w--ease:hover .dz__ball { left: calc(100% - 34px); }
+  .dz__refs { display: grid; gap: 6px; list-style: none; }
+  .dz__refs a, .dz__refs p { position: relative; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 10px 34px 10px 12px; border-radius: 10px; background: rgb(11 12 14 / 0.04); }
+  .dz__refs a:hover { background: rgb(47 107 255 / 0.1); }
+  .dz__refs b { font: 500 14.5px/1.2 var(--sans); }
+  .dz__refs span { font: 400 12.5px/1.3 var(--sans); color: rgb(11 12 14 / 0.58); }
+  .dz__refs em { position: absolute; right: 12px; top: 10px; font-style: normal; color: var(--blue); }
+
+  /* tools as keycaps */
+  .kc { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+  .kc ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+  .kc kbd { display: inline-block; padding: 12px 14px 15px; border-radius: 10px; background: linear-gradient(180deg, #fff, #eceae4); box-shadow: inset 0 -4px 0 #d3cfc4, 0 1px 0 #c8c3b6, 0 8px 12px -8px rgb(20 30 60 / 0.4); font: 500 14px/1 var(--sans); color: #0b0c0e; transition: translate 0.08s, box-shadow 0.08s; cursor: default; }
+  .kc kbd { display: inline-flex; align-items: center; gap: 8px; }
+  .kc kbd img { width: 16px; height: 16px; }
+  .kc__g:nth-child(4) kbd img { filter: brightness(0) invert(1); }
+  .kc kbd:hover, .kc kbd:active { translate: 0 3px; box-shadow: inset 0 -1px 0 #d3cfc4, 0 1px 0 #c8c3b6, 0 4px 6px -6px rgb(20 30 60 / 0.4); }
+  .kc__g:nth-child(4) kbd { background: linear-gradient(180deg, #4b80ff, #2f6bff); color: #fff; box-shadow: inset 0 -4px 0 #1f4fc9, 0 1px 0 #1a40a0, 0 8px 12px -8px rgb(20 30 60 / 0.5); }
+
+  /* photography: his frames in a viewfinder */
+  .ph__vf { position: relative; aspect-ratio: 3 / 2; border-radius: 12px; background: #111; overflow: hidden; cursor: crosshair; }
+  .ph__fr { position: absolute; inset: 0; margin: 0; }
+  .ph__fr[hidden] { display: none; }
+  .ph__bg { position: absolute; inset: -20px; width: calc(100% + 40px); height: calc(100% + 40px); object-fit: cover; filter: blur(18px) brightness(0.6); }
+  .ph__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ph__fr.is-tall .ph__img { object-fit: contain; }
+  .ph__thirds { position: absolute; inset: 0; --l: rgb(255 255 255 / 0.55); background: linear-gradient(90deg, transparent calc(33.333% - 0.5px), var(--l) calc(33.333% - 0.5px) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px) calc(66.666% - 0.5px), var(--l) calc(66.666% - 0.5px) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)), linear-gradient(180deg, transparent calc(33.333% - 0.5px), var(--l) calc(33.333% - 0.5px) calc(33.333% + 0.5px), transparent calc(33.333% + 0.5px) calc(66.666% - 0.5px), var(--l) calc(66.666% - 0.5px) calc(66.666% + 0.5px), transparent calc(66.666% + 0.5px)); opacity: var(--o, 0.35); transition: opacity 0.3s; pointer-events: none; }
+  /* prev / next, sitting in the dark bands either side of the frame */
+  .ph__nav { position: absolute; top: 50%; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; margin-top: -22px; padding: 0; border: 1.5px solid rgb(255 255 255 / 0.7); border-radius: 50%; background: rgb(10 10 12 / 0.35); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); color: #fff; cursor: var(--hand); transition: border-color 0.2s, color 0.2s, scale 0.2s var(--ease-out), background 0.2s; }
+  .ph__nav--prev { left: 14px; } .ph__nav--next { right: 14px; }
+  .ph__nav svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .ph__nav:hover { border-color: #ffb347; color: #ffb347; background: rgb(10 10 12 / 0.55); scale: 1.06; }
+  .ph__nav:active { scale: 0.94; }
+  .ph__nav:focus-visible { outline: 2px solid #ffb347; outline-offset: 3px; }
+  .ph__vf { touch-action: pan-y; }
+  .ph__rec { position: absolute; left: 12px; top: 10px; font: 400 11px/1 var(--mono); color: #ff5a4a; text-shadow: 0 1px 4px rgb(0 0 0 / 0.5); }
+  .ph__meta { position: absolute; right: 12px; bottom: 10px; font: 500 12px/1 var(--mono); letter-spacing: 0.04em; color: #ffb347; text-shadow: 0 0 6px rgb(255 120 40 / 0.55), 0 1px 3px rgb(0 0 0 / 0.6); }
+  .ph__focus { position: absolute; left: 50%; top: 50%; width: 64px; height: 48px; translate: -50% -50%; border: 1.5px solid #fff; border-radius: 4px; transition: left 0.25s var(--ease-out), top 0.25s var(--ease-out), border-color 0.3s, opacity 0.15s; pointer-events: none; }
+  .ph__focus.ok { border-color: #7dff9b; }
+  .ph__shut { position: absolute; inset: 0; background: #000; opacity: 0; pointer-events: none; }
+  .ph__strip { display: flex; gap: 6px; margin-top: 10px; padding: 6px; border-radius: 8px; background: #17181b; overflow-x: auto; scrollbar-width: none; }
+  .ph__th { flex: none; width: 64px; height: 48px; padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: #000; opacity: 0.5; cursor: var(--hand); transition: opacity 0.25s, outline-color 0.25s; outline: 2px solid transparent; outline-offset: 1px; }
+  .ph__th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .ph__th:hover, .ph__th:focus-visible { opacity: 0.85; }
+  .ph__th[aria-pressed='true'] { opacity: 1; outline-color: #ffb347; }
+  .ph__cap { margin-top: 10px; font: 400 12.5px/1.4 var(--sans); color: rgb(11 12 14 / 0.55); }
+
+  /* sketchbook: a stack of his ballpoint pages */
+  .sk__stack { position: relative; height: min(56vh, 520px); margin: 8px auto 0; max-width: 440px; }
+  .sk__pg { position: absolute; inset: 0; margin: 0; display: grid; grid-template: 100% / 100%; padding: 14px; overflow: hidden; background: #fbf8f2; border-radius: 3px; --lift: 0; box-shadow: 0 1px 0 rgb(0 0 0 / 0.04), 0 calc(18px + 34px * var(--lift)) calc(30px + 40px * var(--lift)) calc(-18px - 4px * var(--lift)) rgb(20 40 110 / calc(0.45 - 0.1 * var(--lift))); rotate: var(--t); z-index: calc(20 - var(--i)); }
+  /* light across the bend of the sheet */
+  .sk__pg::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at var(--bx, 50%) var(--by, 50%), rgb(255 255 255 / 0.35), transparent 45%, rgb(20 30 70 / 0.16)); opacity: var(--bend, 0); mix-blend-mode: soft-light; }
+  .sk__pg img { width: 100%; height: 100%; min-height: 0; object-fit: contain; mix-blend-mode: multiply; }
+  /* keyboard turn button stays focusable but out of the pointer's way: the stack itself is grabbed */
+  .sk__next { position: absolute; left: 50%; bottom: -8px; width: 1px; height: 1px; overflow: hidden; z-index: 30; border: 0; background: none; opacity: 0; }
+  .sk__next:focus-visible { width: 120px; height: 28px; translate: -50% 0; opacity: 1; background: #fff; border-radius: 6px; }
+  .sk__stack { perspective: 900px; touch-action: none; cursor: var(--grab); user-select: none; }
+  .sk__pg { will-change: transform; }
+  .sk__pg img { pointer-events: none; -webkit-user-drag: none; }
+  .sk__pg.is-gone { visibility: hidden; }
+  .sk__stack:active { cursor: var(--grabbing); }
+  .sk__next:focus-visible { outline: 2px solid var(--blue); outline-offset: 6px; }
+  .sk__cap { display: flex; gap: 12px; justify-content: center; margin-top: 18px; font: 400 13px/1.4 var(--sans); color: #0b0c0e; }
+  .sk__cap > span:first-child { font-family: var(--mono); color: #1f3fa6; }
+  .sk__hint { margin-top: 4px; text-align: center; font: 400 12.5px/1.4 var(--sans); color: rgb(11 12 14 / 0.55); }
+  .atm__obj[data-open='sketch'] .atm__float { width: clamp(92px, 8.6vw, 136px); }
+
+  @media (max-width: 760px) {
+    .atm__card { margin: auto auto 10px; max-height: 84vh; padding: 22px 18px 20px; }
+    .atm__float { width: 100px; }
+    .atm__obj[data-open='sketch'] .atm__float { width: 74px; }
+    .sk__stack { height: 52vh; }
+    .atm__cloud { width: calc(var(--w) * 0.62); }
+    .atm__tag { font-size: 12px; padding: 6px 10px; }
+    .mp { min-height: 520px; }
+    .mp.is-on { min-height: 820px; }
+    .mp.is-on .mp__dev { left: 50%; translate: -50% 0; }
+    .mp__now { left: 0; top: 470px; justify-items: center; text-align: center; }
+    .mp__now figcaption { justify-items: center; }
+    .mp__hint { position: absolute; left: 0; right: 0; max-width: none; text-align: center; }
+    .tk__grid, .dz__words, .kc { grid-template-columns: 1fr; }
+    .tk__shows { grid-template-columns: 1fr; }
+    .tv { min-height: 120px; }
+    .sh__row { flex-wrap: wrap; row-gap: 14px; }
+    .sh__row li { flex: 0 0 calc(25% - 6px); }
+    .sh__row .sh__more { flex: 0 0 auto; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .atm { height: auto; }
+    .atm__pin { position: relative; height: auto; padding: 120px var(--m); perspective: none; }
+    .atm__intro { position: relative; inset: auto; margin-bottom: 48px; }
+    .atm__world { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+    .atm__cloud, .atm__world--clouds { display: none; }
+    [data-atm-item] { position: relative; left: auto; top: auto; }
+    .atm__float { animation: none; }
+    .atm__outro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 var(--m); font: 400 clamp(40px, min(5vw, 9vh), 84px)/1 var(--display); letter-spacing: -0.02em; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 10px 40px rgb(20 50 140 / 0.35); }
+  .atm__outro i { color: #dfe9ff; }
+  .atm__meter { display: none; }
+    .tk__stub, .box__lid, .dz__ball, .dz__dot, .tv__in, .tv__arc b { transition: none; }
+    .tk__top, .tk__top::before, .tk__crawl span, .tk__comet { animation: none; }
+    .tk__comet { left: 30%; }
+    .tk__crawl span { transform: none; translate: 0; position: static; }
+    .tk__crawl { height: auto; -webkit-mask: none; mask: none; }
+  }
+</style>
+
+<script>
+  import '../scripts/atmosphere';
+</script>

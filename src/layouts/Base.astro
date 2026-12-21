@@ -1,23 +1,20 @@
 ---
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
-import Preloader from '../components/Preloader.astro';
 import Nav from '../components/Nav.astro';
-import Shell from '../components/Shell.astro';
 import Footer from '../components/Footer.astro';
-import { ART } from '../data/art';
 
-interface Props { title?: string; description?: string; dimension?: string; acc?: string; footer?: boolean; image?: string }
+interface Props { title?: string; description?: string; footer?: boolean; image?: string; preload?: string }
 const {
-  title = 'Harshith Gangaraju · Earth-6754',
-  description = 'Multidisciplinary designer and creative developer: motion design, art direction, interfaces and the systems underneath them.',
-  dimension = 'D-01 INK',
-  acc = '#e5202e',
+  title = 'Harshith Gangaraju · Product engineer',
+  description = 'Harshith Gangaraju takes products apart and rebuilds them until they feel obvious: product engineering, interfaces and the systems underneath. CTO at Qyverix.',
   footer = true,
-  image = ART.hero,
+  image = '/og.png',
+  preload,
 } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://harshith.qyverix.in').href;
-const ogImage = image ? new URL(image, Astro.site ?? 'https://harshith.qyverix.in').href : undefined;
+const site = Astro.site ?? new URL('https://harshith.qyverix.in');
+const canonical = new URL(Astro.url.pathname, site).href;
+const ogImage = image ? new URL(image, site).href : undefined;
 const person = {
   '@context': 'https://schema.org',
   '@type': 'Person',
@@ -26,19 +23,19 @@ const person = {
   url: 'https://harshith.qyverix.in/',
   jobTitle: 'CTO',
   worksFor: { '@type': 'Organization', name: 'Qyverix', url: 'https://qyverix.in' },
-  knowsAbout: ['Motion design', 'Art direction', 'Interface design', 'Creative development', 'Full-stack engineering', 'Security tooling'],
+  knowsAbout: ['Product engineering', 'Interface design', 'AI systems', 'Full-stack engineering', 'Creative development', 'Motion direction'],
   sameAs: ['https://github.com/hotaro6754'],
   address: { '@type': 'PostalAddress', addressLocality: 'Visakhapatnam', addressCountry: 'IN' },
 };
 ---
 <!doctype html>
-<html lang="en" data-dimension={dimension} style={`--acc:${acc}`}>
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#0b0a0c" />
+    <meta name="theme-color" content="#0d0c0b" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href={canonical} />
     <meta property="og:title" content={title} />
@@ -54,20 +51,19 @@ const person = {
     <link rel="sitemap" href="/sitemap.xml" />
     <script type="application/ld+json" set:html={JSON.stringify(person)} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="preload" as="image" href={ART.hero} />
-    <ClientRouter fallback="none" />
+    {preload && <link rel="preload" as="image" href={preload} fetchpriority="high" />}
+    <script is:inline>document.documentElement.classList.add('js');</script>
+    <ClientRouter fallback="swap" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <Preloader />
     <Nav />
-    <Shell />
-    <main id="main" transition:animate="none">
+    <main id="main">
       <slot />
     </main>
     {footer && <Footer />}
     <script>
-      import '../scripts/shell';
+      import '../scripts/site';
     </script>
   </body>
 </html>

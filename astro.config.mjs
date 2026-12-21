@@ -5,4 +5,5 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://harshith.qyverix.in',
   trailingSlash: 'ignore',
+  devToolbar: { enabled: false },
 });

@@ -66,7 +66,7 @@ export const projects: Project[] = [
     coverArt: '/work/avirbhav/stage-red-1100.webp',
     year: '2026',
     role: 'Design, architecture & engineering',
-    logline: 'Registration and QR validation for Lendi CSE: Gmail OTP sign-in, roll-number parsing, a unique registration lock, server-made QR passes and a volunteer scanner.',
+    logline: 'Registration and QR validation for the CS department: Gmail OTP sign-in, roll-number parsing, a unique registration lock, server-made QR passes and a volunteer scanner.',
     stack: ['PHP', 'Gmail OTP', 'Server-made QR', 'Volunteer scanner'],
   },
   {
@@ -127,7 +127,7 @@ export const projects: Project[] = [
     coverArt: '',
     year: '2026',
     role: 'Product & full-stack · Next.js, Prisma, workers',
-    logline: 'A campus innovation platform for Lendi: idea briefs with a health score, demand-driven workshops, a verified proof wall, postmortems you can fork, and five earned tiers.',
+    logline: 'A campus innovation platform for the CS department: idea briefs with a health score, demand-driven workshops, a verified proof wall, postmortems you can fork, and five earned tiers.',
     stack: ['Next.js', 'TypeScript', 'Prisma', 'Tailwind', 'Vitest', 'Worker queue'],
     href: 'https://github.com/hotaro6754/Ideaspace',
   },
@@ -157,5 +157,5 @@ export const powers = [
   { k: 'Interface design', sfx: 'ZIP!', d: 'The Qyverix ecosystem: studio site, mail, operations and BusinessOS.' },
   { k: 'Creative development', sfx: 'FWOOSH!', d: 'GSAP, Motion, Lenis, WebGL and shaders. This site is the proof.' },
   { k: 'Full-stack systems', sfx: 'BZZT!', d: 'Event platforms in PHP, BusinessOS on NestJS + Prisma, the RCMExcel platform on Next.js.' },
-  { k: 'Security & AI tools', sfx: 'SNIKT!', d: 'CyberOS, OffSec AI Mentor and ZeroSlop: judgement built into tools.' },
+  { k: 'Security & AI tools', sfx: 'SNIKT!', d: 'CyberOS, MaskGuard and ZeroSlop: judgement built into tools.' },
 ];

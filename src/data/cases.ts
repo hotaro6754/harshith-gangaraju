@@ -55,12 +55,12 @@ export const cases: Record<string, Block[]> = {
   ],
 
   avirbhav: [
-    { t: 'story', kicker: 'The problem', h: 'A whole department, one evening, one gate.', body: ['Avirbhav 2K26 needed every student registered once, verified fast and let in by volunteers with phones, without a single paper list.', 'The portal is built for Lendi CSE by Qyverix: Gmail OTP sign-in, roll-number parsing, a lock so each registration number exists once, a review step, an animated pass, and a volunteer scanner.'] },
+    { t: 'story', kicker: 'The problem', h: 'A whole department, one evening, one gate.', body: ['Avirbhav 2K26 needed every student registered once, verified fast and let in by volunteers with phones, without a single paper list.', 'The portal is built for the CS department by Qyverix: Gmail OTP sign-in, roll-number parsing, a lock so each registration number exists once, a review step, an animated pass, and a volunteer scanner.'] },
     { t: 'flow', h: 'The path every student takes', steps: [{ k: 'OTP sign-in', d: 'Gmail SMTP sends a six-digit code' }, { k: 'Roll number', d: 'Parsed and normalised; unique registration lock' }, { k: 'Review', d: 'Explicit confirmation before anything is saved' }, { k: 'Pass', d: 'Front/back credential, server-made QR, meal preference' }, { k: 'Scanner', d: 'Volunteers validate passes on their phones' }, { k: 'Roles', d: 'RBAC and duty rosters for volunteers and admins' }] },
     { t: 'stats', items: [['2,000+', 'students it was planned for'], ['40+', 'volunteers'], ['979', 'people active at the freshers’ event']], note: 'Numbers are Harshith’s account of the event; they are not independently measured and do not mean 979 simultaneous connections.' },
     { t: 'code', h: 'Fixing what people actually type', where: 'qyverix-in/avirbhav-2k26 · app/core/RollParser.php', code: "public static function fixEmail(string $raw): array\n{\n    $e = strtolower(trim($raw));\n    $e = preg_replace('/^mailto:/', '', $e) ?? $e;\n    $e = preg_replace('/\\s+/', '', $e) ?? $e;\n    $e = str_replace([',', ';', '(at)', '[at]'], ['.', '.', '@', '@'], $e);\n    $e = preg_replace('/@+/', '@', $e) ?? $e;", note: 'Students type “name(at)gmail,com”. The portal forgives it.' },
     { t: 'panels', h: 'The event’s own art', layout: 'grid', items: [{ src: '/work/avirbhav/dancer-hero.webp', cap: 'Hero art' }, { src: '/work/avirbhav/stage-red-1100.webp', cap: 'Stage' }, { src: '/work/avirbhav/ticket-backdrop.webp', cap: 'Pass backdrop', wide: true }] },
-    { t: 'credits', items: [['Design, architecture & engineering', 'hotaro6754 (20 of 21 commits)'], ['Stack', 'PHP 8 · MySQL · Endroid QR · html5-qrcode'], ['Client', 'Lendi Institute of Engineering and Technology, CS Department']] },
+    { t: 'credits', items: [['Design, architecture & engineering', 'hotaro6754 (20 of 21 commits)'], ['Stack', 'PHP 8 · MySQL · Endroid QR · html5-qrcode'], ['Client', 'CS department']] },
   ],
 
   'living-lines': [
@@ -84,7 +84,7 @@ export const cases: Record<string, Block[]> = {
   ],
 
   ideaspace: [
-    { t: 'story', kicker: 'The problem', h: 'Ideas die in group chats.', body: ['On campus, ideas live in messages buried within a day, forms nobody checks twice and hallway plans that go nowhere. Builders have no way to prove they finished anything.', 'IdeaSpace gives Lendi a place where student ideas find builders, projects get finished, workshops run on demand, and the proof that the work was real stays visible.'] },
+    { t: 'story', kicker: 'The problem', h: 'Ideas die in group chats.', body: ['On campus, ideas live in messages buried within a day, forms nobody checks twice and hallway plans that go nowhere. Builders have no way to prove they finished anything.', 'IdeaSpace gives the CS department a place where student ideas find builders, projects get finished, workshops run on demand, and the proof that the work was real stays visible.'] },
     { t: 'flow', h: 'An idea’s life', steps: [{ k: 'Draft', d: 'A full brief: problem, solution, skills needed, track' }, { k: 'Discovery', d: 'A 0–100 health score ranks clear, complete ideas higher' }, { k: 'Building', d: 'Teammates join; the Forge schedules workshops by demand' }, { k: 'Shipped', d: 'Proof Wall: GitHub evidence and demos, verified by faculty or mentors' }, { k: 'Archived', d: 'A postmortem is required; anyone can fork and adopt the idea' }] },
     { t: 'stats', items: [['5', 'earned tiers, Initiate to Legend'], ['4,000+', 'points to reach Legend'], ['0–100', 'idea health score']], note: 'From the project README. Every point event is logged with its reason.' },
     { t: 'credits', items: [['Product & full-stack', 'hotaro6754/Ideaspace'], ['Stack', 'Next.js · TypeScript · Prisma · Tailwind · Vitest · background worker']] },

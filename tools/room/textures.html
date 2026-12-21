@@ -1,0 +1,58 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:G;src:url(../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+@font-face{font-family:S;font-style:italic;src:url(../../node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2) format('woff2')}
+@font-face{font-family:M;src:url(../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2) format('woff2');font-weight:100 900}
+*{box-sizing:border-box;margin:0}
+body{background:#000}
+.mono{font:500 11px/1.4 M;letter-spacing:.12em;text-transform:uppercase}
+.it{font-family:S;font-style:italic;font-weight:400;color:#ff5b1f;letter-spacing:-.01em}
+/* SCREEN 1440x900 css px rendered at 4/3 scale = 1920x1200 */
+#screen{width:1440px;height:900px;background:#0d0c0b;color:#efe9df;font-family:G;position:relative;overflow:hidden}
+#screen .nav{position:absolute;inset:0 0 auto 0;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:18px 60px}
+#screen .nm{display:flex;align-items:center;gap:12px;font:600 15px/1 G;letter-spacing:-.02em}
+#screen .mk{display:grid;place-items:center;width:30px;height:30px;border:1.5px solid currentColor;border-radius:50%;font:600 10.5px/1 M}
+#screen .lk{display:flex;gap:34px;font:500 14px/1 G;opacity:.78}
+#screen .meta{justify-self:end;display:flex;gap:22px;align-items:center}
+#screen .cta{padding:9px 14px;border:1px solid currentColor;border-radius:999px}
+#screen .name{position:absolute;left:56px;top:150px;font-weight:640;letter-spacing:-.058em;line-height:.84;font-size:232px}
+#screen .name span{display:block}
+#screen .pos{position:absolute;left:60px;top:560px;width:760px;font:540 40px/1.08 G;letter-spacing:-.035em}
+#screen .pos .it{font-size:1.12em}
+#screen .unit{position:absolute;left:60px;top:112px;display:flex;gap:10px;align-items:center}
+#screen .unit b{font:600 10.5px/1 M;letter-spacing:.1em;color:#ff5b1f;border:1px solid rgba(255,91,31,.55);border-radius:4px;padding:4px 6px 3px}
+#screen .unit span{color:#8f877c}
+#screen .row{position:absolute;left:60px;right:60px;bottom:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px;border-top:1px solid rgba(239,233,223,.12);padding-top:18px}
+#screen .row p:first-child{color:#8f877c;margin-bottom:8px}
+#screen .row p:last-child{font:500 16px/1.35 G;letter-spacing:-.01em}
+#screen .live{display:inline-block;width:7px;height:7px;border-radius:50%;background:#b9f35a;margin-right:8px;vertical-align:1px}
+/* POSTER 510x720 at 2x */
+#poster{width:510px;height:720px;background:#ece5d8;color:#141210;font-family:G;position:relative;padding:34px}
+#poster .t{display:flex;justify-content:space-between;color:#5f5850}
+#poster ol{list-style:none;padding:0;position:absolute;left:34px;right:34px;top:150px}
+#poster li{display:grid;grid-template-columns:44px 1fr;align-items:baseline;border-top:1.5px solid #141210;padding:10px 0 18px}
+#poster li i{font:600 11px M;letter-spacing:.1em;color:#5f5850}
+#poster li span{font:640 70px/.9 G;letter-spacing:-.055em}
+#poster li:last-child span{color:#ff5b1f}
+#poster .b{position:absolute;left:34px;right:34px;bottom:30px;display:flex;justify-content:space-between;align-items:end}
+#poster .b span.big{font:400 40px/1 S;font-style:italic}
+</style></head><body>
+<div id="screen">
+  <div class="nav"><div class="nm"><span class="mk">HG</span>Harshith Gangaraju</div>
+  <div class="lk"><span>Work</span><span>Method</span><span>Lab</span><span>About</span></div>
+  <div class="meta mono"><span style="opacity:.62">VSKP · IST 19:42</span><span class="cta">Write to me</span></div></div>
+  <div class="unit mono"><b>U00</b><span>Product engineer · Qyverix</span></div>
+  <h1 class="name"><span>Harshith</span><span>Gangaraju</span></h1>
+  <p class="pos">I take products apart and rebuild them until they feel <span class="it">obvious.</span></p>
+  <div class="row">
+    <div><p class="mono">Role</p><p>CTO, Qyverix</p></div>
+    <div><p class="mono">Based</p><p>Visakhapatnam, India</p></div>
+    <div><p class="mono">Now shipping</p><p><span class="live"></span>Panel · Cloud · BusinessOS</p></div>
+    <div><p class="mono">Next</p><p>Selected work ↓</p></div>
+  </div>
+</div>
+<div id="poster">
+  <div class="t mono"><span>Method</span><span>Nº 01</span></div>
+  <ol><li><i>01</i><span>Understand.</span></li><li><i>02</i><span>Break.</span></li><li><i>03</i><span>Build better.</span></li></ol>
+  <div class="b"><span class="big">— HG</span><span class="mono" style="color:#5f5850">Vizag · 2026</span></div>
+</div>
+</body></html>

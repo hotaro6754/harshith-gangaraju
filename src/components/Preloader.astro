@@ -1,97 +1,122 @@
 ---
-import Emblem from './Emblem.astro';
-import { ART } from '../data/art';
-const critical = [ART.hero, ART.heroFigure, ART.moves, ART.looks];
+// Runs once per session on the home page: a small system window boots through the philosophy,
+// then the screen dissolves tile by tile into the hero. Skipped on repeat visits and reduced motion.
+const steps = ["Don't just use it.", 'Understand it.', 'Break it.', 'Then build it better.'];
 ---
-<div id="preloader" class="pl" data-critical={JSON.stringify(critical)} role="status" aria-live="polite" aria-label="Loading Earth-6754">
-  <div class="pl__halves" aria-hidden="true"><i class="pl__half pl__half--a"></i><i class="pl__half pl__half--b"></i></div>
-  <div class="pl__stage">
-    <div class="pl__sense" aria-hidden="true"><i></i><i></i><i></i></div>
-    <svg class="pl__strand" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true"><path id="pl-strand" d="M-20 380 Q260 520 500 500" /></svg>
-    <svg class="pl__web" id="pl-web" viewBox="0 0 1000 1000" aria-hidden="true"></svg>
-    <div class="pl__mark" aria-hidden="true"><Emblem /></div>
-    <p class="pl__id">EARTH<span>-</span>6754</p>
-    <p class="pl__count" aria-hidden="true"><span id="pl-n">000</span></p>
-    <p class="pl__status" id="pl-status">Spider-sense: scanning for a signal</p>
+<div class="boot" data-boot aria-hidden="true">
+  <div class="boot__tiles" data-boot-tiles></div>
+  <img class="boot__icon" src="/icons/controller.webp" alt="" width="512" height="512" data-boot-icon />
+  <div class="boot__win" data-boot-win>
+    <div class="boot__bar"><i></i><i></i><i></i><span>harshith.exe</span></div>
+    <div class="boot__body">
+      <p class="boot__step" data-boot-step>{steps[0]}</p>
+      <div class="boot__meter">{Array.from({ length: 10 }, () => <b data-boot-seg></b>)}</div>
+      <p class="boot__row"><span data-boot-label>booting</span><span data-boot-pct>00%</span></p>
+    </div>
   </div>
-  <button class="pl__skip" id="pl-skip" type="button">Skip intro</button>
 </div>
 
-<style>
-  .pl { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; color: var(--paper); }
-  html.is-entered .pl { display: none; }
-  .pl__halves { position: absolute; inset: 0; }
-  .pl__half { position: absolute; left: -2%; right: -2%; background: var(--ink); }
-  .pl__half--a { top: 0; height: 58%; clip-path: polygon(0 0, 100% 0, 100% 92%, 88% 100%, 74% 93%, 61% 99%, 47% 91%, 33% 100%, 19% 92%, 7% 98%, 0 93%); }
-  .pl__half--b { bottom: 0; height: 58%; clip-path: polygon(0 7%, 7% 2%, 19% 8%, 33% 0, 47% 9%, 61% 1%, 74% 7%, 88% 0, 100% 8%, 100% 100%, 0 100%); }
-  .pl__stage { position: relative; width: min(78vmin, 720px); aspect-ratio: 1; display: grid; place-items: center; }
-  .pl__sense { position: absolute; inset: 0; display: grid; place-items: center; }
-  .pl__sense i { position: absolute; width: 22%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--red); opacity: 0; }
-  .pl__strand { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; }
-  .pl__strand path { fill: none; stroke: var(--paper); stroke-width: 2; vector-effect: non-scaling-stroke; }
-  .pl__web { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .pl__web :global(path) { fill: none; stroke: var(--paper); stroke-width: 1.4; vector-effect: non-scaling-stroke; opacity: 0.9; }
-  .pl__mark { position: relative; font-size: clamp(70px, 14vmin, 130px); color: var(--red); filter: drop-shadow(3px 3px 0 var(--cyan)) drop-shadow(-3px -2px 0 var(--magenta)); }
-  .pl__id { position: absolute; bottom: 9%; font: 400 clamp(22px, 3.4vmin, 34px)/1 var(--display); letter-spacing: 0.18em; }
-  .pl__id span { color: var(--red); }
-  .pl__count { position: absolute; top: 8%; font: 500 13px/1 var(--mono); letter-spacing: 0.3em; color: var(--dim); font-variant-numeric: tabular-nums; }
-  .pl__status { position: fixed; left: var(--pad); bottom: 28px; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--dim); }
-  .pl__skip { position: fixed; right: var(--pad); bottom: 22px; background: none; border: 2px solid rgb(243 236 221 / 0.3); padding: 10px 14px; font: 500 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--paper); cursor: pointer; }
+<script is:inline define:vars={{ steps }}>
+  (function () {
+    var root = document.documentElement;
+    var seen = false;
+    try { seen = sessionStorage.getItem('hg-boot') === '1'; } catch (e) {}
+    var rm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (seen || rm) { var el = document.querySelector('[data-boot]'); if (el) el.remove(); return; }
+    root.classList.add('booting');
+    window.__bootSteps = steps;
+  })();
+</script>
+
+<style is:global>
+  .boot { display: none; }
+  .booting .boot, .boot.is-out { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; }
+  .booting body { overflow: hidden; }
+  .boot__tiles { position: absolute; inset: 0; display: grid; }
+  .boot__tiles i { background: #eaf1fb; }
+  .boot__icon { position: absolute; z-index: 2; width: 74px; left: calc(50% - min(180px, 41vw) - 30px); top: calc(50% - 124px); rotate: -14deg; filter: drop-shadow(0 12px 16px rgb(30 60 140 / 0.3)); }
+  .boot__win { position: relative; width: min(360px, 82vw); border-radius: 16px; overflow: hidden; background: rgb(255 255 255 / 0.72); box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(19 26 43 / 0.06), 0 30px 60px -30px rgb(30 60 140 / 0.45); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+  .boot__bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-bottom: 1px solid rgb(19 26 43 / 0.06); }
+  .boot__bar i { width: 10px; height: 10px; border-radius: 50%; background: #d7dbe3; }
+  .boot__bar i:first-child { background: #2f6bff; }
+  .boot__bar span { margin-left: auto; font: 400 11px/1 var(--mono); letter-spacing: 0.04em; color: #6b707c; }
+  .boot__body { padding: 22px 20px 18px; }
+  .boot__step { min-height: 1.2em; margin-bottom: 18px; font: 400 26px/1.1 var(--display); letter-spacing: -0.01em; color: #0b0c0e; }
+  .boot__meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; padding: 6px; border-radius: 10px; background: rgb(19 26 43 / 0.05); }
+  .boot__meter b { height: 18px; border-radius: 4px; background: rgb(19 26 43 / 0.08); transition: background 0.25s; }
+  .boot__meter b.on { background: #0b0c0e; }
+  .boot__meter b.on:last-child { background: #2f6bff; }
+  .boot__row { display: flex; justify-content: space-between; margin-top: 12px; font: 400 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #6b707c; font-variant-numeric: tabular-nums; }
 </style>
 
 <script>
-  import { gsap, reduced } from '../scripts/core';
-  import { radialWeb } from '../scripts/webs';
-  import { play } from '../scripts/sound';
+  import { gsap } from '../scripts/core';
 
-  const root = document.getElementById('preloader')!;
-  const done = () => {
-    document.documentElement.classList.add('is-entered');
-    sessionStorage.setItem('e6754-entered', '1');
-    dispatchEvent(new CustomEvent('e6754:entered'));
-  };
+  const run = () => {
+    const boot = document.querySelector<HTMLElement>('[data-boot]');
+    if (!boot || !document.documentElement.classList.contains('booting')) return;
+    const steps: string[] = (window as any).__bootSteps ?? [];
+    const segs = [...boot.querySelectorAll<HTMLElement>('[data-boot-seg]')];
+    const step = boot.querySelector<HTMLElement>('[data-boot-step]')!;
+    const pct = boot.querySelector<HTMLElement>('[data-boot-pct]')!;
+    const label = boot.querySelector<HTMLElement>('[data-boot-label]')!;
+    const tilesEl = boot.querySelector<HTMLElement>('[data-boot-tiles]')!;
 
-  if (sessionStorage.getItem('e6754-entered') || reduced()) {
-    done();
-  } else {
-    // build the web
-    const svg = document.getElementById('pl-web')!;
-    const w = radialWeb(500, 500, 470, { spokes: 14, rings: 8, seed: 6754 });
-    svg.innerHTML = [...w.spokes, ...w.rings].map((d, i) => `<path d="${d}" class="${i < w.spokes.length ? 's' : 'r'}"/>`).join('');
+    // tiles that will dissolve away to reveal the page
+    const cols = innerWidth < 700 ? 6 : 12;
+    const size = innerWidth / cols;
+    const rows = Math.ceil(innerHeight / size);
+    tilesEl.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
+    tilesEl.style.gridTemplateRows = `repeat(${rows}, 1fr)`;
+    tilesEl.innerHTML = '<i></i>'.repeat(cols * rows);
+    const tiles = tilesEl.querySelectorAll('i');
 
-    // real progress: the hero's critical images
-    const critical: string[] = JSON.parse(root.dataset.critical || '[]');
+    // real progress: the hero's images, with a floor so the sequence reads and a ceiling so it never stalls
+    const imgs = [...document.querySelectorAll<HTMLImageElement>('.hx img')].slice(0, 14);
     let loaded = 0;
-    const counter = { v: 0 };
-    const n = document.getElementById('pl-n')!;
-    const status = document.getElementById('pl-status')!;
-    const ready = Promise.all(critical.map((src) => new Promise<void>((r) => { const im = new Image(); im.onload = im.onerror = () => { loaded++; gsap.to(counter, { v: (loaded / critical.length) * 100, duration: 0.6, ease: 'power2.out', overwrite: true, onUpdate: () => (n.textContent = String(Math.round(counter.v)).padStart(3, '0')) }); r(); }; im.src = src; })));
-    const timeout = new Promise<void>((r) => setTimeout(r, 6000));
+    const done = () => (loaded = Math.min(imgs.length, loaded + 1));
+    imgs.forEach((im) => (im.complete ? done() : (im.addEventListener('load', done, { once: true }), im.addEventListener('error', done, { once: true }))));
+    const p = { v: 0 };
+    const target = () => (imgs.length ? loaded / imgs.length : 1);
 
-    const tl = gsap.timeline();
-    tl.to('.pl__sense i', { opacity: 0.9, scale: 0.4, duration: 0.01, stagger: 0.18 }, 0.2)
-      .to('.pl__sense i', { scale: 4.2, opacity: 0, duration: 1.1, ease: 'power2.out', stagger: 0.18 }, 0.2)
-      .fromTo('#pl-strand', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.32, ease: 'thwip', onStart: () => play('thwip') }, 0.9)
-      .fromTo('#pl-web path.s', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.42, ease: 'power3.out', stagger: { each: 0.025, from: 'random' } }, 1.15)
-      .fromTo('#pl-web path.r', { drawSVG: '0%' }, { drawSVG: '100%', duration: 0.5, ease: 'power2.out', stagger: 0.06 }, 1.4)
-      .from('.pl__mark', { scale: 0, rotate: -40, duration: 0.5, ease: 'back.out(3)', onStart: () => play('impact') }, 1.5)
-      .from('.pl__id', { yPercent: 120, opacity: 0, duration: 0.6, ease: 'expo.out' }, 1.8)
-      .add(() => (status.textContent = 'Signal locked: Earth-6754'), 2.0);
+    gsap.from(boot.querySelector('[data-boot-win]'), { y: 16, scale: 0.96, opacity: 0, duration: 0.5, ease: 'power3.out' });
+    gsap.from(boot.querySelector('[data-boot-icon]'), { scale: 0, rotate: -30, duration: 0.7, ease: 'back.out(2)', delay: 0.15 });
 
-    const exit = () => {
-      const out = gsap.timeline({ onComplete: done });
-      out.to('#pl-strand', { opacity: 0, duration: 0.15 })
-        .to('.pl__stage', { scale: 1.08, duration: 0.2, ease: 'power2.in' }, 0)
-        .to('.pl__stage', { opacity: 0, duration: 0.18 }, 0.18)
-        .to('.pl__half--a', { yPercent: -105, rotate: -2, duration: 0.85, ease: 'expo.inOut', onStart: () => play('tear') }, 0.2)
-        .to('.pl__half--b', { yPercent: 105, rotate: 1.5, duration: 0.85, ease: 'expo.inOut' }, 0.2)
-        .to(['.pl__skip', '.pl__status', '.pl__count'], { opacity: 0, duration: 0.2 }, 0);
-      dispatchEvent(new CustomEvent('e6754:opening'));
+    const t0 = performance.now();
+    const MIN = 1500, MAX = 3200;
+    const tick = () => {
+      const t = performance.now() - t0;
+      const floor = Math.min(1, t / MIN);
+      const goal = t > MAX ? 1 : Math.min(floor, Math.max(target(), floor * 0.85));
+      p.v += (goal - p.v) * 0.12;
+      if (goal === 1 && p.v > 0.995) p.v = 1;
+      const n = Math.round(p.v * 10);
+      segs.forEach((s, i) => s.classList.toggle('on', i < n));
+      pct.textContent = `${String(Math.round(p.v * 100)).padStart(2, '0')}%`;
+      const si = Math.min(steps.length - 1, Math.floor(p.v * steps.length));
+      if (steps[si] && step.textContent !== steps[si]) {
+        step.textContent = steps[si];
+        gsap.fromTo(step, { y: 8, opacity: 0 }, { y: 0, opacity: 1, duration: 0.35, ease: 'power2.out' });
+      }
+      if (p.v >= 1) { gsap.ticker.remove(tick); finish(); }
     };
-    let exited = false;
-    const go = () => { if (exited) return; exited = true; tl.progress(1); exit(); };
-    Promise.all([Promise.race([ready, timeout]), new Promise((r) => tl.eventCallback('onComplete', r as () => void))]).then(go);
-    document.getElementById('pl-skip')!.addEventListener('click', go);
-    addEventListener('keydown', (e) => e.key === 'Escape' && go());
-  }
+    gsap.ticker.add(tick);
+
+    const finish = () => {
+      label.textContent = 'ready';
+      try { sessionStorage.setItem('hg-boot', '1'); } catch {}
+      gsap.timeline({ delay: 0.25 })
+        .to(boot.querySelector('[data-boot-win]'), { scale: 0.9, opacity: 0, duration: 0.4, ease: 'power3.in' }, 0)
+        .to(boot.querySelector('[data-boot-icon]'), { y: -40, opacity: 0, duration: 0.4, ease: 'power3.in' }, 0)
+        .add(() => {
+          boot.classList.add('is-out');
+          document.documentElement.classList.remove('booting');
+          document.dispatchEvent(new CustomEvent('hg:booted'));
+          boot.style.pointerEvents = 'none';
+        }, 0.3)
+        .to(tiles, { scale: 0, duration: 0.5, ease: 'power2.in', stagger: { amount: 0.6, from: 'random' } }, 0.3)
+        .add(() => boot.remove());
+    };
+  };
+  run();
 </script>

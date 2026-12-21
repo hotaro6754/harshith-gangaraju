@@ -7,9 +7,10 @@ import { SplitText } from 'gsap/SplitText';
 import { DrawSVGPlugin } from 'gsap/DrawSVGPlugin';
 import { MotionPathPlugin } from 'gsap/MotionPathPlugin';
 import { CustomEase } from 'gsap/CustomEase';
+import { ScrambleTextPlugin } from 'gsap/ScrambleTextPlugin';
 import Lenis from 'lenis';
 
-gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MotionPathPlugin, CustomEase);
+gsap.registerPlugin(ScrollTrigger, SplitText, DrawSVGPlugin, MotionPathPlugin, CustomEase, ScrambleTextPlugin);
 CustomEase.create('thwip', 'M0,0 C0.12,0.9 0.25,1.04 0.5,1.02 0.75,1 1,1 1,1');
 CustomEase.create('swing', 'M0,0 C0.4,0 0.25,1.12 0.62,1.04 0.82,1 1,1 1,1');
 
