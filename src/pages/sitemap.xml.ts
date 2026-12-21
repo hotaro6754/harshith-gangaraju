@@ -4,7 +4,7 @@ import { works } from '../data/works';
 // Static sitemap: every route the site publishes.
 export const GET: APIRoute = ({ site }) => {
   const base = (site?.href ?? 'https://harshith.qyverix.in/').replace(/\/$/, '');
-  const paths = ['/', ...works.map((w) => `/work/${w.slug}`)];
+  const paths = ['/', '/work', '/desk', ...works.map((w) => `/work/${w.slug}`)];
   const today = new Date().toISOString().slice(0, 10);
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
