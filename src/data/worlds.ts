@@ -11,6 +11,7 @@ export interface World {
   side: 'l' | 'r'; // where the story sits
   set?: string; // which cut of the page is shown first, when it is not the one named after the world
   photo?: boolean; // the site stands on a photograph: the lights come up as it opens
+  mock?: { src: string; small: string; at: string }; // the work stands as its mockup instead of its live page
   layers: Layer[];
   alt?: { set: string; bg: string; ink: string; name: string; own: string }; // the same page in its other theme
 }
@@ -53,7 +54,8 @@ export const worlds: Record<string, World> = {
   },
   living: { bg: '#15100c', ink: ivory, side: 'r', photo: true, layers: [{ id: 'bg', z: 0 }, { id: 'type', z: 3 }, { id: 'ui', z: 4 }] },
   bandhan: { bg: '#182a30', ink: ivory, side: 'l', photo: true, layers: [{ id: 'bg', z: 0 }, { id: 'type', z: 3 }, { id: 'ui', z: 4 }] },
-  osb: { bg: '#17130d', ink: ivory, side: 'r', photo: true, layers: [{ id: 'bg', z: 0 }, { id: 'type', z: 3 }, { id: 'ui', z: 4 }] },
+  // shown as its mockup, not taken apart
+  osb: { bg: '#cfe0f0', ink: paper, side: 'r', mock: { src: '/work/mock/osb.webp', small: '/work/sheet/osb.webp', at: '30% 60%' }, layers: [] },
   avirbhav: {
     bg: '#15060b', ink: '#ffffff', side: 'l', photo: true,
     layers: [

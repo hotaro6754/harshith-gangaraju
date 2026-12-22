@@ -26,10 +26,11 @@ const back = w.layers.find((l) => l.id === 'bg');
 const parts = w.layers.filter((l) => l.id !== 'bg');
 const lazy = first ? 'eager' : 'lazy';
 ---
-<section class:list={['wd', `wd--${w.side}`, `wd--${world}`, { 'wd--photo': w.photo, 'wd--over': over }]} data-wd data-wd-lead={lead ? '' : undefined} data-wd-peek={peek ? '' : undefined} aria-label={label} style={`--bg:${w.bg};--fg:${w.ink}${w.alt ? `;--bg2:${w.alt.bg};--fg2:${w.alt.ink}` : ''}`}>
+<section class:list={['wd', `wd--${w.side}`, `wd--${world}`, { 'wd--photo': w.photo, 'wd--mock': w.mock, 'wd--over': over }]} data-wd data-wd-lead={lead ? '' : undefined} data-wd-peek={peek ? '' : undefined} aria-label={label} style={`--bg:${w.bg};--fg:${w.ink}${w.alt ? `;--bg2:${w.alt.bg};--fg2:${w.alt.ink}` : ''}`}>
   {id && <span class="wd__at" id={id}></span>}
   <div class="wd__pin">
     <div class="wd__world" data-world>
+      {w.mock && <img class="wd__back wd__mock" src={w.mock.src} srcset={`${w.mock.small} 1000w, ${w.mock.src} 2400w`} sizes="(max-width: 860px) 100vw, 120vw" alt="" width="2400" height="1600" style={`object-position:${w.mock.at}`} loading={lazy} decoding="async" />}
       {back && <img class="wd__back wd__own" src={boxOf(set, 'bg').src} alt="" width={boxOf(set, 'bg').pw} height={boxOf(set, 'bg').ph} loading={lazy} decoding="async" />}
       {back && w.alt && <img class="wd__back wd__alt" data-src={boxOf(w.alt.set, 'bg').src} alt="" decoding="async" />}
       {w.photo && <span class="wd__dim" aria-hidden="true"></span>}
@@ -79,6 +80,9 @@ const lazy = first ? 'eager' : 'lazy';
   .wd__dim { position: absolute; inset: 0; background: var(--bg); opacity: calc(0.62 - 0.5 * var(--p)); }
   .wd--photo .wd__world::after { content: ''; position: absolute; inset: 0; opacity: var(--c); background: linear-gradient(var(--to, 90deg), var(--bg) 8%, color-mix(in srgb, var(--bg) 82%, transparent) 34%, transparent 66%); pointer-events: none; }
   .wd--r { --to: 270deg; }
+  /* a work shown as its mockup: the picture fills the screen, then settles into a frame beside the story */
+  .wd--mock .wd__back { --q: min(1, var(--p) * 1.7); transform-origin: 0 50%; border-radius: calc(var(--q) * 44px); transform: translateX(calc(var(--q) * var(--m) * 0.6)) scale(calc(1 - 0.41 * var(--q))); }
+  .wd--mock .wd__copy { width: min(33vw, 560px); }
   .wd__plane { position: absolute; left: 50%; top: 50%; width: max(100vw, 160svh); aspect-ratio: 1.6; translate: -50% -50%; container-type: size; }
   .wd__l { position: absolute; will-change: transform; opacity: calc(1 - (1 - var(--o, 1)) * var(--p) * 1.5);
     transform: translate(calc((var(--dx) * var(--p) + var(--px) * var(--z, 1) * var(--p)) * 1cqw), calc((var(--dy) * var(--p) + var(--py) * var(--z, 1) * var(--p)) * 1cqh)) scale(calc(1 + (var(--ds) - 1) * var(--p))) rotate(calc(var(--dr) * var(--p) * 1deg)); }
@@ -100,7 +104,8 @@ const lazy = first ? 'eager' : 'lazy';
   .st__who span { white-space: normal; font: 400 14px/1.3 var(--sans); opacity: 0.82; }
   .st__t { margin-top: clamp(10px, 1.6vh, 18px); font: 400 clamp(38px, 4.5vw, 84px)/0.96 var(--display); letter-spacing: -0.028em; text-wrap: balance; }
   .st__p { margin-top: clamp(14px, 2.2vh, 24px); font: 400 clamp(15px, 1.18vw, 19px)/1.5 var(--sans); max-width: 34em; text-wrap: pretty; }
-  .st__p + .st__p { margin-top: 10px; opacity: 0.82; }
+  /* quieter text uses a softer colour, never opacity: opacity belongs to the story arriving */
+  .st__p + .st__p { margin-top: 10px; color: color-mix(in srgb, currentColor 82%, transparent); }
   .st__pts { margin-top: clamp(14px, 2.4vh, 26px); }
   .st__pts .pts { width: max-content; max-width: 100%; padding: 6px 12px; border-radius: 999px; background: #14161c; flex-wrap: nowrap; }
   .st__pts .pts img { width: 34px; height: 34px; }
@@ -108,7 +113,7 @@ const lazy = first ? 'eager' : 'lazy';
   .st__go > * { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; font: 500 15px/1 var(--sans); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 40%, transparent); transition: background 0.3s, color 0.3s, translate 0.4s var(--ease-out); }
   .st__go > :first-child { background: var(--fg); color: var(--bg); box-shadow: none; }
   .st__go > :hover { translate: 0 -2px; }
-  .st__note { margin-top: 14px; font: 400 13px/1.45 var(--sans); opacity: 0.82; max-width: 36em; }
+  .st__note { margin-top: 14px; font: 400 13px/1.45 var(--sans); color: color-mix(in srgb, currentColor 82%, transparent); max-width: 36em; }
   @media (max-height: 740px) and (min-width: 861px) { .st__brief, .st__note { display: none; } .st__t { font-size: clamp(34px, 3.8vw, 60px); } }
 
   @media (max-width: 860px) {
@@ -119,6 +124,7 @@ const lazy = first ? 'eager' : 'lazy';
     /* whatever stands above fades into the page colour before the words begin */
     .wd__world::after { content: ''; position: absolute; inset: 0; opacity: var(--c); background: linear-gradient(0deg, var(--bg) var(--fade, 40%), transparent calc(var(--fade, 40%) + 15%)); pointer-events: none; }
     .wd--toni { --fade: 49%; } .wd--films .wd__world::after, .wd--zodeck .wd__world::after { display: none; }
+    .wd--mock .wd__back { transform: none; border-radius: 0; height: calc(100% - 45% * var(--q)); object-position: 84% 60% !important; } .wd--mock .wd__world::after { display: none; } .wd--mock .wd__copy, .wd--r.wd--mock .wd__copy { width: auto; }
     .st__brief, .st__note { display: none; }
     .st__who { flex-direction: column; gap: 3px; }
     .st__t { font-size: clamp(34px, 9.6vw, 48px); }

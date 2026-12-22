@@ -310,7 +310,7 @@ const ext = (h: string) => h.startsWith('http');
 </section>
 
 <style is:global>
-  .atm { position: relative; height: 440vh; background: #eef4fd; }
+  .atm { position: relative; height: 420vh; background: #eef4fd; }
   .atm__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 900px; perspective-origin: 50% 50%; isolation: isolate; }
   .atm__sky { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #cfe0f8 0%, #eef4fd 70%); }
   .atm__intro { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 var(--m); pointer-events: none; }
@@ -331,13 +331,10 @@ const ext = (h: string) => h.startsWith('http');
   .atm__tag { padding: 7px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.8); box-shadow: inset 0 1px 0 #fff, 0 8px 20px -12px rgb(30 60 140 / 0.5); font: 450 14px/1 var(--sans); white-space: nowrap; }
   .atm__obj:focus-visible { outline: none; }
   .atm__obj:focus-visible .atm__tag { box-shadow: 0 0 0 2px var(--blue); }
-  .atm.is-ring .atm__float { width: clamp(74px, 9vw, 150px); }
-  .atm.is-ring .atm__outro { font-size: clamp(42px, min(6.6vw, 13vh), 120px); }
-  @media (max-width: 760px) { .atm.is-ring .atm__obj { gap: 4px; } .atm.is-ring .atm__tag { padding: 5px 8px; font-size: 12px; } }
   @keyframes atm-bob { 50% { transform: translateY(-14px); } }
 
   .atm__outro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 var(--m); font: 400 clamp(50px, min(9vw, 17vh), 168px)/0.92 var(--display); letter-spacing: -0.035em; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 10px 40px rgb(20 50 140 / 0.35); }
-  .atm__outro i { color: #dfe9ff; }
+  .atm__outro i { color: #dfe9ff; white-space: nowrap; }
   .atm__meter { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; z-index: 3; padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / 0.75); font: 400 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(11 12 14 / 0.7); font-variant-numeric: tabular-nums; }
 
   /* card */
@@ -670,7 +667,7 @@ const ext = (h: string) => h.startsWith('http');
     [data-atm-item] { position: relative; left: auto; top: auto; }
     .atm__float { animation: none; }
     .atm__outro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 var(--m); font: 400 clamp(50px, min(9vw, 17vh), 168px)/0.92 var(--display); letter-spacing: -0.035em; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 10px 40px rgb(20 50 140 / 0.35); }
-  .atm__outro i { color: #dfe9ff; }
+  .atm__outro i { color: #dfe9ff; white-space: nowrap; }
   .atm__meter { display: none; }
     .tk__stub, .box__lid, .dz__ball, .dz__dot, .tv__in, .tv__arc b { transition: none; }
     .tk__top, .tk__top::before, .tk__crawl span, .tk__comet { animation: none; }

@@ -1,6 +1,6 @@
-// /work: the opening parts drift out of the way, a tap on one walks to its work, the roles answer,
+// /work: the opening sentence clears the way for the first site, the roles answer,
 // and the screens and films open full screen. The taken-apart sites themselves live in world.ts.
-import { gsap, ScrollTrigger, onPage, reduced, touch } from './core';
+import { gsap, ScrollTrigger, onPage, reduced } from './core';
 import { play } from './sound';
 
 onPage(({ cleanup }) => {
@@ -12,23 +12,9 @@ onPage(({ cleanup }) => {
 
   /* ---------- opening ---------- */
   const op = $('[data-op]'), pin = op.firstElementChild as HTMLElement;
-  const bits = [...op.querySelectorAll<HTMLElement>('[data-op-b]')];
-  bits.forEach((b) => on(b, 'click', (e: MouseEvent) => {
-    const to = document.querySelector(b.getAttribute('href')!);
-    if (!to || !window.__lenis) return;
-    e.preventDefault();
-    history.replaceState(history.state, '', b.getAttribute('href'));
-    window.__lenis.scrollTo(to as HTMLElement, { duration: 1.6 });
-  }));
   if (!reduced()) {
-    ScrollTrigger.create({ trigger: op, start: 'top top', end: () => `+=${innerHeight}`, onUpdate: (s) => pin.style.setProperty('--h', s.progress.toFixed(4)), onRefresh: (s) => pin.style.setProperty('--h', s.progress.toFixed(4)) });
-    if (scrollY < 40) {
-      gsap.from(bits.map((b) => b.firstElementChild), { x: (i) => (50 - Number(bits[i].style.getPropertyValue('--x'))) * innerWidth * 0.006, y: (i) => (50 - Number(bits[i].style.getPropertyValue('--y'))) * innerHeight * 0.006, scale: 0.3, opacity: 0, duration: 1.25, ease: 'expo.out', stagger: 0.045, clearProps: 'all' });
-    }
-    if (!touch()) {
-      const to = bits.map((b) => ({ x: gsap.quickTo(b, 'x', { duration: 1, ease: 'power3' }), y: gsap.quickTo(b, 'y', { duration: 1, ease: 'power3' }), z: Number(b.style.zIndex) }));
-      on(op, 'pointermove', (e: PointerEvent) => { const x = e.clientX / innerWidth - 0.5, y = e.clientY / innerHeight - 0.5; to.forEach((t) => { t.x(-x * 14 * t.z); t.y(-y * 12 * t.z); }); });
-    }
+    const away = (s: ScrollTrigger) => pin.style.setProperty('--h', s.progress.toFixed(4));
+    ScrollTrigger.create({ trigger: op, start: 'top top', end: () => `+=${innerHeight * 0.5}`, onUpdate: away, onRefresh: away });
   }
 
   /* ---------- roles ---------- */

@@ -1,0 +1,70 @@
+---
+// Home, right after the controller comes apart: real pieces of the live sites, out of their frames, fly in and
+// gather around the sentence, then drift out past the reader. Each one walks to its own folder (collage.ts).
+import { boxOf } from '../data/worlds';
+import { qyverix, clients } from '../data/clients';
+
+// [layer set, layer, client folder or Qyverix product, x %, y %, width %, turn, depth, phone x, y, width]
+type Bit = [string, string, string, number, number, number, number, number, number, number, number];
+const bits: Bit[] = [
+  ['toni', 'girl', 'toni', 12, 71, 25, 0, 4, 16, 88, 54],
+  ['cloud', 'stack', 'cloud', 88, 75, 33, 0, 3, 82, 86, 84],
+  ['site', 'q', 'site', 87, 25, 17, 9, 2, 85, 26, 36],
+  ['os', 'p1', 'os', 22, 24, 11, -11, 2, 12, 25, 25],
+  ['os', 'p2', 'os', 31.5, 18, 10.5, 7, 3, 31, 20, 23],
+  ['panelL', 'cpu', 'panel', 70, 16, 17, -6, 1, 60, 20, 34],
+  ['avirbhav', 'type', 'avirbhav', 50, 12.5, 21, -4, 3, 42, 33, 56],
+  ['avirbhav', 'cta', 'avirbhav', 63, 79, 17, 6, 5, 50, 71, 46],
+  ['mail', 'app', 'mail', 40, 91, 31, -3, 2, 44, 96, 70],
+];
+const product = (id: string) => qyverix.products.find((p) => p.id === id);
+const nameOf = (id: string) => product(id)?.name ?? clients.find((c) => c.id === id)!.name;
+const lead = (id: string, i: number) => bits.findIndex((b) => b[2] === id) === i; // one link per work for keyboards and readers
+---
+<header class="co" data-co>
+  <div class="co__pin" data-co-pin>
+    <div class="co__in">
+      <h2 id="gl-h" class="co__h">Every part went into <em>someone’s product.</em></h2>
+      <p class="co__p">Real pieces of live sites. Pick one up.</p>
+    </div>
+    {bits.map(([set, layer, to, x, y, w, r, z, mx, my, mw], i) => {
+      const b = boxOf(set, layer);
+      return (
+        <a class="co__b" href={product(to) ? '#f-qyverix' : `#f-${to}`} data-co-b data-pick={product(to) ? to : undefined} data-floor={y > 60 ? '' : undefined} tabindex={lead(to, i) ? undefined : -1} aria-label={nameOf(to)} aria-hidden={lead(to, i) ? undefined : 'true'} style={`--x:${x};--y:${y};--w:${w};--r:${r};--mx:${mx};--my:${my};--mw:${mw};--z:${z};z-index:${z};aspect-ratio:${b.pw}/${b.ph}`}>
+          <img src={b.src} alt="" width={b.pw} height={b.ph} loading="lazy" decoding="async" draggable="false" />
+        </a>
+      );
+    })}
+  </div>
+</header>
+
+<style is:global>
+  /* --a: still on the way in (1 = outside the screen), --h: on the way out. Both 0 = standing, which is also the
+     state without scripts or with reduced motion */
+  .co { position: relative; height: 100svh; min-height: 560px; overflow-x: clip; }
+  .co__pin { --a: 0; --h: 0; --lx: 0; --ly: 0; position: relative; height: 100svh; min-height: 560px; overflow: hidden; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .co { height: 220svh; margin-bottom: -56svh; } .co__pin { position: sticky; top: 0; overflow: visible; } }
+  /* open at the top, so pieces rise out from behind the clouds instead of being cut by the section's edge */
+  .co__in { position: absolute; z-index: 6; left: 50%; top: 50%; width: min(56vw, 980px); translate: -50% -50%; text-align: center; pointer-events: none; opacity: calc(1 - var(--h) * 1.9); }
+  .co__h { font: 400 clamp(44px, 6.6vw, 124px)/0.94 var(--display); letter-spacing: -0.035em; text-wrap: balance; }
+  .co__h em { color: var(--blue); }
+  .co__p { margin-top: 20px; font: 400 17px/1.4 var(--sans); color: #3a3e48; }
+  .co__b { --px: var(--x); --py: var(--y); position: absolute; left: calc(var(--px) * 1%); top: calc(var(--py) * 1%); width: min(var(--w) * 1vw, var(--w) * 1.68svh); cursor: var(--hand); opacity: min(clamp(0, (1 - var(--h)) * 4, 1), clamp(0, (0.92 - var(--a)) * 5, 1));
+    rotate: calc(var(--r) * 1deg + (var(--px) - 50) * var(--a) * 1.1deg);
+    translate: calc(-50% + (var(--px) - 50) * (var(--h) * 1.5 + var(--a) * (0.7 + var(--z) * 0.2)) * 1vw + var(--lx) * var(--z) * 1px) calc(-50% + (var(--py) - 50) * (var(--h) * 1.5 + var(--a) * 0.35) * 1vh + var(--ly) * var(--z) * 1px);
+    scale: calc(1 + var(--h) * 0.8 - var(--a) * 0.4); }
+  .co__b img { width: 100%; height: auto; transition: scale 0.6s var(--ease-out), rotate 0.6s var(--ease-out); }
+  .co__b:hover img, .co__b:focus-visible img { scale: 1.07; rotate: -2deg; }
+  .co__b:focus-visible { outline: 2px solid var(--blue); outline-offset: 6px; border-radius: 12px; }
+  /* squarer screens: what stands on the floor (the portrait, the stack, the inbox) stays on the floor */
+  @media (min-width: 861px) and (max-aspect-ratio: 7/5) { .co__b[data-floor] { top: calc(var(--y) * 1% + 9svh); } }
+  @media (max-width: 860px) {
+    .co__in { width: 86vw; top: 48%; } .co__h { font-size: clamp(40px, 12.4vw, 72px); } .co__p { font-size: 15px; }
+    .co__b { --px: var(--mx); --py: var(--my); width: calc(var(--mw) * 1%); }
+  }
+  @media (max-width: 860px) and (max-height: 720px) { .co__in { top: 53%; } .co__h { font-size: 38px; } .co__b { width: calc(var(--mw) * 0.8%); } .co__b:not([data-floor]) { top: calc(var(--my) * 0.82%); } }
+</style>
+
+<script>
+  import '../scripts/collage';
+</script>

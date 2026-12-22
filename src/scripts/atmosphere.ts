@@ -612,8 +612,8 @@ onPage(({ cleanup }) => {
   measure();
   on(window, 'resize', measure);
 
-  // the flight ends soon after the last object has gone by: 319 is where it has faded, 900 the gathering
-  const END = () => 319 + 300 + Math.max(...objs.map((o) => o.z)) * DEPTH + 900;
+  // the flight ends soon after the last object has gone by: 319 is where it has faded, then the last line has the sky to itself
+  const END = () => 319 + 300 + Math.max(...objs.map((o) => o.z)) * DEPTH + 560;
   const cam = { z: 0, mx: 0, my: 0, tx: 0, ty: 0 };
   if (!coarse) on(window, 'pointermove', (e: PointerEvent) => { cam.tx = e.clientX / W - 0.5; cam.ty = e.clientY / H - 0.5; });
 
@@ -639,34 +639,23 @@ onPage(({ cleanup }) => {
     card.querySelectorAll<HTMLImageElement>('img[loading="lazy"]:not(.ph__img)').forEach((i) => (i.loading = 'eager'));
   }, { rootMargin: '120% 0px' });
   warm.observe(atm);
+  // the menu can jump straight here, so the ten objects are fetched once the page has settled
+  const calm = window.setTimeout(() => atm.querySelectorAll<HTMLImageElement>('.atm__float img').forEach((i) => (i.loading = 'eager')), 3500);
+  cleanup(() => clearTimeout(calm));
   cleanup(() => warm.disconnect());
   cleanup(() => io.disconnect());
 
   const objFade = [zAt(OBJ_MAX * 0.82), zAt(OBJ_MAX)];
   const cloudFade = [zAt(CLOUD_MAX * 0.7), zAt(CLOUD_MAX)];
-  const NOOK = [[0.02, -0.36], [0.33, -0.33], [0.2, -0.17], [0.32, 0.17], [0.02, 0.2], [0.24, 0.34], [-0.1, 0.36], [-0.32, 0.19], [-0.17, -0.18], [-0.32, -0.35]];
-  let ring = false;
   const frame = () => {
     if (!visible || card.open) return;
     const gone = objFade[1] + 300 + zMax * DEPTH;
     cam.mx += (cam.tx - cam.mx) * 0.05;
     cam.my += (cam.ty - cam.my) * 0.05;
     let found = 0;
-    // once the last one has gone by, all ten come back and stand around the last line
-    const back = Math.min(1, Math.max(0, (cam.z - gone) / 520));
-    if ((back > 0) !== ring) { ring = back > 0; atm.classList.toggle('is-ring', ring); }
     for (const it of items) {
       const z = -(it.z * DEPTH) - 300 + cam.z;
       const [f0, f1] = it.kind === 'cloud' ? cloudFade : objFade;
-      if (back > 0 && it.kind === 'obj') {
-        const n = objs.indexOf(it), a = ((n + 0.5) / objs.length) * Math.PI * 2 - Math.PI / 2, late = Math.min(1, Math.max(0, back * 1.7 - n * 0.07)), e = 1 - (1 - late) ** 3;
-        // wide screens: a ring. Phones: two loose rows above the line and two below, so nothing sits on it
-        const nook = NOOK[n % 10], px = W < 760 ? nook[0] : Math.cos(a) * 0.41, py = W < 760 ? nook[1] : Math.sin(a) * 0.34, far = 1 + (1 - e) * 1.1;
-        it.el.style.visibility = late > 0 ? '' : 'hidden';
-        it.el.style.opacity = e.toFixed(3); it.el.style.pointerEvents = e > 0.6 ? '' : 'none';
-        it.el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${(px * W * far - cam.mx * 40).toFixed(1)}px, ${(py * H * far - cam.my * 28).toFixed(1)}px, 0)`;
-        it.seen = true; found++; continue;
-      }
       if (z >= f1) { it.el.style.visibility = 'hidden'; if (it.kind === 'obj') { it.seen = true; found++; } continue; }
       it.el.style.visibility = '';
       const x = ((it.x - 50) / 100) * W * (W < 760 ? 0.74 : 1.1) - cam.mx * 60 * (1 + z / P);
