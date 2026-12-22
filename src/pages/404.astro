@@ -3,14 +3,14 @@ import Base from '../layouts/Base.astro';
 ---
 <Base title="Not here · Harshith Gangaraju" description="This page does not exist." footer={false}>
   <section class="nf">
-    <p class="mono nf__k">Error 404 · part not found</p>
+    <p class="nf__k">Error 404: part not found</p>
     <h1 class="nf__h">This page was taken apart <em class="it">and never rebuilt.</em></h1>
-    <a class="btn" href="/">Back to the unit <span class="arrow">→</span></a>
+    <a class="btn" href="/">Put me back together <span class="arrow">→</span></a>
   </section>
 </Base>
 <style>
   .nf { min-height: 100svh; display: grid; place-content: center; justify-items: start; gap: 28px; padding: 120px var(--m); max-width: 1100px; }
-  .nf__k { color: var(--ver); }
-  .nf__h { font-weight: 620; letter-spacing: -0.05em; line-height: 0.94; font-size: clamp(40px, 6.6vw, 104px); }
-  .nf__h .it { font-size: 1.06em; }
+  .nf__k { font: 450 15px/1 var(--sans); color: var(--mute); }
+  .nf__h { max-width: 12ch; font: 400 clamp(52px, 9vw, 150px)/0.92 var(--display); letter-spacing: -0.035em; }
+  .nf__h .it { color: var(--blue); }
 </style>

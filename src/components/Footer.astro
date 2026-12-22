@@ -23,7 +23,7 @@ const clouds = [
   { s: 3, x: 18, b: -20, w: 32, d: 0.6 },
   { s: 2, x: 46, b: -18, w: 28, d: 0.3 },
   { s: 4, x: 72, b: -16, w: 32, d: 0.5 },
-  { s: 2, x: 6, b: 62, w: 16, d: 0.85 },
+  { s: 2, x: 17, b: 50, w: 13, d: 0.85 },
   { s: 1, x: 78, b: 66, w: 14, d: 0.9 },
 ];
 ---
@@ -39,11 +39,11 @@ const clouds = [
     </div>
 
     <ul class="ft__big">
-      {big.map((l, i) => (
+      {big.map((l) => (
         <li>
           <a href={l.h} target={l.ext ? '_blank' : undefined} rel={l.ext ? 'noopener' : undefined}>
-            <small>{String(i + 1).padStart(2, '0')} · {l.k}</small>
-            <span class="ft__big-t"><span class="ft__pop" aria-hidden="true">{l.ic ? <img src={l.ic} alt="" width="26" height="26" /> : <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></svg>}</span><span class="ft__w">{l.t}</span>{l.ext && <i aria-hidden="true">↗</i>}</span>
+            <small>{l.k}</small>
+            <span class="ft__big-t"><span class="ft__pop" aria-hidden="true">{l.ic ? <img src={l.ic} alt="" width="26" height="26" loading="lazy" /> : <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5" /><path d="M4 7l8 6 8-6" /></svg>}</span><span class="ft__w">{l.t}</span>{l.ext && <i aria-hidden="true">↗</i>}</span>
           </a>
         </li>
       ))}
@@ -67,6 +67,9 @@ const clouds = [
   ))}
 
   <div class="ft__end" data-ft-dawn data-ft-name>
+    <!-- the teardown ends here: on the home page the 3D parts fly back into this box and close up -->
+    <p class="ft__again" aria-hidden="true">Built <i>better.</i></p>
+    <span class="ft__rig" data-ft-rig><img src="/model/whole.webp" alt="" width="1400" height="933" loading="lazy" decoding="async" /></span>
     <p class="ft__word" aria-hidden="true" data-ft-word>Harshith</p>
     {clouds.map((c) => (
       <img class="ft__cloud" src={`/clouds/cloud-${c.s}.webp`} alt="" width="420" height="290" loading="lazy" decoding="async" data-ft-cloud data-d={c.d} style={`--x:${c.x}%;--b:${c.b}%;--w:${c.w}vw`} />
@@ -82,11 +85,13 @@ const clouds = [
 <style>
   .ft { position: relative; overflow: hidden; color: #0b0c0e;
     background: linear-gradient(180deg, #9cc0f2 0%, #b4c8ee 20%, #dcc6d0 38%, #f0bfa6 56%, #f3ad86 74%, #ee9a70 90%, #e88d66 100%); }
+  /* the sun's glow would be cut in a straight line at the section edge; let the sky above cover it softly */
+  .ft::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 2; height: 130px; background: linear-gradient(#9cc0f2, rgb(156 192 242 / 0)); pointer-events: none; }
   .ft__top { position: relative; z-index: 4; min-height: 100svh; padding: clamp(96px, 14vh, 160px) var(--m) 0; }
   /* the contact layer spans the screen; let the sun under it still feel the pointer */
   .ft__top { pointer-events: none; }
   .ft__top > * { pointer-events: auto; width: fit-content; }
-  .ft__k { margin-bottom: 22px; font: 400 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(11 12 14 / 0.6); }
+  .ft__k { margin-bottom: 22px; font: 400 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(11 12 14 / 0.72); }
   .ft__h { max-width: 15ch; font: 400 clamp(46px, 6.4vw, 112px)/0.98 var(--display); letter-spacing: -0.03em; }
   .ft__h i { color: var(--blue); }
   .ft__row { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 40px; margin-top: clamp(26px, 4vh, 44px); }
@@ -99,7 +104,7 @@ const clouds = [
   /* the elsewhere links, big. An ink loop scribbles round one when you hover it */
   .ft__big { display: flex; flex-wrap: wrap; gap: clamp(18px, 3vh, 34px) clamp(34px, 4.5vw, 76px); max-width: 64vw; margin: clamp(44px, 9vh, 100px) 0 0; padding: 0 0 clamp(60px, 10vh, 120px); list-style: none; }
   .ft__big a { display: grid; gap: 8px; color: #0b0c0e; }
-  .ft__big small { font: 400 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: rgb(11 12 14 / 0.5); }
+  .ft__big small { font: 450 14px/1 var(--sans); color: rgb(11 12 14 / 0.72); }
   .ft__big-t { position: relative; display: inline-flex; align-items: flex-start; gap: 6px; font: 400 clamp(40px, 4.6vw, 80px)/0.95 var(--display); letter-spacing: -0.03em; transition: color 0.3s; }
   .ft__big-t i { font: 400 0.32em/1 var(--sans); font-style: normal; color: var(--blue); margin-top: 0.3em; }
   .ft__big a:hover .ft__big-t, .ft__big a:focus-visible .ft__big-t { color: var(--blue); }
@@ -149,6 +154,12 @@ const clouds = [
     background: linear-gradient(180deg, #ffffff 25%, #fff3df 70%, #ffe2c0 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; color: #fff;
     filter: drop-shadow(0 18px 40px rgb(190 90 40 / 0.35)) drop-shadow(0 0 60px rgb(255 230 190 / 0.5)); pointer-events: none; }
 
+  .ft__rig { position: absolute; left: 50%; top: 10svh; z-index: 4; width: min(43vw, 74svh); aspect-ratio: 1.75; translate: -50% 0; pointer-events: none; }
+  .ft__rig img { position: absolute; left: 50%; top: 50%; width: 135%; max-width: none; height: auto; translate: -50% -50%; }
+  :global(.rig-docks) .ft__rig img { visibility: hidden; }
+  .ft__again { position: absolute; left: var(--m); top: 12svh; z-index: 4; margin: 0; font: 400 clamp(38px, 5.2vw, 92px)/0.92 var(--display); letter-spacing: -0.03em; transition: opacity 0.6s, translate 0.9s var(--ease-out); }
+  .ft__again i { display: block; }
+  :global(.rig-docks) .ft:not(.is-whole) .ft__again { opacity: 0; translate: 0 30px; }
   .ft__cloud { position: absolute; z-index: 3; left: var(--x); bottom: var(--b); width: min(var(--w), 620px); max-width: none; height: auto; pointer-events: none; user-select: none; filter: drop-shadow(0 -10px 30px rgb(255 200 150 / 0.35)); }
 
   .ft__cloud--sky { top: var(--t); bottom: auto; opacity: 0.92; }
@@ -156,7 +167,9 @@ const clouds = [
   .ft__base a:hover { color: #0b0c0e; }
 
   @media (max-width: 760px) {
-    .ft__end { min-height: 70svh; }
+    .ft__end { min-height: 74svh; }
+    .ft__rig { top: 13svh; width: 84vw; }
+    .ft__again { top: 1svh; font-size: 46px; } .ft__again i { display: inline; }
     .ft__word { bottom: 12%; }
     .ft__top { min-height: 0; padding-top: calc(34vw + 110px); padding-bottom: 40px; }
     .ft__sun { width: 34vw; top: 84px; right: auto; left: calc(var(--m) + 4vw); }

@@ -1,0 +1,216 @@
+/* The ten rooms. Tapping an object in the sky opens the whole screen as a place made for it: a mint
+   listening room, a cinema lit by the film you point at, a shelf as wide as the wall. The toys themselves
+   are styled in Atmosphere.astro; this file gives each one its room, its light and its scale. */
+@property --p1 { syntax: '<color>'; inherits: true; initial-value: #3a141c; }
+@property --p2 { syntax: '<color>'; inherits: true; initial-value: #5a2a1e; }
+@property --p3 { syntax: '<color>'; inherits: true; initial-value: #1b1a2e; }
+
+.atm .atm__card { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border-radius: 0; box-shadow: none; overflow: hidden auto; background: #fbf8f2; }
+.atm__card .tc { --room: #fbf8f2; --ri: #0b0c0e; --rs: rgb(11 12 14 / 0.76); --hs: clamp(48px, 6.6vw, 116px); position: relative; box-sizing: border-box; min-height: 100%; padding: clamp(24px, 4vh, 44px) var(--m) clamp(22px, 3.6vh, 40px); background: var(--room); color: var(--ri); }
+.atm__card .tc:not([hidden]) { display: flex; flex-direction: column; }
+.atm__card .tc__head { flex: none; align-items: flex-end; gap: 20px; margin: 0 0 clamp(20px, 3.4vh, 38px); padding-right: min(42vw, 460px); }
+.atm__card .atm__cicon { width: clamp(64px, 7.4vw, 124px); }
+.atm__card .tc h3 { font-size: var(--hs); line-height: 0.92; letter-spacing: -0.035em; }
+.atm__card .atm__line { margin-top: 12px; font-size: clamp(15px, 1.2vw, 18px); color: var(--rs); }
+.atm__card .atm__k { margin: 0 0 12px; font: 450 14px/1 var(--sans); letter-spacing: 0; text-transform: none; color: var(--rs); }
+
+/* the bar: leave, or walk straight into the next room */
+.rm { position: fixed; top: clamp(18px, 3vh, 34px); right: var(--m); z-index: 40; display: flex; gap: 8px; }
+.rm button { position: static; display: grid; place-items: center; height: 54px; min-width: 54px; padding: 0; border: 0; border-radius: 999px; background: #fff; box-shadow: 0 10px 30px -14px rgb(10 20 60 / 0.6); color: #0b0c0e; font: 500 15px/1 var(--sans); cursor: var(--hand); transition: background 0.2s, color 0.2s, scale 0.25s var(--ease-out); }
+.rm button:hover { background: #1f58e6; color: #fff; }
+.rm button:active { scale: 0.96; }
+.rm button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; box-shadow: 0 0 0 3px #fff; }
+.rm .rm__next { display: flex; align-items: center; gap: 9px; padding: 0 22px; white-space: nowrap; }
+.rm .atm__x { font-size: 24px; }
+
+/* music: mint, like the little screen */
+.atm__card .tc--music { --room: #b9f0c8; }
+.tc--music .mp { flex: 1; min-height: 520px; }
+.tc--music .mp__hint, .tc--music .mp__now small, .tc--music .mp__now span[data-mp-of] { color: rgb(11 12 14 / 0.76); font-family: var(--sans); font-size: 14px; letter-spacing: 0; text-transform: none; }
+
+/* films: a dark house, lit by the palette of the film you are pointing at */
+.atm__card .tc--films { --room: #120b0f; --ri: #fbf3e6; --rs: rgb(251 243 230 / 0.78); transition: --p1 0.9s, --p2 0.9s, --p3 0.9s; background: radial-gradient(70% 80% at 12% 0%, color-mix(in srgb, var(--p1) 78%, transparent), transparent 70%), radial-gradient(70% 90% at 100% 30%, color-mix(in srgb, var(--p2) 62%, transparent), transparent 70%), radial-gradient(90% 70% at 50% 115%, color-mix(in srgb, var(--p3) 80%, transparent), transparent 70%), #120b0f; }
+.tc--films .tk__thread { padding: 12px 17px; background: rgb(255 255 255 / 0.16); color: #fff; font-size: 15px; }
+.tc--films .tk__thread:hover { background: rgb(255 255 255 / 0.28); }
+.tc--films .tk__thread[aria-pressed='true'] { background: #fff; color: #120b0f; }
+.tc--films .tk__also { color: var(--rs); font-size: 17px; }
+
+/* anime and manga: the wall */
+.atm__card .tc--anime { --room: #f4e2c5; --p1: #ffdf9e; transition: --p1 0.7s; background: radial-gradient(75% 90% at 78% 8%, color-mix(in srgb, var(--p1) 62%, transparent), transparent 72%), linear-gradient(180deg, #f6e6cc, #ebd3b0); padding-bottom: 0; }
+.tc--anime .sh { background: none; border-radius: 0; margin: 0 calc(var(--m) * -1); padding: 26px var(--m) 10px; }
+.tc--anime .sh__k { font: 450 14px/1 var(--sans); letter-spacing: 0; text-transform: none; color: #4c3015; }
+.tc--anime .sh__lab { font: 450 13px/1 var(--sans); padding: 7px 10px; }
+.sh__now { display: none; }
+.tc--anime .sh__more span { color: #4c3015; }
+
+/* games: the art is the room */
+.atm__card .tc--games { --room: #070912; --ri: #fff; --rs: rgb(255 255 255 / 0.8); isolation: isolate; overflow: hidden; }
+.tc--games .ps { position: static; flex: 1; padding: 0; border-radius: 0; background: none; overflow: visible; isolation: auto; }
+.tc--games .ps__bg { overflow: hidden; }
+.tc--games .ps__bg img { inset: -8%; position: absolute; width: 116%; height: 116%; max-width: none; filter: blur(20px) saturate(1.3) brightness(1.15); }
+.tc--games .ps__bg img.is-logo { filter: none; }
+.tc--games .ps__top, .tc--games .ps__g, .tc--games .ps__hint, .tc--games .cs-sel__foot { font: 450 14px/1.4 var(--sans); letter-spacing: 0; text-transform: none; color: rgb(255 255 255 / 0.82); }
+.tc--games .ps__tag { font: 500 13px/1 var(--sans); letter-spacing: 0; text-transform: none; padding: 7px 12px; }
+
+/* design: the words get the wall, and keep saying themselves */
+@media (prefers-reduced-motion: no-preference) {
+  .tc--design .dz__dot { animation: dz-dot 7s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
+  .tc--design .dz__ball { animation: dz-ball 3.2s linear infinite; }
+  .tc--design .dz__grid b { animation: dz-cols 4.5s step-end infinite; }
+  .tc--design .dz__kin { animation: dz-lean 3.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+}
+@keyframes dz-dot { 0%, 100% { right: 14%; bottom: 20%; } 25% { right: 82%; bottom: 20%; } 50% { right: 82%; bottom: 74%; } 75% { right: 14%; bottom: 74%; } }
+@keyframes dz-ball { 0% { left: 6%; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); } 45%, 50% { left: 76%; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); } 95%, 100% { left: 6%; } }
+@keyframes dz-cols { 0% { left: 3%; } 33% { left: 35%; } 66% { left: 68%; } }
+@keyframes dz-lean { 50% { transform: skewX(-14deg) scaleX(1.22); letter-spacing: 0.04em; } }
+.tc--design .dz__l, .tc--design .dz__refs span { color: rgb(11 12 14 / 0.72); }
+
+/* sketchbook: white paper on ballpoint blue */
+.atm__card .tc--sketch { --room: #1e3ea8; --ri: #fff; --rs: rgb(255 255 255 / 0.84); }
+.tc--sketch .sk__cap, .tc--sketch .sk__cap > span:first-child { color: #fff; font: 450 16px/1.4 var(--sans); }
+.tc--sketch .sk__hint { color: rgb(255 255 255 / 0.8); font-size: 15px; }
+.tc--sketch .sk__pg { box-shadow: 0 1px 0 rgb(0 0 0 / 0.04), 0 calc(18px + 34px * var(--lift)) calc(34px + 40px * var(--lift)) -16px rgb(4 12 60 / 0.6); }
+
+/* AI and rebuilding: few things, said large */
+.atm__card .tc--ai { --room: #0b0c0e; --ri: #f6f1e6; --rs: rgb(246 241 230 / 0.78); }
+.atm__card .tc--break { --room: #cfe0f8; }
+.atm__card .atm__built { flex: 1; gap: 0; list-style: none; align-content: stretch; grid-auto-rows: 1fr; }
+.atm__card .atm__built li { display: grid; border-top: 1.5px solid color-mix(in srgb, var(--ri) 26%, transparent); }
+.atm__card .atm__built a, .atm__card .atm__built a.is-star { align-content: center; gap: 12px; padding: 26px 0; border-radius: 0; background: none; color: inherit; overflow: hidden; }
+.atm__card .atm__built b { position: relative; z-index: 1; font: 400 clamp(46px, 8.6vw, 156px)/0.9 var(--display); letter-spacing: -0.04em; }
+.atm__card h3:focus { outline: none; }
+.atm__card .atm__built b .ch { font: inherit; color: inherit; display: inline-block; transition: transform 0.55s cubic-bezier(0.34, 1.5, 0.64, 1); }
+.atm__card .atm__built span:not(.ch), .atm__card .atm__built a.is-star span:not(.ch) { position: relative; z-index: 1; max-width: 46ch; font-size: clamp(15px, 1.25vw, 19px); color: var(--rs); }
+.atm__card .atm__built em { right: 0; top: 50%; z-index: 1; translate: 0 -50%; font: 400 clamp(28px, 3.4vw, 60px)/1 var(--sans); color: inherit; transition: translate 0.4s var(--ease-out); }
+.atm__card .atm__built a:hover em, .atm__card .atm__built a:focus-visible em { translate: 8px calc(-50% - 8px); }
+.atm__card .atm__built a:hover, .atm__card .atm__built a.is-star:hover { background: none; }
+.atm__card .atm__built a:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+/* a gate across every line: it lifts for you */
+.tc--ai .atm__built a::after { content: ''; position: absolute; right: clamp(60px, 9vw, 150px); top: 50%; width: clamp(150px, 27vw, 480px); height: clamp(14px, 1.7vw, 28px); margin-top: -0.6vw; border-radius: 99px; background: repeating-linear-gradient(115deg, #ff6a3d 0 clamp(20px, 2.6vw, 44px), #f6f1e6 0 clamp(40px, 5.2vw, 88px)); transform-origin: calc(100% - 10px) 50%; transition: rotate 0.8s cubic-bezier(0.34, 1.35, 0.64, 1); }
+.tc--ai .atm__built a:hover::after, .tc--ai .atm__built a:focus-visible::after { rotate: 62deg; }
+
+/* tools: keys big enough to lean on */
+.atm__card .tc--tools { --room: #e9e2d3; }
+.tc--tools .kc kbd img { width: 1.15em; height: 1.15em; }
+.tc--tools .kc kbd.is-down { translate: 0 6px; box-shadow: inset 0 -1px 0 #d3cfc4, 0 1px 0 #c8c3b6, 0 4px 6px -6px rgb(20 30 60 / 0.4); }
+.kc__hint { margin-top: auto; padding-top: 18px; font: 450 15px/1.4 var(--sans); color: var(--rs); }
+
+/* photography: the viewfinder is the screen */
+.atm__card .tc--photo { --room: #0a0a0c; --ri: #fff; --rs: rgb(255 255 255 / 0.88); }
+.tc--photo .ph__cap { color: rgb(255 255 255 / 0.82); font-size: 14px; }
+
+/* ---------- wide screens: each room is composed to fill the view ---------- */
+@media (min-width: 861px) {
+  .tc--music .mp__dev { scale: 1.28; transform-origin: 0 0; top: 0; }
+  .tc--music .mp:not(.is-on) .mp__dev { transform-origin: 50% 0; }
+  .tc--music .mp.is-on .mp__dev { left: 3vw; }
+  .tc--music .mp__now { left: 42%; top: 0; bottom: 0; align-content: center; gap: 26px; }
+  .tc--music .mp__ph { width: min(27vw, 40vh); border-radius: 26px; }
+  .tc--music .mp__ph b { font-size: 120px; }
+  .tc--music .mp__now strong { max-width: 9ch; font-size: clamp(56px, 8vw, 140px); line-height: 0.9; letter-spacing: -0.04em; }
+  .tc--music .mp__now figcaption { gap: 14px; }
+  .tc--music .mp__hint { max-width: 250px; }
+
+  .tc--films .tc__head { margin-bottom: 14px; }
+  .tc--films { --hs: clamp(48px, 5.6vw, 92px); }
+  .tc--films .tk { flex: 1; display: grid; grid-template: auto repeat(3, minmax(168px, 1fr)) / repeat(4, 1fr); gap: 14px; }
+  .tc--films .tk__threads { grid-column: 1 / 3; } .tc--films .tk__also { grid-column: 3 / 5; margin: 0; align-self: center; text-align: right; }
+  .tc--films .tk__shows, .tc--films .tk__grid { display: contents; }
+  .tc--films .atm__k { display: none; }
+  .tc--films .tv { min-height: 0; perspective: 900px; }
+  .tc--films .tv__t, .tc--films .tk__t { font-size: clamp(26px, 2.5vw, 44px); }
+  .tc--films .tv__face, .tc--films .tv__back, .tc--films .tk__main { padding: 18px 20px; }
+  .tc--films .tv__tag, .tc--films .tk__adm { font-size: 11px; letter-spacing: 0.06em; }
+  .tc--films .tk__stub { min-height: 0; grid-template-columns: 1fr clamp(64px, 6vw, 100px); -webkit-mask: none; mask: none; }
+  .tc--films .tk__stub--crime { grid-row: 2; grid-column: 4; grid-template-columns: 1fr; }
+  .tc--films .tk__stub--fav { grid-column: 1 / 3; grid-row: 3; }
+  .tc--films .tk__stub--fav .tk__t { font-size: clamp(48px, 5vw, 88px); }
+  .tc--films .tk__main { align-content: space-between; }
+  .tc--films .box { margin-top: 0; scale: 0.86; transform-origin: 0 100%; } .tc--films .box__ans { position: absolute; right: 20px; top: 18px; font-size: 18px; max-width: 9ch; }
+  .tc--films .tk__tear span { display: none; } .tc--films .tk__tear.has-pv { background: var(--pv) 50% 20% / cover; }
+  .tc--films .tk__crawl { height: 58px; }
+
+  .tc--anime .sh__now { display: block; position: absolute; right: var(--m); bottom: calc(100% + 6px); max-width: 48vw; margin: 0; font: italic 400 clamp(40px, 5vw, 88px)/0.9 var(--display); letter-spacing: -0.03em; text-align: right; color: #2a1a08; }
+  .tc--anime .sh { flex: 1; display: grid; grid-template-rows: 1fr 1fr; }
+  .tc--anime .sh__rack { display: grid; align-content: end; margin: 0; }
+  .tc--anime .sh__row { gap: clamp(12px, 1.5vw, 26px); padding: 0 10px; }
+  .tc--anime .sh__row li { flex: 0 1 auto; width: min(10vw, calc((100dvh - 440px) / 2 / 1.5)); min-width: 96px; max-width: 190px; }
+  .tc--anime .sh__row li:hover, .tc--anime .sh__row li:focus-visible { transform: translateY(-26px) rotateX(10deg) scale(1.14); }
+  .tc--anime .sh__lab { top: auto; bottom: calc(100% + 14px); }
+  .tc--anime .sh__row .sh__more { width: 150px; max-width: none; } .tc--anime .sh__more i { height: 17px; } .tc--anime .sh__more span { font-size: 19px; bottom: calc(100% + 4px); }
+  .tc--anime .sh__plank { height: 20px; margin: 0 calc(var(--m) * -1) 22px; border-radius: 0; }
+  .tc--anime .sh__k { margin-bottom: 14px; }
+
+  .tc--games .ps { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 1fr auto auto; column-gap: 40px; }
+  .tc--games .ps__top { display: none; }
+  .tc--games .ps__info { grid-column: 1; grid-row: 1; align-content: center; min-height: 0; gap: 16px; }
+  .tc--games .ps__name { max-width: 11ch; font-size: clamp(56px, 8.4vw, 150px); line-height: 0.88; letter-spacing: -0.04em; text-wrap: balance; }
+  .tc--games .ps__cover { grid-column: 2; grid-row: 1; align-self: center; }
+  .tc--games .ps__rows { grid-column: 1 / -1; grid-row: 2; gap: 20px; }
+  .tc--games .ps__tiles { gap: 14px; }
+  .tc--games .ps__tiles li { flex-basis: clamp(74px, 6.6vw, 116px); border-radius: 16px; }
+  .tc--games .cs-sel__foot { grid-column: 1 / -1; grid-row: 3; }
+  .tc--games .tc__head { position: relative; z-index: 1; margin-bottom: 0; } .tc--games { --hs: clamp(34px, 3.2vw, 54px); } .tc--games .atm__cicon { width: 72px; }
+
+  .tc--design .dz { flex: 1; display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: auto 1fr auto auto; gap: 0 clamp(26px, 3.4vw, 60px); }
+  .tc--design .dz > * { grid-column: 2; } .tc--design .dz .dz__words { grid-column: 1; grid-row: 1 / -1; grid-template-rows: 1fr 1fr; gap: 16px; }
+  .tc--design .dz__w { display: grid; grid-template-rows: 1fr auto auto; padding: 18px; border-radius: 24px; }
+  .tc--design .dz__demo { height: auto; min-height: 130px; border-radius: 14px; }
+  .tc--design .dz__n { font-size: clamp(24px, 2.1vw, 36px); } .tc--design .dz__l { font-size: 15px; }
+  .tc--design .dz__kin { font-size: clamp(60px, 6vw, 110px); } .tc--design .dz__dot { width: 16px; height: 16px; } .tc--design .dz__ball { width: 46px; height: 46px; margin-top: -23px; } .tc--design .dz__w--ease:hover .dz__ball { left: calc(100% - 58px); }
+  .tc--design .dz__grid b { font-size: clamp(90px, 10vw, 170px); line-height: 0.86; }
+  .tc--design .dz__refs { gap: 0; align-content: stretch; grid-auto-rows: 1fr; }
+  .tc--design .dz__refs li { display: grid; border-top: 1px solid rgb(11 12 14 / 0.16); }
+  .tc--design .dz__refs a, .tc--design .dz__refs p { align-content: center; padding: 6px 34px 6px 0; border-radius: 0; background: none; transition: padding 0.3s var(--ease-out); }
+  .tc--design .dz__refs a:hover { padding-left: 12px; color: var(--blue); }
+  .tc--design .dz__refs b { font: 400 clamp(24px, 2.1vw, 36px)/1 var(--display); letter-spacing: -0.015em; } .tc--design .dz__refs span { font-size: 14.5px; } .tc--design .dz__refs em { top: 50%; translate: 0 -50%; }
+  .tc--design .dz .atm__k:last-of-type { margin-top: 18px; }
+
+  .atm__card .tc--sketch:not([hidden]) { display: grid; grid-template-columns: 1fr 1.25fr; }
+  .tc--sketch .tc__head { align-self: end; flex-direction: column; align-items: flex-start; padding-right: 0; margin-bottom: 6vh; --hs: clamp(64px, 9.4vw, 168px); }
+  .tc--sketch .atm__cicon { display: none; }
+  .tc--sketch .sk { display: grid; grid-template-rows: 1fr auto auto; padding-top: 4vh; }
+  .tc--sketch .sk__stack { width: 100%; max-width: min(46vw, 640px); height: auto; min-height: 60vh; }
+
+  .atm__card .tc--tools .kc { flex: 1; grid-template-columns: repeat(2, auto); justify-content: space-between; align-content: space-evenly; gap: 26px 40px; }
+  .tc--tools .kc ul { gap: 14px; }
+  .tc--tools .kc kbd { gap: 14px; padding: clamp(24px, 3.4vh, 38px) clamp(20px, 2vw, 34px) clamp(32px, 4.4vh, 48px); border-radius: 20px; font: 500 clamp(20px, 2.15vw, 38px)/1 var(--sans); box-shadow: inset 0 -10px 0 #d3cfc4, 0 2px 0 #c1bba9, 0 20px 26px -16px rgb(60 45 20 / 0.55); }
+  .tc--tools .kc kbd:hover, .tc--tools .kc kbd.is-down { translate: 0 7px; box-shadow: inset 0 -3px 0 #d3cfc4, 0 1px 0 #c1bba9, 0 8px 12px -10px rgb(60 45 20 / 0.6); }
+  .tc--tools .kc__g:nth-child(4) kbd { box-shadow: inset 0 -10px 0 #1f4fc9, 0 2px 0 #1a40a0, 0 20px 26px -16px rgb(60 45 20 / 0.55); }
+
+  .tc--photo .ph { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
+  .tc--photo .ph__vf { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 0; } .tc--photo .ph__fr.is-tall .ph__img { object-fit: cover; object-position: 50% 44%; }
+  .tc--photo .ph__vf::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgb(0 0 0 / 0.5), transparent 26%, transparent 72%, rgb(0 0 0 / 0.62)); pointer-events: none; }
+  .tc--photo .tc__head { position: relative; z-index: 2; pointer-events: none; } .tc--photo { --hs: clamp(44px, 5vw, 84px); } .tc--photo .atm__cicon { width: 86px; }
+  .tc--photo .ph__strip, .tc--photo .ph__cap { position: relative; z-index: 2; } .tc--photo .ph__strip { background: rgb(10 10 12 / 0.55); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-radius: 14px; }
+  .tc--photo .ph__th { width: 84px; height: 60px; border-radius: 8px; }
+  .tc--photo .ph__rec { display: none; } .tc--photo .ph__meta { right: var(--m); bottom: clamp(34px, 5vh, 56px); z-index: 2; font-size: 17px; }
+  .tc--photo .ph__nav { width: 58px; height: 58px; } .tc--photo .ph__nav--prev { left: var(--m); } .tc--photo .ph__nav--next { right: var(--m); }
+  .tc--photo .ph__focus { width: 116px; height: 84px; }
+}
+
+.ps__cover { position: relative; width: min(21vw, 38vh); max-width: 300px; aspect-ratio: 3 / 4; margin: 0; border-radius: 14px; overflow: hidden; rotate: 4deg; box-shadow: 0 50px 70px -30px rgb(0 0 0 / 0.9), 0 0 0 1px rgb(255 255 255 / 0.16); }
+.ps__cover img { width: 100%; height: 100%; object-fit: cover; }
+.ps__cover img.is-logo { object-fit: contain; padding: 16%; background: #f6f3ec; }
+
+/* ---------- phones: the same rooms, one column ---------- */
+@media (max-width: 860px) {
+  .atm__card .tc { padding: 20px 18px 28px; --hs: 50px; }
+  .atm__card .tc__head { display: grid; justify-items: start; gap: 14px; padding: 66px 0 0; margin-bottom: 22px; }
+  .atm__card .atm__cicon { position: absolute; left: 18px; top: 14px; }
+  .rm [data-room='-1'] { display: none; } .atm__card .atm__cicon { height: 52px; width: auto; }
+  .tc--films .atm__k { margin-top: 24px; } .tc--films .tk__also { margin-bottom: 0; } .tc--anime .sh__row .sh__more span { bottom: calc(100% + 6px); }
+  .rm { top: 16px; right: 16px; } .rm button { height: 48px; min-width: 48px; } .rm .rm__next { padding: 0 17px; font-size: 14px; }
+  .ps__cover { display: none; }
+  .tc--games .ps__info { min-height: 150px; } .tc--games .ps__name { font-size: 50px; line-height: 0.92; }
+  .tc--games .ps__tiles li { flex-basis: 84px; border-radius: 14px; } .tc--games .ps { align-content: space-between; } .tc--games .tc__head { position: relative; z-index: 1; } .tc--games .atm__cicon { left: 0; top: -6px; }
+  .tc--music .mp__dev { scale: 1.12; transform-origin: 50% 0; }
+  .tc--music .mp { min-height: 580px; } .tc--music .mp.is-on { min-height: 930px; } .tc--music .mp__now { top: 540px; } .tc--music .mp__now strong { font-size: 44px; }
+  .tc--sketch .sk { flex: 1; display: grid; align-content: center; } .tc--sketch .sk__stack { width: 100%; }
+  .atm__card .tc--anime { padding-bottom: 0; } .tc--anime .sh { margin: 0 -18px; padding: 30px 18px 0; } .tc--anime .sh__row li { flex: 0 0 calc(25% - 6px); }
+  .tc--photo .ph { margin: 0 -18px; } .tc--photo .ph__vf { aspect-ratio: 4 / 5; border-radius: 0; } .tc--photo .ph__strip { border-radius: 0; } .tc--photo .ph__cap { padding: 0 18px; }
+  .tc--ai .atm__built a::after { top: 26px; right: 0; width: 46vw; } .atm__card .atm__built a { padding-right: 44px !important; }
+  .tc--tools .kc { row-gap: 26px; } .tc--tools .kc kbd { padding: 17px 16px 21px; font-size: 17px; }
+  .kc__hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { .atm__card *, .atm__card *::after { transition-duration: 0.01s !important; } }

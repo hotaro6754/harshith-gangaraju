@@ -39,14 +39,14 @@ const steps = ["Don't just use it.", 'Understand it.', 'Break it.', 'Then build 
   .boot__bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px; border-bottom: 1px solid rgb(19 26 43 / 0.06); }
   .boot__bar i { width: 10px; height: 10px; border-radius: 50%; background: #d7dbe3; }
   .boot__bar i:first-child { background: #2f6bff; }
-  .boot__bar span { margin-left: auto; font: 400 11px/1 var(--mono); letter-spacing: 0.04em; color: #6b707c; }
+  .boot__bar span { margin-left: auto; font: 400 11px/1 var(--mono); letter-spacing: 0.04em; color: #454a55; }
   .boot__body { padding: 22px 20px 18px; }
   .boot__step { min-height: 1.2em; margin-bottom: 18px; font: 400 26px/1.1 var(--display); letter-spacing: -0.01em; color: #0b0c0e; }
   .boot__meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; padding: 6px; border-radius: 10px; background: rgb(19 26 43 / 0.05); }
   .boot__meter b { height: 18px; border-radius: 4px; background: rgb(19 26 43 / 0.08); transition: background 0.25s; }
   .boot__meter b.on { background: #0b0c0e; }
   .boot__meter b.on:last-child { background: #2f6bff; }
-  .boot__row { display: flex; justify-content: space-between; margin-top: 12px; font: 400 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #6b707c; font-variant-numeric: tabular-nums; }
+  .boot__row { display: flex; justify-content: space-between; margin-top: 12px; font: 400 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: #454a55; font-variant-numeric: tabular-nums; }
 </style>
 
 <script>
@@ -77,13 +77,13 @@ const steps = ["Don't just use it.", 'Understand it.', 'Break it.', 'Then build 
     const done = () => (loaded = Math.min(imgs.length, loaded + 1));
     imgs.forEach((im) => (im.complete ? done() : (im.addEventListener('load', done, { once: true }), im.addEventListener('error', done, { once: true }))));
     const p = { v: 0 };
-    const target = () => (imgs.length ? loaded / imgs.length : 1);
+    const target = () => (loaded + ((window as any).__hgRig ? 3 : 0)) / (imgs.length + 3);
 
     gsap.from(boot.querySelector('[data-boot-win]'), { y: 16, scale: 0.96, opacity: 0, duration: 0.5, ease: 'power3.out' });
     gsap.from(boot.querySelector('[data-boot-icon]'), { scale: 0, rotate: -30, duration: 0.7, ease: 'back.out(2)', delay: 0.15 });
 
     const t0 = performance.now();
-    const MIN = 1500, MAX = 3200;
+    const MIN = 1100, MAX = 3200;
     const tick = () => {
       const t = performance.now() - t0;
       const floor = Math.min(1, t / MIN);

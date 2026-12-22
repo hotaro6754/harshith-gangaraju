@@ -1,0 +1,17 @@
+---
+---
+<html><body style="margin:0;background:#a9c8f3 url(/avatar/sky.webp) center/cover;overflow:hidden"><canvas id="c" style="width:100vw;height:100vh;display:block"></canvas>
+<script>
+import * as THREE from 'three';
+import { loadRig } from '../scripts/rig';
+const q = new URLSearchParams(location.search), n = (k: string, d: number) => Number(q.get(k) ?? d);
+const r = new THREE.WebGLRenderer({ canvas: document.querySelector('canvas')!, antialias: true, alpha: true }); r.setPixelRatio(1.5); r.setSize(innerWidth, innerHeight, false);
+r.toneMapping = THREE.NeutralToneMapping; r.toneMappingExposure = n('x', 1.06); r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
+const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(26, innerWidth / innerHeight, .1, 60); cam.position.z = n('d', 8);
+const rig = await loadRig(r, false); s.environment = rig.env; s.environmentIntensity = n('env', .86); s.add(rig.root);
+const k = new THREE.DirectionalLight('#fff', n('k', 2.5)); k.position.set(-4, 7, 7); k.castShadow = true; k.shadow.mapSize.set(2048, 2048); Object.assign(k.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5 }); k.shadow.radius = 5; k.shadow.bias = -.0006; k.shadow.normalBias = .012; s.add(k);
+if (q.get('t')) document.body.style.background = 'transparent'; const only = q.get('only');
+const e = n('e', 0); rig.units.forEach((u) => { u.group.position.copy(u.centre).addScaledVector(u.out, e); u.group.rotation.set(u.spin.x * e, u.spin.y * e, u.spin.z * e); });
+if (only) rig.units.forEach((u) => { u.group.visible = u.id === only; u.group.position.set(0, 0, 0); if (u.id === only) u.parts.forEach((x) => (x.obj.position.x *= u.group.userData.gather)); if (u.id === only) rig.root.scale.setScalar(2.45 / u.group.userData.radius); }); else rig.root.scale.setScalar(n('s', 1));
+rig.root.rotation.set(n('rx', .12), n('ry', -.35), n('rz', -.1)); r.render(s, cam); document.title = 'ready ' + r.info.render.triangles;
+</script></body></html>

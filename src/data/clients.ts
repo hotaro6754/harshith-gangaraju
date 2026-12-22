@@ -1,6 +1,8 @@
 // Clients and the work done for each. Every line here is a fact from the live sites or from Harshith.
 // Screens are real captures; nothing confidential (no operator data, no real mail, no client admin).
 
+import type { Craft } from './units';
+
 export interface Shot { src: string; alt: string; phone?: boolean }
 export interface Product {
   id: string;
@@ -13,6 +15,8 @@ export interface Product {
   why: string;
   stage: { light: string; dark?: string };
   kip: string; // pose
+  crafts: Craft[]; // every part of the controller this product needed; the rest are drawn as ghosts
+  audit?: string; // set when the whole product was audited again
   shots: Shot[];
   film?: { src: string; poster: string; title: string }[];
 }
@@ -21,6 +25,9 @@ export interface Client {
   name: string;
   logo?: string;
   mark?: string; // typographic wordmark when no logo
+  also: Craft[]; // the other crafts it used
+  craft: Craft; // the craft that carried this work; its controller part lands on the folder. Works can share one
+  room?: { c: string; dark?: boolean; at?: string; art?: string }; // folder on the home page: sheet colour, light text, picture focus, other picture
   role: string;
   when: string;
   url?: string;
@@ -55,6 +62,7 @@ export const qyverix = {
   products: [
     {
       id: 'site', name: 'qyverix.in', url: 'https://qyverix.in',
+      crafts: ['art', 'flow', 'structure', 'engineering'],
       line: 'The studio’s own site, in two themes: Paper and Ink.',
       brief: 'A studio is judged by its own site before anything else, so the site had to read as proof, not a brochure.',
       did: 'Designed and built qyverix.in: the 3D Q mark, a work-led page flow, and two full themes, Paper and Ink, switchable by the visitor.',
@@ -71,6 +79,7 @@ export const qyverix = {
     },
     {
       id: 'cloud', name: 'Qyverix Cloud', url: 'https://cloud.qyverix.in', href: '/work/cloud',
+      crafts: ['product', 'art', 'flow', 'structure', 'engineering', 'interaction', 'systems'], audit: 'Audited again from end to end: UX, UI and logic.',
       line: 'Hosting from India. Ship in minutes, undo in seconds.',
       brief: 'Deploy from GitHub, point a domain, go live; and when a release goes wrong, put the previous one back with no rebuild and no ticket.',
       did: 'Built the whole product: push-to-deploy, every build kept for rollback, TLS issued and renewed, plans from ₹50, sign-in by emailed code, and Kip, the mascot who carries every empty, error and waiting state.',
@@ -90,6 +99,7 @@ export const qyverix = {
     },
     {
       id: 'os', name: 'BusinessOS', url: 'https://os.qyverix.in', href: '/work/businessos',
+      crafts: ['product', 'art', 'flow', 'structure', 'engineering', 'interaction', 'systems'], audit: 'Audited again from end to end: UX, UI and logic.',
       line: 'Billing, stock and records for shops, restaurants, pharmacies, clinics, studios and schools.',
       brief: 'Every small business already runs on paper. Software that asks them to change how they work loses on day one.',
       did: 'Built it so each business type gets the screens that replace its own bill book, KOT pad or register; bring the product list as a spreadsheet, plug in the scanner you own, ring up the first sale.',
@@ -105,6 +115,7 @@ export const qyverix = {
     },
     {
       id: 'panel', name: 'Qyverix Panel', href: '/work/panel',
+      crafts: ['product', 'structure', 'engineering', 'interaction', 'systems'],
       line: 'The server’s control room: every site, every disk, one room.',
       brief: 'Thirty sites on one machine. A dashboard that shows everything it can measure tells you nothing.',
       did: 'Built the panel: a dashboard that opens on what needs you, push-to-deploy per site with logs and history, storage, mail, databases and access in one place, in light and dark.',
@@ -118,6 +129,7 @@ export const qyverix = {
     },
     {
       id: 'mail', name: 'Qyverix Mail', url: 'https://webmail.qyverix.in',
+      crafts: ['product', 'art', 'flow', 'structure', 'engineering', 'interaction', 'systems'], audit: 'Audited again from end to end: UX, UI and logic.',
       line: 'Business email on your own domain, ₹19 a mailbox.',
       brief: 'Teams live in their inbox for eight hours a day; it has to be calm before it is clever.',
       did: 'Built the product and its site: a keyboard-first inbox, installable on every device, with DNS and security records set up for the customer.',
@@ -133,6 +145,7 @@ export const qyverix = {
     },
     {
       id: 'reels', name: 'Showcase films',
+      crafts: ['art', 'flow'],
       line: 'Creative, art and motion direction through an AI-assisted code-to-video pipeline (HyperFrames + GSAP).',
       brief: 'Products this young have no ad budget; the films had to be made the way the products are: in code.',
       did: 'Directed three films: the Qyverix showcase, the BusinessOS launch film and the RCMExcel film, written as code and rendered frame by frame.',
@@ -148,18 +161,29 @@ export const qyverix = {
   ] as Product[],
 };
 
+// how many works the home page shows as folders, after Qyverix
+export const HOME = 7;
+// Add a work: put it here, strongest first. The home page shows the first few as folders, /work shows them all.
 export const clients: Client[] = [
   {
-    id: 'zodeck', name: 'Zodeck Technologies', mark: 'ZODECK', role: 'AI Intern', when: 'Apr 2026 – now',
-    title: 'Learning what enterprise software protects.',
-    brief: 'An HRMS for Indian payroll and compliance, used at once by super admins, HR, payroll, finance, recruiters, managers, L&D and employees.',
-    did: 'Learned how role-based access control decides what each of eight roles may see and do, and how admins run the system day to day. Fixed bugs, introduced the auth module, and studied how enterprise-grade AI systems and workflows are put together.',
-    why: 'In enterprise software the permission model is the product: one wrong role and payroll is someone else’s business.',
-    note: 'The product is a client’s internal system, so its screens stay private. The matrix is an illustration of RBAC, not Zodeck’s real one.',
-    shots: [],
+    id: 'toni', craft: 'art', also: ['structure', 'engineering'], room: { c: '#ec7a4f', art: '/work/flat/toni-hero.webp', at: '50% 40%' },
+    name: 'TONI&GUY Essensuals', role: 'Concept, art direction, design and build', when: '2026',
+    url: 'https://toniandguyvzm.com', href: '/work/toniandguy',
+    title: 'A salon site written as a fashion issue.',
+    brief: 'The Vizianagaram salon of an international hair brand, which needed to look like the brand, not like a local listing.',
+    did: 'Wrote the site as an editorial issue: magazine type, one hot colour, the brand as the protagonist and the local salon as the address. Concept, art direction, design and build.',
+    why: 'People book the brand first and the chair second, so the brand leads every page.',
+    stage: m('toni'), stageAlt: 'TONI&GUY Essensuals site on a phone in hand',
+    note: 'Some imagery is concept art made for the site.',
+    shots: [
+      { src: f('toni-hero'), alt: 'TONI&GUY Essensuals: the art of your next identity' },
+      { src: f('toni-craft'), alt: 'The craft section' },
+      { src: f('toni-m'), alt: 'TONI&GUY Essensuals on a phone', phone: true },
+    ],
   },
   {
-    id: 'living', name: 'Living Lines', logo: '/logos/livinglines.webp', role: 'Structure, visual experience, design and web flow', when: '2026',
+    id: 'living', craft: 'flow', also: ['structure', 'art', 'engineering'], room: { c: '#231712', dark: true, at: '30% 50%' },
+    name: 'Living Lines', logo: '/logos/livinglines.webp', role: 'Structure, visual experience, design and web flow', when: '2026',
     url: 'https://livinglines.in', href: '/work/living-lines',
     title: 'Surfaces that redefine spatial flow.',
     brief: 'Visakhapatnam’s premium architectural curator: tiles, luxury bathware and partner brands across three showrooms.',
@@ -176,7 +200,8 @@ export const clients: Client[] = [
     ],
   },
   {
-    id: 'bandhan', name: 'Bandhan Ceramics', logo: '/logos/bandhan.webp', role: 'Structure, visual experience, design and web flow', when: '2026',
+    id: 'bandhan', craft: 'structure', also: ['art', 'flow', 'interaction'], room: { c: '#d9d2c4', at: '50% 60%' },
+    name: 'Bandhan Ceramics', logo: '/logos/bandhan.webp', role: 'Structure, visual experience, design and web flow', when: '2026',
     url: 'https://bandhanceramic.com', href: '/work/bandhan-ceramics',
     title: 'International quality. Indian price.',
     brief: 'Tiles, sanitaryware and faucets across 13 display stores in Telangana and Andhra Pradesh, selling to homes and architects.',
@@ -191,22 +216,8 @@ export const clients: Client[] = [
     ],
   },
   {
-    id: 'toni', name: 'TONI&GUY Essensuals', role: 'Concept, art direction, design and build', when: '2026',
-    url: 'https://toniandguyvzm.com', href: '/work/toniandguy',
-    title: 'A salon site written as a fashion issue.',
-    brief: 'The Vizianagaram salon of an international hair brand, which needed to look like the brand, not like a local listing.',
-    did: 'Wrote the site as an editorial issue: magazine type, one hot colour, the brand as the protagonist and the local salon as the address. Concept, art direction, design and build.',
-    why: 'People book the brand first and the chair second, so the brand leads every page.',
-    stage: m('toni'), stageAlt: 'TONI&GUY Essensuals site on a phone in hand',
-    note: 'Some imagery is concept art made for the site.',
-    shots: [
-      { src: f('toni-hero'), alt: 'TONI&GUY Essensuals: the art of your next identity' },
-      { src: f('toni-craft'), alt: 'The craft section' },
-      { src: f('toni-m'), alt: 'TONI&GUY Essensuals on a phone', phone: true },
-    ],
-  },
-  {
-    id: 'osb', name: 'Om Sri Balaji Electricals', logo: '/logos/osb.webp', role: 'Built entirely: design and engineering', when: '2026',
+    id: 'osb', craft: 'engineering', also: ['art', 'structure', 'flow'], room: { c: '#cfe0f0', at: '88% 60%' },
+    name: 'Om Sri Balaji Electricals', logo: '/logos/osb.webp', role: 'Built entirely: design and engineering', when: '2026',
     url: 'https://omsribalajielectrical.in',
     title: 'One counter. One promise.',
     brief: 'An electricals and sanitary house on Gantapalem Road, Ongole, trading since 1962: twelve brands at one counter, run by people who have stood behind it since 1962.',
@@ -222,7 +233,8 @@ export const clients: Client[] = [
     ],
   },
   {
-    id: 'avirbhav', name: 'Avirbhav 2K26', mark: 'AVIRBHAV', role: 'Design and engineering, built by Qyverix', when: 'Nov 2026',
+    id: 'avirbhav', craft: 'interaction', also: ['engineering', 'systems', 'flow', 'art'], room: { c: '#2a0b16', dark: true, at: '55% 45%' },
+    name: 'Avirbhav 2K26', mark: 'AVIRBHAV', role: 'Design and engineering, built by Qyverix', when: 'Nov 2026',
     url: 'https://avirbhav2k26.qyverix.in',
     title: 'From inbox to the arena.',
     brief: 'A college CS department’s fest needed registration and an entry gate that could not be gamed.',
@@ -235,6 +247,16 @@ export const clients: Client[] = [
       { src: f('avirbhav-flow'), alt: 'From inbox to the arena: verify, register, carry your pass' },
       { src: f('avirbhav-m'), alt: 'Avirbhav 2K26 on a phone', phone: true },
     ],
+  },
+  {
+    id: 'zodeck', craft: 'systems', also: ['engineering'], room: { c: '#0c1330', dark: true },
+    name: 'Zodeck Technologies', mark: 'ZODECK', role: 'AI Intern', when: 'Apr 2026 – now',
+    title: 'Learning what enterprise software protects.',
+    brief: 'An HRMS for Indian payroll and compliance, used at once by super admins, HR, payroll, finance, recruiters, managers, L&D and employees.',
+    did: 'Learned how role-based access control decides what each of eight roles may see and do, and how admins run the system day to day. Fixed bugs, introduced the auth module, and studied how enterprise-grade AI systems and workflows are put together.',
+    why: 'In enterprise software the permission model is the product: one wrong role and payroll is someone else’s business.',
+    note: 'The product is a client’s internal system, so its screens stay private. The matrix is an illustration of RBAC, not Zodeck’s real one.',
+    shots: [],
   },
 ];
 

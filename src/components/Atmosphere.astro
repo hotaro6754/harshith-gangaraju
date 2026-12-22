@@ -3,6 +3,7 @@
 // depths, each as its own object; tap one and it opens a card built for it: a music player with wired
 // earphones, ticket stubs, a manga shelf, a character select, design words that do what they say.
 import fs from 'node:fs';
+import '../styles/rooms.css';
 import { interests, music, films, shelf, games, design, tools, builds, photos, sketches } from '../data/interests';
 
 // real cover art when it was fetched into public/taste/covers; anything missing falls back to type
@@ -41,7 +42,6 @@ const ext = (h: string) => h.startsWith('http');
     <div class="atm__sky" aria-hidden="true" data-atm-sky></div>
 
     <header class="atm__intro" data-atm-intro>
-      <p class="atm__eyebrow">Off the clock</p>
       <h2 id="atm-h" class="atm__h">The things I <i>love</i>, floating past.</h2>
       <p class="atm__note">Scroll to rise through them. Tap any one.</p>
     </header>
@@ -55,7 +55,7 @@ const ext = (h: string) => h.startsWith('http');
     <div class="atm__world">
       {interests.map((it) => (
         <button class="atm__obj" type="button" data-atm-item data-kind="obj" data-x={it.x} data-y={it.y} data-z={it.z} data-open={it.id} aria-haspopup="dialog" style={`--r:${it.r}deg`}>
-          <span class="atm__float"><img src={`/taste/${it.sprite}.webp`} alt="" width="760" height="680" draggable="false" /></span>
+          <span class="atm__float"><img src={`/taste/${it.sprite}.webp`} alt="" width="760" height="680" loading="lazy" decoding="async" draggable="false" /></span>
           <span class="atm__tag">{it.name}</span>
         </button>
       ))}
@@ -66,12 +66,16 @@ const ext = (h: string) => h.startsWith('http');
   </div>
 
   <dialog class="atm__card" data-atm-card data-lenis-prevent aria-label="What I love">
-    <button class="atm__x" type="button" data-atm-close aria-label="Close">×</button>
+    <div class="rm">
+      <button type="button" data-room="-1" aria-label="Previous room">←</button>
+      <button type="button" class="rm__next" data-room="1"><span data-room-name>Next</span><span aria-hidden="true">→</span></button>
+      <button class="atm__x" type="button" data-atm-close aria-label="Close">×</button>
+    </div>
     {interests.map((it) => (
-      <article data-card={it.id} hidden class={`tc tc--${it.id}`}>
+      <article data-card={it.id} data-name={it.name} hidden class={`tc tc--${it.id}`}>
         <header class="tc__head">
-          <img class="atm__cicon" src={`/taste/${it.sprite}.webp`} alt="" width="760" height="680" />
-          <div><h3>{it.name}</h3><p class="atm__line">{it.line}</p></div>
+          <img class="atm__cicon" src={`/taste/${it.sprite}.webp`} alt="" width="760" height="680" loading="lazy" decoding="async" />
+          <div><h3 tabindex="-1">{it.name}</h3><p class="atm__line">{it.line}</p></div>
         </header>
 
         {it.id === 'music' && (
@@ -97,7 +101,7 @@ const ext = (h: string) => h.startsWith('http');
               </div>
             </div>
             <figure class="mp__now" data-mp-now aria-live="polite">
-              <span class="mp__ph"><img data-mp-ph alt="" /><b data-mp-ini></b></span>
+              <span class="mp__ph"><img data-mp-ph alt="" loading="lazy" /><b data-mp-ini></b></span>
               <figcaption><small data-mp-mood></small><strong data-mp-name></strong><span data-mp-of></span></figcaption>
             </figure>
             <svg class="mp__cord" data-mp-cord aria-hidden="true"><path data-mp-c0 /><path data-mp-c1 /><path data-mp-c2 /></svg>
@@ -139,11 +143,11 @@ const ext = (h: string) => h.startsWith('http');
                     <p class="tk__t">{t.title}</p>
                     {t.note && <p class="tk__note">{t.note}</p>}
                     {t.toy === 'dilation' && <p class="tk__toy tk__dil" data-dil><span>On Miller’s planet <b data-dil-you>0:00</b></span><span>Back on Earth <b data-dil-earth>0 days</b></span></p>}
-                    {t.toy === 'top' && <p class="tk__toy tk__topw" aria-label="A spinning top that never falls"><i class="tk__top"></i><span>Still spinning?</span></p>}
+                    {t.toy === 'top' && <p class="tk__toy tk__topw" role="img" aria-label="A spinning top that never falls"><i class="tk__top"></i><span>Still spinning?</span></p>}
                     {t.toy === 'invert' && <p class="tk__toy tk__inv">Hover to run it backwards</p>}
-                    {t.toy === 'comet' && <p class="tk__toy tk__sky" aria-label="A comet crossing the sky, splitting in two"><i class="tk__comet"></i><i class="tk__comet tk__comet--b"></i></p>}
-                    {t.toy === 'crawl' && <p class="tk__toy tk__crawl" aria-label="Opening crawl"><span>A farm boy, a smuggler, a princess, and one very bad father. Somewhere, a trench run is about to begin…</span></p>}
-                    <p class="tk__script" aria-label="Colour script">{t.palette.map((c) => <i style={`background:${c}`}></i>)}</p>
+                    {t.toy === 'comet' && <p class="tk__toy tk__sky" role="img" aria-label="A comet crossing the sky, splitting in two"><i class="tk__comet"></i><i class="tk__comet tk__comet--b"></i></p>}
+                    {t.toy === 'crawl' && <p class="tk__toy tk__crawl" role="img" aria-label="Opening crawl"><span>A farm boy, a smuggler, a princess, and one very bad father. Somewhere, a trench run is about to begin…</span></p>}
+                    <p class="tk__script" role="img" aria-label="Colour script">{t.palette.map((c) => <i style={`background:${c}`}></i>)}</p>
                   </div>
                   <div class:list={['tk__tear', { 'has-pv': !!cover(`f-${t.id}`) }]} style={cover(`f-${t.id}`) ? `--pv:url(${cover(`f-${t.id}`)})` : undefined}><span>{t.seat}</span><span>No. 00{i + 1}</span></div>
                 </div>
@@ -164,12 +168,13 @@ const ext = (h: string) => h.startsWith('http');
         {it.id === 'anime' && (
           <div class="sh">
             <span class="sh__lights" aria-hidden="true">{Array.from({ length: 11 }, (_, i) => <i style={`--d:${(i * 0.37) % 2}s`}></i>)}</span>
+            <p class="sh__now" data-sh-now aria-hidden="true"></p>
             {[['Anime', shelf.anime, animeCv], ['Manga', shelf.manga, mangaCv]].map(([label, titles, cvs]) => (
               <div class="sh__rack">
                 <p class="sh__k">{label as string}</p>
                 <ul class="sh__row">
                   {(titles as string[]).map((t, i) => (
-                    <li tabindex="0" style={`--t:${[-2, 1.5, -1, 2.5, -1.5, 1, -2.5, 2][i % 8]}deg`}>
+                    <li tabindex="0" data-sh-t={t} style={`--t:${[-2, 1.5, -1, 2.5, -1.5, 1, -2.5, 2][i % 8]}deg`}>
                       {cover((cvs as string[])[i]) ? <img src={cover((cvs as string[])[i])} alt={`${t}, volume 1 cover`} loading="lazy" decoding="async" /> : <b>{t}</b>}
                       <span class="sh__lab">{t}</span>
                     </li>
@@ -184,7 +189,7 @@ const ext = (h: string) => h.startsWith('http');
 
         {it.id === 'games' && (
           <div class="ps" data-sel>
-            <div class="ps__bg" aria-hidden="true"><img data-sel-art src={g0.art || undefined} alt="" class:list={{ 'is-logo': g0.logo }} /></div>
+            <div class="ps__bg" aria-hidden="true"><img data-sel-art src={g0.art || undefined} alt="" loading="lazy" decoding="async" class:list={{ 'is-logo': g0.logo }} /></div>
             <p class="ps__top"><span>Library</span><span class="ps__dot">●</span><span>{games.length} games</span></p>
             <div class="ps__rows" role="listbox" aria-label="Games">
               {gameGroups.map((grp) => (
@@ -208,6 +213,7 @@ const ext = (h: string) => h.startsWith('http');
               <p class="ps__name" data-sel-name>{g0.name}</p>
               <p class="ps__hint"><span class="ps__fine">Hover or use the arrow keys.</span><span class="ps__touch">Tap a game. Swipe a row for more.</span></p>
             </div>
+            <figure class="ps__cover" aria-hidden="true"><img data-sel-cover src={g0.art || undefined} alt="" loading="lazy" decoding="async" class:list={{ 'is-logo': g0.logo }} /></figure>
             <p class="cs-sel__foot">Flash games on Miniclip after school, then every console I could reach.</p>
           </div>
         )}
@@ -239,13 +245,14 @@ const ext = (h: string) => h.startsWith('http');
           </div>
         )}
 
-        {it.id === 'tools' && (
-          <div class="kc">
+        {it.id === 'tools' && (<>
+          <div class="kc" data-kc>
             {tools.map((g) => (
-              <div class="kc__g"><p class="atm__k">{g.group}</p><ul>{g.items.map((t) => <li><kbd>{logo[t] && <img src={`/taste/logos/${logo[t]}.svg`} alt="" width="16" height="16" />}{t}</kbd></li>)}</ul></div>
+              <div class="kc__g"><p class="atm__k">{g.group}</p><ul>{g.items.map((t) => <li><kbd>{logo[t] && <img src={`/taste/logos/${logo[t]}.svg`} alt="" width="16" height="16" loading="lazy" />}{t}</kbd></li>)}</ul></div>
             ))}
           </div>
-        )}
+          <p class="kc__hint">They’re real keys: type the first letter of a tool.</p>
+        </>)}
 
         {(it.id === 'ai' || it.id === 'break') && (
           <ul class="atm__built">
@@ -288,7 +295,7 @@ const ext = (h: string) => h.startsWith('http');
             <div class="sk__stack">
               {sketches.map((d, i) => (
                 <figure class="sk__pg" data-sk-pg style={`--i:${i};--t:${[-3, 2.5, -1.5, 3.5, -2.5, 1.5, -4][i]}deg`}>
-                  <img src={`/taste/sketch/s${d.n}.webp`} alt={d.alt} loading={i < 2 ? "eager" : "lazy"} decoding="async" draggable="false" />
+                  <img src={`/taste/sketch/s${d.n}.webp`} alt={d.alt} loading="lazy" decoding="async" draggable="false" />
                 </figure>
               ))}
               <button type="button" class="sk__next" data-sk-next aria-label="Next drawing"></button>
@@ -303,20 +310,20 @@ const ext = (h: string) => h.startsWith('http');
 </section>
 
 <style is:global>
-  .atm { position: relative; height: 520vh; background: #eef4fd; }
+  .atm { position: relative; height: 440vh; background: #eef4fd; }
   .atm__pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; perspective: 900px; perspective-origin: 50% 50%; isolation: isolate; }
   .atm__sky { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, #cfe0f8 0%, #eef4fd 70%); }
   .atm__intro { position: absolute; inset: 0; z-index: 3; display: grid; place-content: center; justify-items: center; text-align: center; padding: 0 var(--m); pointer-events: none; }
   .atm__eyebrow { margin-bottom: 18px; font: 400 12px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: rgb(11 12 14 / 0.55); }
-  .atm__h { max-width: 12em; font: 400 clamp(40px, min(5vw, 9vh), 84px)/1 var(--display); letter-spacing: -0.02em; color: #0b0c0e; }
+  .atm__h { max-width: 8.4em; font: 400 clamp(50px, min(9vw, 17vh), 168px)/0.92 var(--display); letter-spacing: -0.035em; color: #0b0c0e; }
   .atm__h i { color: var(--blue); }
-  .atm__note { margin-top: 18px; font: 400 15px/1.5 var(--sans); color: rgb(11 12 14 / 0.6); }
+  .atm__note { margin-top: 24px; padding: 10px 16px; border-radius: 999px; background: rgb(255 255 255 / 0.82); font: 450 15px/1.4 var(--sans); color: rgb(11 12 14 / 0.8); }
 
   .atm__world { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none; }
   [data-atm-item] { position: absolute; left: 50%; top: 50%; will-change: transform; backface-visibility: hidden; }
   .atm__cloud { width: var(--w); max-width: none; height: auto; pointer-events: none; user-select: none; }
   .atm__obj { pointer-events: auto; display: grid; justify-items: center; gap: 10px; padding: 0; border: 0; background: none; cursor: var(--hand); color: #0b0c0e; -webkit-tap-highlight-color: transparent; }
-  .atm__float { display: block; width: clamp(120px, 12vw, 190px); animation: atm-bob 5s ease-in-out infinite; }
+  .atm__float { display: block; width: clamp(130px, 15vw, 250px); animation: atm-bob 5s ease-in-out infinite; }
   .atm__obj:nth-of-type(2n) .atm__float { animation-duration: 6.2s; animation-delay: -2s; }
   .atm__obj:nth-of-type(3n) .atm__float { animation-duration: 4.4s; animation-delay: -1s; }
   .atm__float img { width: 100%; height: auto; rotate: var(--r); filter: drop-shadow(0 22px 26px rgb(30 60 140 / 0.28)); transition: transform 0.5s var(--ease-out); pointer-events: none; }
@@ -324,9 +331,12 @@ const ext = (h: string) => h.startsWith('http');
   .atm__tag { padding: 7px 12px; border-radius: 999px; background: rgb(255 255 255 / 0.8); box-shadow: inset 0 1px 0 #fff, 0 8px 20px -12px rgb(30 60 140 / 0.5); font: 450 14px/1 var(--sans); white-space: nowrap; }
   .atm__obj:focus-visible { outline: none; }
   .atm__obj:focus-visible .atm__tag { box-shadow: 0 0 0 2px var(--blue); }
+  .atm.is-ring .atm__float { width: clamp(74px, 9vw, 150px); }
+  .atm.is-ring .atm__outro { font-size: clamp(42px, min(6.6vw, 13vh), 120px); }
+  @media (max-width: 760px) { .atm.is-ring .atm__obj { gap: 4px; } .atm.is-ring .atm__tag { padding: 5px 8px; font-size: 12px; } }
   @keyframes atm-bob { 50% { transform: translateY(-14px); } }
 
-  .atm__outro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 var(--m); font: 400 clamp(40px, min(5vw, 9vh), 84px)/1 var(--display); letter-spacing: -0.02em; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 10px 40px rgb(20 50 140 / 0.35); }
+  .atm__outro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 var(--m); font: 400 clamp(50px, min(9vw, 17vh), 168px)/0.92 var(--display); letter-spacing: -0.035em; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 10px 40px rgb(20 50 140 / 0.35); }
   .atm__outro i { color: #dfe9ff; }
   .atm__meter { position: absolute; left: 50%; bottom: 26px; translate: -50% 0; z-index: 3; padding: 8px 14px; border-radius: 999px; background: rgb(255 255 255 / 0.75); font: 400 11px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: rgb(11 12 14 / 0.7); font-variant-numeric: tabular-nums; }
 
@@ -659,7 +669,7 @@ const ext = (h: string) => h.startsWith('http');
     .atm__cloud, .atm__world--clouds { display: none; }
     [data-atm-item] { position: relative; left: auto; top: auto; }
     .atm__float { animation: none; }
-    .atm__outro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 var(--m); font: 400 clamp(40px, min(5vw, 9vh), 84px)/1 var(--display); letter-spacing: -0.02em; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 10px 40px rgb(20 50 140 / 0.35); }
+    .atm__outro { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; margin: 0; padding: 0 var(--m); font: 400 clamp(50px, min(9vw, 17vh), 168px)/0.92 var(--display); letter-spacing: -0.035em; color: #fff; text-align: center; opacity: 0; pointer-events: none; text-shadow: 0 10px 40px rgb(20 50 140 / 0.35); }
   .atm__outro i { color: #dfe9ff; }
   .atm__meter { display: none; }
     .tk__stub, .box__lid, .dz__ball, .dz__dot, .tv__in, .tv__arc b { transition: none; }

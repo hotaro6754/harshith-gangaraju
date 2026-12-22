@@ -1,136 +1,196 @@
 ---
-// Homepage work: the client marquee, then a drawer of files. Each client is a folder (tab on top,
-// a sheet inside) that sticks as you scroll; the next one slides over it and the one underneath
-// sinks back a little, so the stack builds up like a cabinet you're flicking through.
-// After elenagonci.com's folders; the colours are this site's sky. Full chapters live on /work.
+// Homepage work: a drawer of files. Each work is a folder that sticks as you scroll and the next one
+// slides over it. Every sheet is a different room, lit in that client's own colour. The controller part
+// that lands on the seam is the craft that carried the work (journey.ts flies it in; phones get the still).
 import LogoBand from './LogoBand.astro';
-import { qyverix, clients, rbac } from '../data/clients';
+import Parts from './Parts.astro';
+import { qyverix, clients, rbac, HOME } from '../data/clients';
+import { craftName, type Craft } from '../data/units';
 
-// the mockups, shown bare: the scene is the frame, so no browser chrome round them
-// qyverix.in shows in its Ink theme on the billboard; the rest in their light stage
-const qReel = qyverix.products.filter((p) => !p.film).map((p) => ({ src: p.id === 'site' && p.stage.dark ? p.stage.dark : p.stage.light, name: p.name }));
-type File = { id: string; name: string; role: string; when: string; title: string; line: string; href: string; url?: string; src?: string; reel?: { src: string; name: string }[] };
+// a work without its own room still gets one, light and dark by turns
+const spare = [{ c: '#d5dfd2' }, { c: '#17201c', dark: true }, { c: '#e6d3c3' }, { c: '#1b1a2b', dark: true }];
+type Room = { c: string; dark?: boolean; at?: string; art?: string };
+type File = { id: string; craft: Craft; also: Craft[]; room: Room; name: string; when: string; role: string; title: string; line: string; href: string; url?: string; src?: string; alt?: string };
 const files: File[] = [
-  { id: 'qyverix', name: 'Qyverix', role: `${qyverix.role} · five products`, when: '2026', title: 'Five products, one studio, built end to end.', line: 'Cloud, BusinessOS, Panel, Mail and the studio site: designed, engineered and shipped as CTO.', href: '/work#c-qyverix', url: 'https://qyverix.in', reel: qReel },
-  ...clients.map((c) => ({ id: c.id, name: c.name, role: c.role, when: c.when, title: c.title, line: c.why, href: c.href ?? `/work#c-${c.id}`, url: c.url, src: c.stage })),
+  { id: 'qyverix', craft: 'product', also: [], room: { c: '#0f0d0a', dark: true }, name: 'Qyverix', role: 'CTO, five products', when: '2026', title: 'Five products, one studio, built end to end.', line: 'Cloud, BusinessOS, Panel, Mail and the studio site: designed, engineered and shipped. This film is made in code too.', href: '/work#c-qyverix', url: 'https://qyverix.in' },
+  ...clients.slice(0, HOME).map((c, i) => ({ id: c.id, craft: c.craft, also: c.also, room: c.room ?? spare[i % spare.length], name: c.name, role: c.role, when: c.when, title: c.title, line: c.why, href: c.href ?? `/work#c-${c.id}`, url: c.url, src: c.room?.art ?? c.stage, alt: c.stageAlt })),
 ];
-const tints = ['#d6e4fa', '#e3ddf4', '#f1e3d1', '#dde9d8', '#f3dcd8', '#d9e5ea', '#efe6c9'];
-const pad = (n: number) => String(n).padStart(2, '0');
+// Qyverix is many products, and most needed every part: its folder holds the whole controller and a switch
+const products = ['cloud', 'os', 'mail', 'panel', 'site', 'reels'].map((id) => qyverix.products.find((p) => p.id === id)!);
+// phones never download the 2400px boards
+const sm = (src: string) => src.replace(/\/work\/(mock|flat)\//, '/work/sheet/');
 ---
 <section class="gl" id="work" aria-labelledby="gl-h" data-gl>
   <header class="gl__head">
-    <p class="gl__eyebrow">Selected work</p>
-    <h2 id="gl-h" class="gl__h">Who I’ve <em>built for.</em></h2>
+    <h2 id="gl-h" class="gl__h">Every part went into <em>someone’s product.</em></h2>
   </header>
 
   <LogoBand base="/work" />
 
   <ol class="fd__list" data-fd>
-    {files.map((f, i) => (
-      <li class="fd" id={`f-${f.id}`} style={`--c:${tints[i % tints.length]};--i:${i}`} data-fd-item={i}>
-        <div class="fd__in" data-fd-in>
-          <p class="fd__tab"><span>{f.name}</span><b>{pad(i + 1)}</b></p>
-          <div class="fd__sheet">
-            <div class="fd__copy">
-              <p class="fd__k">File N°{pad(i + 1)} · {f.when}</p>
-              <h3 class="fd__t">{f.title}</h3>
-              <p class="fd__line">{f.line}</p>
-              <p class="fd__role">{f.role}</p>
-              <div class="fd__btns">
-                <a class="fd__btn" href={f.href}>Open the case <span aria-hidden="true">→</span></a>
-                {f.url && <a class="fd__btn fd__btn--ghost" href={f.url} target="_blank" rel="noopener">Visit live <span aria-hidden="true">↗</span></a>}
+    {files.map((f, i) => {
+      const r = f.room;
+      return (
+        <li class:list={['fd', `fd--${f.id}`, { 'fd--dark': r.dark, 'fd--flip': i % 2 === 0 && i > 0 }]} id={`f-${f.id}`} style={`--c:${r.c}`} data-fd-item={i}>
+          <div class="fd__in" data-fd-in>
+            <p class="fd__tab" data-fd-tab>{f.name}</p>
+            <div class="fd__sheet">
+              <div class="fd__art">
+                {f.id === 'qyverix' ? (
+                  <>{products.map((p, k) => p.film
+                    ? <video class="fd__film" data-qa={p.id} data-fd-film muted loop playsinline preload="none" poster="/films/loop/qyverix.webp" aria-hidden="true" tabindex="-1"><source data-src="/films/loop/qyverix.mp4" type="video/mp4" /></video>
+                    : <img class:list={['fd__film', { 'is-on': k === 0 }]} data-qa={p.id} src={sm(p.stage.dark ?? p.stage.light)} alt="" loading="lazy" decoding="async" />)}</>
+                ) : f.src ? (
+                  <img class="fd__img" data-fd-img src={f.src} srcset={`${sm(f.src)} 1000w, ${f.src} ${f.id === 'toni' ? 1600 : 2400}w`} sizes="(max-width: 860px) 94vw, 62vw" alt={f.alt ?? ''} style={`object-position:${r.at ?? '50% 50%'}`} loading="lazy" decoding="async" />
+                ) : f.id === 'zodeck' && (
+                  <span class="fd__rbac" aria-hidden="true">
+                    <span class="fd__rbr fd__rbh"><span></span>{rbac.modules.map((m) => <small>{m}</small>)}</span>
+                    {rbac.roles.map((ro) => <span class="fd__rbr"><span>{ro.name}</span>{ro.p.map((v) => <i class={`v${v}`}></i>)}</span>)}
+                  </span>
+                )}
               </div>
-            </div>
-
-            <div class="fd__art">
-            <a class="fd__win" href={f.href} tabindex="-1" aria-hidden="true">
-              <span class="fd__screen">
-                {f.reel ? f.reel.map((q, k) => <img class:list={['fd__img', { on: k === 0 }]} src={q.src} alt="" data-q-cycle loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />)
-                  : f.src ? <img class="fd__img on" src={f.src} alt="" loading="lazy" decoding="async" />
-                  : (
-                    <span class="fd__rbac">
-                      {rbac.roles.map((ro) => (
-                        <span class="fd__rbr"><span>{ro.name}</span>{ro.p.map((v) => <i class={`v${v}`}></i>)}</span>
-                      ))}
-                    </span>
-                  )}
-              </span>
-            </a>
+              {f.id === 'qyverix' ? (
+                <div class="fd__copy qp">
+                  <h3 class="fd__t"><a href={f.href}>Some products needed every part.</a></h3>
+                  <div class="qp__names" role="group" aria-label="Qyverix products">
+                    {products.map((p, k) => <button type="button" aria-pressed={k === 0 ? 'true' : 'false'} data-qp-btn={p.id}>{p.name}</button>)}
+                  </div>
+                  <div class="qp__its">{products.map((p, k) => (
+                    <div class="qp__it" data-qp={p.id} data-crafts={p.crafts.join(' ')} hidden={k !== 0}>
+                      <p class="fd__line">{p.audit && <b>{p.audit} </b>}{p.film ? 'Three films, directed and written as code.' : p.line}</p>
+                      <Parts used={p.crafts} named />
+                      <div class="fd__btns">
+                        <a class="fd__btn" href={p.href ?? '/work#c-qyverix'} aria-label={`Open the ${p.name} case`}>Open the case <span aria-hidden="true">→</span></a>
+                        {p.url && <a class="fd__btn fd__btn--ghost" href={p.url} target="_blank" rel="noopener" aria-label={`Visit ${p.name} live`}>Visit live <span aria-hidden="true">↗</span></a>}
+                      </div>
+                    </div>
+                  ))}</div>
+                </div>
+              ) : (
+              <div class="fd__copy">
+                <h3 class="fd__t"><a href={f.href}>{f.title}</a></h3>
+                <p class="fd__line">{f.line}</p>
+                <p class="fd__role">{f.role}<br />{f.when}</p>
+                <Parts used={[f.craft, ...f.also]} />
+                <div class="fd__btns">
+                  <a class="fd__btn" href={f.href} aria-label={`Open the ${f.name} case`}>Open the case <span aria-hidden="true">→</span></a>
+                  {f.url && <a class="fd__btn fd__btn--ghost" href={f.url} target="_blank" rel="noopener" aria-label={`Visit ${f.name} live`}>Visit live <span aria-hidden="true">↗</span></a>}
+                </div>
+              </div>
+              )}
+              {f.id === 'qyverix' ? <span class="fd__dock fd__dock--all" data-dock-all><img src="/model/whole.webp" alt="" loading="lazy" decoding="async" /></span> : <span class="fd__dock" data-dock={f.craft}><img src={`/model/part-${f.craft}.webp`} alt="" width="420" height="420" loading="lazy" decoding="async" /><em>{craftName[f.craft]}</em></span>}
             </div>
           </div>
-        </div>
-      </li>
-    ))}
+        </li>
+      );
+    })}
   </ol>
 
-  <p class="gl__foot"><a href="/work">Every case, with the brief, the thinking and the real screens <span aria-hidden="true">→</span></a></p>
+  <p class="gl__foot"><a href="/work">All the work, with the brief, the thinking and the real screens <span aria-hidden="true">→</span></a></p>
 </section>
 
 <style is:global>
-  .gl { --gl-ink: #0b0c0e; --gl-mute: rgb(11 12 14 / 0.5); position: relative; background: var(--cream); color: var(--gl-ink); padding: clamp(96px, 14vh, 150px) 0 clamp(60px, 10vh, 120px); }
-  .gl__head { display: grid; justify-items: center; gap: 18px; padding: 0 var(--m); text-align: center; }
-  .gl__eyebrow { font: 400 11.5px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--gl-mute); }
-  .gl__h { font: 400 clamp(40px, 5.4vw, 92px)/0.98 var(--display); letter-spacing: -0.03em; }
+  .gl { --gl-ink: #0b0c0e; position: relative; z-index: 1; background: var(--cream); color: var(--gl-ink); padding: clamp(60px, 9vh, 110px) 0 clamp(150px, 30vh, 320px); isolation: isolate; }
+  /* the paper warms back into sky before the next section starts */
+  .gl::after { content: ''; position: absolute; inset: auto 0 0; height: 46vh; z-index: -1; background: linear-gradient(transparent, #cfe0f8); }
+  .gl__head { padding: 0 var(--m); text-align: center; }
+  .gl__h { max-width: 13ch; margin-inline: auto; font: 400 clamp(46px, 7.4vw, 128px)/0.94 var(--display); letter-spacing: -0.035em; text-wrap: balance; }
   .gl__h em { color: var(--blue); }
-  .gl .lg { margin: clamp(30px, 5vh, 56px) 0 clamp(50px, 9vh, 110px); }
+  .gl .lg { margin: clamp(34px, 6vh, 64px) 0 clamp(44px, 8vh, 90px); }
   .gl__foot { padding: clamp(40px, 7vh, 80px) var(--m) 0; text-align: center; }
-  .gl__foot a { font: 400 12px/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; text-decoration: underline; text-underline-offset: 5px; }
+  .gl__foot a { font: 400 clamp(20px, 1.8vw, 28px)/1.2 var(--display); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 6px; }
   .gl__foot a:hover { color: var(--blue); }
 
   /* the files */
   .fd__list { list-style: none; margin: 0; padding: 0 clamp(8px, 1.2vw, 20px); }
-  .fd { position: sticky; top: clamp(12px, 2vh, 24px); height: calc(100vh - clamp(24px, 4vh, 48px)); min-height: 560px; }
-  .fd + .fd { margin-top: 16vh; }
-  .fd__in { --back: color-mix(in srgb, var(--c) 78%, #8a96ad); --front: color-mix(in srgb, var(--c) 38%, #ffffff);
-    position: relative; height: 100%; display: grid; grid-template-rows: auto 1fr; transform-origin: 50% 0; will-change: transform; }
-  .fd__tab { position: relative; z-index: 1; justify-self: start; display: flex; align-items: center; gap: 18px; height: 52px; margin-left: 0; padding: 0 30px 0 34px; border-radius: 30px 30px 0 0; background: var(--back); font: 600 12.5px/1 var(--sans); letter-spacing: 0.12em; text-transform: uppercase; color: rgb(11 12 14 / 0.7); }
-  .fd__tab b { font: 400 11px/1 var(--mono); letter-spacing: 0.06em; color: rgb(11 12 14 / 0.45); }
-  /* the S-curve where the tab meets the folder */
-  .fd__tab::after { content: ''; position: absolute; left: 100%; bottom: 0; width: 46px; height: 46px; background: radial-gradient(circle at 100% 0, transparent 45px, var(--back) 46px); }
-  .fd__in::before { content: ''; position: absolute; left: 0; right: 0; top: 52px; bottom: 0; border-radius: 0 34px 34px 34px; background: var(--back); box-shadow: 0 30px 60px -40px rgb(20 40 90 / 0.4); }
-  .fd__sheet { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(28px, 5vw, 90px); margin-top: 18px; padding: clamp(28px, 6vh, 70px) clamp(24px, 7vw, 130px); border-radius: 30px; background: linear-gradient(180deg, var(--front), color-mix(in srgb, var(--front) 82%, var(--c))); }
-  .fd__sheet::before { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9); pointer-events: none; }
+  .fd { position: sticky; top: clamp(10px, 1.6vh, 18px); height: calc(100vh - clamp(20px, 3.2vh, 36px)); min-height: 560px; }
+  .fd + .fd { margin-top: 22vh; }
+  .fd__in { --ink: #0b0c0e; --soft: rgb(11 12 14 / 0.76); position: relative; height: 100%; display: grid; grid-template-rows: 50px 1fr; transform-origin: 50% 0; will-change: transform; color: var(--ink); }
+  .fd--dark .fd__in { --ink: #fbf6ec; --soft: rgb(251 246 236 / 0.8); }
+  .fd__tab { position: relative; z-index: 1; justify-self: start; display: flex; align-items: center; height: 51px; margin: 0; padding: 0 28px; border-radius: 24px 24px 0 0; background: var(--c); font: 400 23px/1 var(--display); letter-spacing: -0.005em; white-space: nowrap; }
+  /* the curve where tab meets folder: shorter than the tab's straight side, so the two arcs never cross */
+  .fd__tab::after { content: ''; position: absolute; left: 100%; bottom: 1px; width: 24px; height: 24px; background: radial-gradient(circle at 100% 0, transparent 23.5px, var(--c) 24px); }
+  .fd__sheet { position: relative; overflow: hidden; display: grid; grid-template-columns: 37fr 63fr; border-radius: 0 30px 30px 30px; background: var(--c); }
+  .fd__copy { grid-column: 1; grid-row: 1; align-self: end; position: relative; z-index: 2; padding: clamp(24px, 5.4vh, 60px) clamp(20px, 3vw, 54px); }
+  .fd__art { grid-column: 2; grid-row: 1; position: relative; overflow: hidden; min-width: 0; }
+  .fd--flip .fd__sheet { grid-template-columns: 63fr 37fr; } .fd--flip .fd__copy { grid-column: 2; } .fd--flip .fd__art { grid-column: 1; }
+  .fd__img { position: absolute; left: 0; top: -9%; width: 100%; height: 118%; object-fit: cover; will-change: transform; }
 
-  .fd__k { font: 500 11px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--gl-mute); }
-  .fd__t { margin-top: 18px; font: 400 clamp(32px, 3.6vw, 62px)/1.02 var(--display); letter-spacing: -0.025em; text-wrap: balance; }
-  .fd__line { margin-top: 18px; max-width: 46ch; font: 400 clamp(15px, 1.15vw, 17px)/1.55 var(--sans); color: rgb(11 12 14 / 0.7); }
-  .fd__role { margin-top: 14px; font: 400 11.5px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--gl-mute); }
+  .fd__t { font: 400 clamp(38px, 4.5vw, 82px)/0.96 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .fd__t a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.1em; }
+  .fd__line { margin-top: 20px; max-width: 40ch; font: 400 clamp(15.5px, 1.2vw, 18px)/1.5 var(--sans); color: var(--soft); }
+  .fd__role { margin-top: 18px; font: 450 14px/1.5 var(--sans); color: var(--soft); }
   .fd__btns { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(22px, 4vh, 34px); }
-  .fd__btn { display: inline-flex; gap: 8px; align-items: center; padding: 13px 20px; border-radius: 999px; background: var(--blue); color: #fff; font: 500 14px/1 var(--sans); box-shadow: 0 10px 24px -12px var(--blue); transition: translate 0.25s var(--ease-out), box-shadow 0.25s; }
-  .fd__btn:hover { translate: 0 -2px; box-shadow: 0 14px 28px -12px var(--blue); }
-  .fd__btn--ghost { background: rgb(255 255 255 / 0.7); color: var(--gl-ink); box-shadow: inset 0 0 0 1px rgb(11 12 14 / 0.1); }
+  .fd__btn { display: inline-flex; gap: 9px; align-items: center; padding: 14px 21px; border-radius: 999px; background: var(--ink); color: var(--c); font: 500 15px/1 var(--sans); transition: translate 0.25s var(--ease-out); }
+  .fd__btn:hover { translate: 0 -2px; }
+  .fd__btn:focus-visible, .fd__t a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+  .fd__btn--ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 40%, transparent); }
 
-  .fd__art { position: relative; }
-  .fd__phone { position: absolute; right: -3%; bottom: -9%; z-index: 2; width: 21%; aspect-ratio: 9 / 19; object-fit: cover; object-position: top; border-radius: 18px; border: 5px solid #0b0c0e; background: #0b0c0e; box-shadow: 0 30px 50px -20px rgb(20 40 90 / 0.55); rotate: 4deg; transition: rotate 0.5s var(--ease-out), translate 0.5s var(--ease-out); }
-  .fd__art:hover .fd__phone { rotate: 0deg; translate: 0 -10px; }
-  .fd__win { display: block; overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 0 0 1px rgb(11 12 14 / 0.06), 0 40px 70px -36px rgb(20 40 90 / 0.5); rotate: 1.2deg; transition: rotate 0.5s var(--ease-out), translate 0.5s var(--ease-out); }
-  .fd:nth-child(even) .fd__win { rotate: -1.2deg; }
-  .fd__win:hover { rotate: 0deg; translate: 0 -6px; }
-  .fd__bar { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 14px; background: linear-gradient(180deg, var(--blue), color-mix(in srgb, var(--blue) 80%, #000)); }
-  .fd__bar i { width: 9px; height: 9px; border-radius: 50%; background: rgb(255 255 255 / 0.55); }
-  .fd__bar em { margin-left: 10px; padding: 4px 10px; border-radius: 999px; background: rgb(255 255 255 / 0.18); font: 400 10.5px/1 var(--mono); font-style: normal; letter-spacing: 0.04em; color: #fff; }
-  .fd__screen { position: relative; display: block; aspect-ratio: 3 / 2; background: #0d0e10; }
-  .fd__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.04; animation: fd-pan 14s ease-in-out infinite alternate; opacity: 0; transition: opacity 0.9s; }
-  .fd__img.on { opacity: 1; }
-  @keyframes fd-pan { to { scale: 1; translate: -1% -1%; } }
-  .fd__rbac { position: absolute; inset: 0; display: grid; align-content: center; gap: 2px; padding: 0 9%; background: #0f1116; }
-  .fd__rbr { display: grid; grid-template-columns: 1.6fr repeat(6, 1fr); align-items: center; justify-items: center; height: 2.4em; border-bottom: 1px solid rgb(233 230 223 / 0.07); }
-  .fd__rbr span { justify-self: start; font: 400 clamp(12px, 1.05vw, 16px)/1 var(--display); color: #e9e6df; }
-  .fd__rbr i { width: 10px; height: 10px; border-radius: 50%; }
-  .fd__rbr .v2 { background: #6f9bff; box-shadow: 0 0 14px #2f6bff; }
-  .fd__rbr .v1 { box-shadow: inset 0 0 0 2px #6f9bff; }
-  .fd__rbr .v0 { width: 4px; height: 4px; background: rgb(233 230 223 / 0.18); }
+  /* where the part lands: the seam between the words and the picture */
+  .fd__dock { position: absolute; z-index: 3; left: 37%; top: clamp(18px, 5vh, 56px); width: clamp(150px, 15.5vw, 260px); aspect-ratio: 1; translate: -62% 0; pointer-events: none; }
+  .fd--flip .fd__dock { left: 63%; translate: -38% 0; }
+  .fd__dock img { width: 100%; height: 100%; object-fit: contain; }
+  .rig-docks .fd__dock img { visibility: hidden; }
+  .fd__dock em { position: absolute; left: 50%; top: 90%; translate: -50% 0; padding: 7px 12px; border-radius: 999px; background: #fff; color: #0b0c0e; font: 450 13px/1 var(--sans); font-style: normal; white-space: nowrap; box-shadow: 0 10px 24px -12px rgb(11 12 14 / 0.5); }
+
+  /* Qyverix: the product fills the room, and the whole controller shows which parts it needed */
+  .fd--qyverix .fd__sheet { grid-template-columns: 1fr; }
+  .fd--qyverix .fd__art { grid-column: 1; }
+  .fd--qyverix .fd__copy { max-width: min(50vw, 760px); }
+  .fd__film { position: absolute; right: 0; top: 0; width: 72%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.7s; }
+  .fd__film.is-on { opacity: 1; }
+  .fd--qyverix .fd__art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, #0f0d0a 29%, rgb(15 13 10 / 0.72) 50%, rgb(15 13 10 / 0.28) 100%), linear-gradient(transparent 55%, rgb(15 13 10 / 0.75)); }
+  .fd--qyverix .fd__dock { left: auto; right: 4%; top: 50%; translate: 0 -46%; width: min(43vw, 76vh); aspect-ratio: 1.45; }
+  .fd--qyverix .fd__t { max-width: 11ch; font-size: clamp(36px, min(4.4vw, 8vh), 80px); }
+  .qp__names { display: grid; justify-items: start; margin-top: clamp(14px, 3vh, 30px); }
+  .qp__names button { padding: 0.09em 0; border: 0; background: none; color: rgb(251 246 236 / 0.62); font: 400 clamp(22px, min(2.3vw, 4.3vh), 40px)/1.06 var(--display); letter-spacing: -0.015em; cursor: var(--hand); transition: color 0.2s, translate 0.35s var(--ease-out); }
+  .qp__names button:hover { color: #fff; }
+  .qp__names button[aria-pressed='true'] { color: #8fb4ff; translate: 14px 0; }
+  .qp__names button:focus-visible { outline: 2px solid #8fb4ff; outline-offset: 4px; }
+  /* all six share one cell, so the headline never moves when you switch */
+  .qp__its { display: grid; } .qp__it, .qp__it[hidden] { display: block; grid-area: 1 / 1; min-width: 0; } .qp__it[hidden] { visibility: hidden; }
+  .qp .fd__line { max-width: 46ch; margin: clamp(12px, 2.4vh, 24px) 0 14px; } .qp .fd__line b { font-weight: 500; color: #fff; }
+  .qp .fd__btns { margin-top: clamp(14px, 2.6vh, 26px); }
+  .fd__copy > .pts { margin-top: 14px; flex-wrap: nowrap; gap: 4px; } .fd__copy > .pts img { width: 32px; height: 32px; }
+  /* TONI&GUY: the sheet is the site's own orange, so its hero stands in the room with no frame at all */
+  .fd--toni .fd__sheet { grid-template-columns: 27fr 73fr; }
+  .fd--toni .fd__img { top: 0; height: 100%; object-fit: contain; object-position: 50% 100% !important; -webkit-mask: linear-gradient(90deg, transparent, #000 5%); mask: linear-gradient(90deg, transparent, #000 5%); }
+  .fd--toni .fd__t { font-size: clamp(36px, 3.7vw, 68px); }
+  .fd--toni .fd__dock { left: 3vw; translate: 0 0; width: min(13vw, 21vh); }
+
+  .fd__rbac { position: absolute; inset: 0; display: grid; align-content: center; padding: 0 clamp(20px, 5vw, 90px) 0 clamp(40px, 9vw, 170px); }
+  .fd__rbr { display: grid; grid-template-columns: 1.7fr repeat(6, 1fr); align-items: center; justify-items: center; height: min(8.4vh, 4.6em); border-bottom: 1px solid rgb(251 246 236 / 0.12); }
+  .fd__rbh { border: 0; } .fd__rbh small { font: 400 13px/1 var(--sans); color: rgb(251 246 236 / 0.7); }
+  .fd__rbr span { justify-self: start; font: 400 clamp(17px, 1.6vw, 28px)/1 var(--display); color: #fbf6ec; }
+  .fd__rbr i { width: clamp(12px, 1.3vw, 22px); aspect-ratio: 1; border-radius: 50%; }
+  .fd__rbr .v2 { background: #5b8bff; } .fd__rbr .v1 { box-shadow: inset 0 0 0 2.5px #5b8bff; } .fd__rbr .v0 { width: 5px; background: rgb(251 246 236 / 0.25); }
 
   @media (max-width: 860px) {
-    .fd { height: auto; min-height: calc(100svh - 24px); }
-    .fd__in { height: auto; min-height: calc(100svh - 24px); }
-    .fd__sheet { grid-template-columns: 1fr; align-content: center; gap: 26px; padding: 28px 22px 32px; border-radius: 24px; }
-    .fd__in::before { top: 46px; border-radius: 0 26px 26px 26px; }
-    .fd__tab { height: 46px; padding: 0 22px 0 24px; font-size: 11.5px; }
-    .fd__art { order: -1; }
-    .fd__win { rotate: 0deg !important; }
-    .fd__phone { width: 24%; right: 2%; border-width: 4px; border-radius: 14px; }
-    .fd__t { font-size: clamp(28px, 8vw, 40px); }
+    .fd { height: calc(100svh - 20px); min-height: 590px; }
+    .fd__in { grid-template-rows: 44px 1fr; }
+    .fd__tab { height: 45px; padding: 0 20px; font-size: 20px; border-radius: 20px 20px 0 0; }
+    .fd__tab::after { width: 20px; height: 20px; background: radial-gradient(circle at 100% 0, transparent 19.5px, var(--c) 20px); }
+    .fd .fd__sheet.fd__sheet { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; border-radius: 0 24px 24px 24px; }
+    .fd .fd__sheet .fd__art { grid-column: 1; grid-row: 1; } .fd .fd__sheet .fd__copy { grid-column: 1; grid-row: 2; padding: 34px 20px 24px; }
+    .fd--qyverix .fd__art::after { background: linear-gradient(transparent 60%, var(--c)); }
+    .fd__film { width: 100%; }
+    .fd .fd__sheet .fd__copy.qp { max-width: none; padding-top: 18px; min-width: 0; }
+    .fd--qyverix .fd__t { max-width: none; }
+    .qp__names { display: flex; gap: 8px; margin: 14px -20px 0; padding: 0 20px; overflow-x: auto; scrollbar-width: none; }
+    .qp__names button { flex: none; padding: 11px 15px; border-radius: 999px; background: rgb(255 255 255 / 0.1); font: 450 15px/1 var(--sans); letter-spacing: 0; color: #fbf6ec; } .qp__names button[aria-pressed='true'] { background: #fbf6ec; color: #0f0d0a; translate: none; }
+    .pts--named { gap: 5px; } .pts--named li { padding: 3px 10px 3px 4px; font-size: 13px; gap: 3px; } .pts--named img { width: 24px; height: 24px; }
+    .fd__copy > .pts { margin-top: 12px; } .fd__copy > .pts img { width: 30px; height: 30px; }
+    .fd .fd__t { font-size: clamp(33px, 9.6vw, 46px); } .fd__line { margin-top: 12px; font-size: 15px; } .fd__role { display: none; } .fd__btns { margin-top: 18px; }
+    .fd .fd__sheet .fd__dock { position: absolute; left: auto; right: 14px; top: auto; bottom: auto; translate: 0 -62%; width: 118px; grid-row: 2; align-self: start; }
+    .fd.fd--qyverix .fd__sheet .fd__dock { display: none; } /* the chips say it here: there is no room for the whole controller */
+    /* the art leaves open orange above it: the four buttons fill that */
+    .fd.fd--toni .fd__sheet .fd__dock { left: 50%; right: auto; top: 22px; translate: -50% 0; grid-row: 1; width: min(46vw, 21svh); }
+    .fd__dock em { display: none; }
+    .fd__rbac { padding: 0 18px; } .fd__rbh small { font-size: 0; } .fd__rbr { height: 2.9em; }
+    .fd--zodeck .fd__dock { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) { .fd__img, .fd__win { transition: none; animation: none; } }
 </style>
+
+<script>
+  import '../scripts/glimpse';
+</script>

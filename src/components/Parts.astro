@@ -1,0 +1,30 @@
+---
+// Which parts of the controller a work used. One work can use any number of them: the used ones are solid,
+// the rest stay as ghosts. `named` writes the used ones out as chips that light their part in the 3D model.
+import { crafts, craftName, type Craft } from '../data/units';
+interface Props { used: Craft[]; named?: boolean }
+const { used, named = false } = Astro.props;
+const list = named ? crafts.filter((c) => used.includes(c.id)) : crafts;
+---
+{named ? (
+  <ul class="pts pts--named" aria-label="Parts I worked on">
+    {list.map((c) => <li data-hot={c.id}><img src={`/model/part-${c.id}.webp`} alt="" width="420" height="420" loading="lazy" decoding="async" />{c.name}</li>)}
+  </ul>
+) : (
+  <p class="pts">
+    <span class="sr">Parts I worked on: {used.map((u) => craftName[u]).join(', ')}</span>
+    {list.map((c) => <img class:list={{ off: !used.includes(c.id) }} src={`/model/part-${c.id}.webp`} title={used.includes(c.id) ? c.name : undefined} alt="" width="420" height="420" loading="lazy" decoding="async" />)}
+  </p>
+)}
+
+<style is:global>
+  .pts { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .pts img { width: 40px; height: 40px; object-fit: contain; }
+  .pts img.off { opacity: 0.2; filter: grayscale(1); }
+  /* cream parts need a dark tray on the cream /work page */
+  .wk .pts { width: max-content; max-width: 100%; margin: 14px 0; padding: 7px 12px; border-radius: 999px; background: #14161c; flex-wrap: nowrap; }
+  .wk .pts img { width: 32px; height: 32px; }
+  .pts--named li { display: flex; align-items: center; gap: 6px; padding: 4px 14px 4px 6px; border-radius: 999px; background: rgb(255 255 255 / 0.1); font: 450 14px/1 var(--sans); transition: background 0.25s; }
+  .pts--named li:hover { background: rgb(255 255 255 / 0.24); }
+  .pts--named img { width: 32px; height: 32px; }
+</style>

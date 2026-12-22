@@ -1,0 +1,550 @@
+{
+ "site": {
+  "bg": {
+   "src": "/work/world/site-bg.webp",
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 100,
+   "pw": 1600,
+   "ph": 1000
+  },
+  "q": {
+   "src": "/work/world/site-q.webp",
+   "x": 64.676,
+   "y": 20.0,
+   "w": 30.972,
+   "h": 53.63,
+   "pw": 669,
+   "ph": 724
+  },
+  "type": {
+   "src": "/work/world/site-type.webp",
+   "x": 3.287,
+   "y": 20.889,
+   "w": 63.472,
+   "h": 47.333,
+   "pw": 1371,
+   "ph": 639
+  },
+  "ui": {
+   "src": "/work/world/site-ui.webp",
+   "x": 3.009,
+   "y": 2.444,
+   "w": 93.935,
+   "h": 85.111,
+   "pw": 2029,
+   "ph": 1149
+  }
+ },
+ "siteD": {
+  "bg": {
+   "src": "/work/world/siteD-bg.webp",
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 100,
+   "pw": 1600,
+   "ph": 1000
+  },
+  "q": {
+   "src": "/work/world/siteD-q.webp",
+   "x": 64.583,
+   "y": 20.667,
+   "w": 30.926,
+   "h": 53.704,
+   "pw": 668,
+   "ph": 725
+  },
+  "type": {
+   "src": "/work/world/siteD-type.webp",
+   "x": 3.287,
+   "y": 22.741,
+   "w": 62.963,
+   "h": 46.963,
+   "pw": 1360,
+   "ph": 634
+  },
+  "ui": {
+   "src": "/work/world/siteD-ui.webp",
+   "x": 3.009,
+   "y": 2.444,
+   "w": 93.935,
+   "h": 88.0,
+   "pw": 2029,
+   "ph": 1188
+  }
+ },
+ "cloud": {
+  "stack": {
+   "src": "/work/world/cloud-stack.webp",
+   "x": 58.519,
+   "y": 33.185,
+   "w": 41.481,
+   "h": 54.222,
+   "pw": 896,
+   "ph": 732
+  },
+  "type": {
+   "src": "/work/world/cloud-type.webp",
+   "x": 6.343,
+   "y": 39.037,
+   "w": 46.574,
+   "h": 15.556,
+   "pw": 1006,
+   "ph": 210
+  },
+  "ui": {
+   "src": "/work/world/cloud-ui.webp",
+   "x": 5.417,
+   "y": 2.074,
+   "w": 89.583,
+   "h": 64.667,
+   "pw": 1935,
+   "ph": 873
+  }
+ },
+ "cloudD": {
+  "stack": {
+   "src": "/work/world/cloudD-stack.webp",
+   "x": 58.426,
+   "y": 33.185,
+   "w": 41.574,
+   "h": 54.222,
+   "pw": 898,
+   "ph": 732
+  },
+  "type": {
+   "src": "/work/world/cloudD-type.webp",
+   "x": 6.343,
+   "y": 39.037,
+   "w": 46.574,
+   "h": 15.556,
+   "pw": 1006,
+   "ph": 210
+  },
+  "ui": {
+   "src": "/work/world/cloudD-ui.webp",
+   "x": 5.88,
+   "y": 2.074,
+   "w": 89.213,
+   "h": 64.667,
+   "pw": 1927,
+   "ph": 873
+  }
+ },
+ "os": {
+  "p1": {
+   "src": "/work/world/os-p1.webp",
+   "x": 35.278,
+   "y": 43.704,
+   "w": 16.713,
+   "h": 35.333,
+   "pw": 361,
+   "ph": 477
+  },
+  "p2": {
+   "src": "/work/world/os-p2.webp",
+   "x": 50.278,
+   "y": 41.407,
+   "w": 16.435,
+   "h": 34.222,
+   "pw": 355,
+   "ph": 462
+  },
+  "p3": {
+   "src": "/work/world/os-p3.webp",
+   "x": 65.463,
+   "y": 45.185,
+   "w": 15.972,
+   "h": 34.667,
+   "pw": 345,
+   "ph": 468
+  },
+  "p4": {
+   "src": "/work/world/os-p4.webp",
+   "x": 79.815,
+   "y": 42.37,
+   "w": 16.991,
+   "h": 34.815,
+   "pw": 367,
+   "ph": 470
+  },
+  "type": {
+   "src": "/work/world/os-type.webp",
+   "x": 4.954,
+   "y": 15.111,
+   "w": 69.63,
+   "h": 24.37,
+   "pw": 1504,
+   "ph": 329
+  },
+  "ui": {
+   "src": "/work/world/os-ui.webp",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 100.0,
+   "h": 64.519,
+   "pw": 2160,
+   "ph": 871
+  }
+ },
+ "mail": {
+  "bg": {
+   "src": "/work/world/mail-bg.webp",
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 100,
+   "pw": 1600,
+   "ph": 1000
+  },
+  "app": {
+   "src": "/work/world/mail-app.webp",
+   "x": 18.796,
+   "y": 57.778,
+   "w": 62.407,
+   "h": 53.259,
+   "pw": 1348,
+   "ph": 719
+  },
+  "type": {
+   "src": "/work/world/mail-type.webp",
+   "x": 25.417,
+   "y": 19.333,
+   "w": 49.398,
+   "h": 16.519,
+   "pw": 1067,
+   "ph": 223
+  },
+  "ui": {
+   "src": "/work/world/mail-ui.webp",
+   "x": 3.38,
+   "y": 1.852,
+   "w": 93.657,
+   "h": 53.926,
+   "pw": 2023,
+   "ph": 728
+  }
+ },
+ "toni": {
+  "bg": {
+   "src": "/work/world/toni-bg.webp",
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 100,
+   "pw": 1600,
+   "ph": 1000
+  },
+  "word": {
+   "src": "/work/world/toni-word.webp",
+   "x": 0.0,
+   "y": 9.259,
+   "w": 100.0,
+   "h": 52.889,
+   "pw": 2160,
+   "ph": 714
+  },
+  "girl": {
+   "src": "/work/world/toni-girl.webp",
+   "x": 28.148,
+   "y": 20.074,
+   "w": 31.991,
+   "h": 79.926,
+   "pw": 691,
+   "ph": 1079
+  },
+  "type": {
+   "src": "/work/world/toni-type.webp",
+   "x": 76.296,
+   "y": 43.852,
+   "w": 21.481,
+   "h": 34.741,
+   "pw": 464,
+   "ph": 469
+  },
+  "ui": {
+   "src": "/work/world/toni-ui.webp",
+   "x": 2.222,
+   "y": 2.0,
+   "w": 95.556,
+   "h": 4.0,
+   "pw": 2064,
+   "ph": 54
+  }
+ },
+ "living": {
+  "type": {
+   "src": "/work/world/living-type.webp",
+   "x": 24.537,
+   "y": 36.296,
+   "w": 50.926,
+   "h": 25.852,
+   "pw": 1100,
+   "ph": 349
+  },
+  "ui": {
+   "src": "/work/world/living-ui.webp",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 100.0,
+   "h": 85.037,
+   "pw": 2160,
+   "ph": 1148
+  },
+  "bg": {
+   "src": "/work/world/living-bg.webp",
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 100,
+   "pw": 1600,
+   "ph": 1000
+  }
+ },
+ "bandhan": {
+  "bg": {
+   "src": "/work/world/bandhan-bg.webp",
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 100,
+   "pw": 1600,
+   "ph": 800
+  },
+  "type": {
+   "src": "/work/world/bandhan-type.webp",
+   "x": 22.5,
+   "y": 26.148,
+   "w": 54.861,
+   "h": 17.333,
+   "pw": 1185,
+   "ph": 234
+  },
+  "ui": {
+   "src": "/work/world/bandhan-ui.webp",
+   "x": 0.0,
+   "y": 0.0,
+   "w": 100.0,
+   "h": 67.556,
+   "pw": 2160,
+   "ph": 912
+  }
+ },
+ "osb": {
+  "type": {
+   "src": "/work/world/osb-type.webp",
+   "x": 10.694,
+   "y": 24.0,
+   "w": 37.13,
+   "h": 27.63,
+   "pw": 802,
+   "ph": 373
+  },
+  "ui": {
+   "src": "/work/world/osb-ui.webp",
+   "x": 9.954,
+   "y": 3.333,
+   "w": 80.046,
+   "h": 78.148,
+   "pw": 1729,
+   "ph": 1055
+  },
+  "bg": {
+   "src": "/work/world/osb-bg.webp",
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 100,
+   "pw": 1600,
+   "ph": 1000
+  }
+ },
+ "avirbhav": {
+  "bg": {
+   "src": "/work/world/avirbhav-bg.webp",
+   "x": 0,
+   "y": 0,
+   "w": 100,
+   "h": 100,
+   "pw": 1600,
+   "ph": 1000
+  },
+  "type": {
+   "src": "/work/world/avirbhav-type.webp",
+   "x": 2.824,
+   "y": 31.481,
+   "w": 73.287,
+   "h": 31.926,
+   "pw": 1583,
+   "ph": 431
+  },
+  "date": {
+   "src": "/work/world/avirbhav-date.webp",
+   "x": 77.917,
+   "y": 62.815,
+   "w": 18.75,
+   "h": 11.556,
+   "pw": 405,
+   "ph": 156
+  },
+  "cta": {
+   "src": "/work/world/avirbhav-cta.webp",
+   "x": 3.194,
+   "y": 77.111,
+   "w": 25.556,
+   "h": 10.222,
+   "pw": 552,
+   "ph": 138
+  },
+  "tape": {
+   "src": "/work/world/avirbhav-tape.webp",
+   "x": 0.0,
+   "y": 88.148,
+   "w": 100.0,
+   "h": 11.852,
+   "pw": 2160,
+   "ph": 160
+  },
+  "ui": {
+   "src": "/work/world/avirbhav-ui.webp",
+   "x": 0.0,
+   "y": 2.0,
+   "w": 100.0,
+   "h": 82.963,
+   "pw": 2160,
+   "ph": 1120
+  }
+ },
+ "panel": {
+  "side": {
+   "src": "/work/world/panel-side.webp",
+   "x": 0.0,
+   "y": 12.903,
+   "w": 4.704,
+   "h": 65.591,
+   "pw": 70,
+   "ph": 610
+  },
+  "head": {
+   "src": "/work/world/panel-head.webp",
+   "x": 6.72,
+   "y": 15.484,
+   "w": 90.323,
+   "h": 9.032,
+   "pw": 1344,
+   "ph": 84
+  },
+  "room": {
+   "src": "/work/world/panel-room.webp",
+   "x": 7.392,
+   "y": 25.806,
+   "w": 59.341,
+   "h": 36.989,
+   "pw": 883,
+   "ph": 344
+  },
+  "cpu": {
+   "src": "/work/world/panel-cpu.webp",
+   "x": 67.675,
+   "y": 25.806,
+   "w": 29.099,
+   "h": 36.989,
+   "pw": 433,
+   "ph": 344
+  },
+  "mem": {
+   "src": "/work/world/panel-mem.webp",
+   "x": 7.392,
+   "y": 64.516,
+   "w": 21.505,
+   "h": 17.204,
+   "pw": 320,
+   "ph": 160
+  },
+  "disk": {
+   "src": "/work/world/panel-disk.webp",
+   "x": 29.973,
+   "y": 64.516,
+   "w": 21.573,
+   "h": 17.204,
+   "pw": 321,
+   "ph": 160
+  },
+  "heat": {
+   "src": "/work/world/panel-heat.webp",
+   "x": 52.621,
+   "y": 64.516,
+   "w": 14.113,
+   "h": 17.204,
+   "pw": 210,
+   "ph": 160
+  }
+ },
+ "panelL": {
+  "side": {
+   "src": "/work/world/panelL-side.webp",
+   "x": 0.0,
+   "y": 12.903,
+   "w": 4.704,
+   "h": 65.591,
+   "pw": 70,
+   "ph": 610
+  },
+  "head": {
+   "src": "/work/world/panelL-head.webp",
+   "x": 6.72,
+   "y": 15.484,
+   "w": 90.323,
+   "h": 9.032,
+   "pw": 1344,
+   "ph": 84
+  },
+  "room": {
+   "src": "/work/world/panelL-room.webp",
+   "x": 7.392,
+   "y": 25.806,
+   "w": 59.341,
+   "h": 36.989,
+   "pw": 883,
+   "ph": 344
+  },
+  "cpu": {
+   "src": "/work/world/panelL-cpu.webp",
+   "x": 67.675,
+   "y": 25.806,
+   "w": 29.099,
+   "h": 36.989,
+   "pw": 433,
+   "ph": 344
+  },
+  "mem": {
+   "src": "/work/world/panelL-mem.webp",
+   "x": 7.392,
+   "y": 64.516,
+   "w": 21.505,
+   "h": 17.204,
+   "pw": 320,
+   "ph": 160
+  },
+  "disk": {
+   "src": "/work/world/panelL-disk.webp",
+   "x": 29.973,
+   "y": 64.516,
+   "w": 21.573,
+   "h": 17.204,
+   "pw": 321,
+   "ph": 160
+  },
+  "heat": {
+   "src": "/work/world/panelL-heat.webp",
+   "x": 52.621,
+   "y": 64.516,
+   "w": 14.113,
+   "h": 17.204,
+   "pw": 210,
+   "ph": 160
+  }
+ }
+}

@@ -1,288 +1,176 @@
 ---
-// Clients and work. A monochrome logo band, then one chapter per client: the product on a real-world
-// stage, the brief / what I did / why, and the real screens. Qyverix is one chapter with a product
-// switcher, a Paper/Ink theme switch where the product has both, and Kip keeping watch.
-import { qyverix, clients, rbac } from '../data/clients';
-import LogoBand from './LogoBand.astro';
+// The work, out of its frames. The opening is every site's own object standing around the headline, each one
+// a way in; then one screen per work, where the real page comes apart (World.astro). Copy lives in clients.ts.
+import { qyverix, clients, rbac, type Shot } from '../data/clients';
+import type { Craft } from '../data/units';
+import { boxOf } from '../data/worlds';
+import World from './World.astro';
+import Seam from './Seam.astro';
+import Parts from './Parts.astro';
 
-const q = qyverix.products;
 const ext = (u: string) => u.replace(/^https?:\/\//, '');
+interface Item { id: string; world: string; name: string; meta: string; title: string; brief: string; did: string; crafts: Craft[]; url?: string; href?: string; shots: Shot[]; note?: string; film?: { src: string; poster: string; title: string }[] }
+// light and dark pages take turns, so each window stands out against the one it opens in
+const turn = ['site', 'cloud', 'os', 'mail', 'panel', 'reels'];
+const items: Item[] = [
+  ...turn.map((t) => qyverix.products.find((p) => p.id === t)!).map((p) => ({ id: p.id, world: p.id === 'reels' ? 'films' : p.id, name: p.name, meta: p.audit ?? `Qyverix, ${qyverix.role}`, title: p.line, brief: p.brief, did: p.did, crafts: p.crafts, url: p.url, href: p.href, shots: p.shots, film: p.film })),
+  ...clients.map((c) => ({ id: c.id, world: c.id, name: c.name, meta: c.role, title: c.title, brief: c.brief, did: c.did, crafts: [c.craft, ...c.also], url: c.url, href: c.href, shots: c.shots, note: c.note })),
+];
+// headlines the products already say for themselves
+const own: Record<string, string> = { os: 'Run the day, not the paperwork.', reels: 'Three films, written as code.' };
+const names = Object.fromEntries(items.map((i) => [i.id, i.name]));
+
+// the opening: [layer set, layer, goes to, x %, y %, width %, turn, phone x, y, width]; the smaller the z, the further back
+type Bit = [string, string, string, number, number, number, number, number, number, number, number];
+const bits: Bit[] = [
+  ['toni', 'girl', 'toni', 12, 71, 25, 0, 4, 16, 88, 54],
+  ['cloud', 'stack', 'cloud', 88, 75, 33, 0, 3, 82, 86, 84],
+  ['site', 'q', 'site', 87, 25, 17, 9, 2, 85, 26, 36],
+  ['os', 'p1', 'os', 22, 24, 11, -11, 2, 12, 25, 25],
+  ['os', 'p2', 'os', 31.5, 18, 10.5, 7, 3, 31, 20, 23],
+  ['panelL', 'cpu', 'panel', 70, 16, 17, -6, 1, 60, 20, 34],
+  ['avirbhav', 'type', 'avirbhav', 50, 12.5, 21, -4, 3, 42, 33, 56],
+  ['avirbhav', 'cta', 'avirbhav', 63, 79, 17, 6, 5, 50, 71, 46],
+  ['mail', 'app', 'mail', 40, 91, 31, -3, 2, 44, 96, 70],
+];
+const roleLine = (r: { name: string; p: number[] }) => {
+  const of = (v: number) => rbac.modules.filter((_, i) => r.p[i] === v);
+  const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0]);
+  const m = of(2), o = of(1), z = of(0);
+  return [m.length && `manages ${m.length === 6 ? 'everything' : list(m)}`, o.length && `sees ${list(o)}`, z.length && `is never shown ${list(z)}`].filter(Boolean).join('; ') + '.';
+};
 ---
 <section class="wk" id="work" aria-labelledby="wk-h" data-wk>
-  <header class="wk__head">
-    <p class="wk__eyebrow">Clients &amp; products · 2026</p>
-    <h2 id="wk-h" class="wk__h" data-wk-split>Companies I've built for, and <em>what's live</em> because of it.</h2>
+  <header class="op" data-op>
+    <div class="op__pin">
+      <div class="op__in">
+        <h1 id="wk-h" class="op__h" data-op-h>Companies I've built for, and <em>what's live</em> because of it.</h1>
+        <p class="op__p">Taken out of their frames. Scroll, or pick one up.</p>
+      </div>
+      {bits.map(([set, layer, to, x, y, w, r, z, mx, my, mw], i) => {
+        const b = boxOf(set, layer);
+        return (
+          <a class="op__b" data-floor={y > 60 ? "" : undefined} href={`#c-${to}`} data-op-b tabindex={bits.findIndex((o) => o[2] === to) === i ? 0 : -1} aria-label={names[to]} aria-hidden={bits.findIndex((o) => o[2] === to) === i ? undefined : 'true'} style={`--x:${x};--y:${y};--w:${w};--r:${r};--mx:${mx};--my:${my};--mw:${mw};z-index:${z};aspect-ratio:${b.pw}/${b.ph}`}>
+            <img src={b.src} alt="" width={b.pw} height={b.ph} loading="eager" decoding="async" draggable="false" />
+          </a>
+        );
+      })}
+    </div>
   </header>
 
-  <LogoBand />
-
-  <!-- 01 Qyverix -->
-  <article class="cs cs--q" id="c-qyverix" data-q data-theme="light" aria-labelledby="cq-h">
-    <div class="cs__top">
-      <p class="cs__n">01</p>
-      <div class="cs__id">
-        <img class="cs__logo cs__logo--q" src="/logos/qyverix.webp" alt="" width="40" height="40" data-q-logo />
-        <h3 id="cq-h" class="cs__name">Qyverix</h3>
-      </div>
-      <p class="cs__role"><span>{qyverix.role}</span><span>{qyverix.when}</span></p>
-    </div>
-    <p class="cs__intro" data-wk-split>{qyverix.intro}</p>
-
-    <div class="qx__bar">
-      <div class="qx__tabs" role="tablist" aria-label="Qyverix products" data-q-tabs>
-        {q.map((p, i) => (
-          <button role="tab" id={`qt-${p.id}`} aria-controls={`qp-${p.id}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-q-tab={p.id}>{p.name}</button>
+  {items.map((it, i) => (
+    <Fragment>
+      {it.id === 'site' && <span class="wk__q" id="c-qyverix"></span>}
+      <World world={it.world} id={`c-${it.id}`} label={it.name} first={i === 0} over={i === 0}>
+        {it.film && it.film.map((fm, k) => (
+          <button slot="stage" class={`wd__l fm fm--${k}`} data-film={fm.src} data-poster={fm.poster} aria-label={`Play ${fm.title}`}>
+            <img src={fm.poster} alt="" loading="lazy" decoding="async" />
+            {k === 0 && <video data-loop="/films/loop/qyverix.mp4" muted loop playsinline preload="none" aria-hidden="true"></video>}
+            <span class="fm__t">{fm.title.split(' · ')[0]}</span>
+          </button>
         ))}
-      </div>
-      <div class="qx__theme" role="group" aria-label="Theme" data-q-themewrap>
-        <button aria-pressed="true" data-q-theme="light">Paper</button>
-        <button aria-pressed="false" data-q-theme="dark">Ink</button>
-      </div>
-    </div>
-
-    {q.map((p, i) => (
-      <div class="qx__panel" role="tabpanel" id={`qp-${p.id}`} aria-labelledby={`qt-${p.id}`} hidden={i !== 0} data-q-panel={p.id} data-has-dark={p.stage.dark ? '1' : '0'}>
-        <figure class="stage stage--q" data-stage>
-          {p.film ? (
-            <div class="reel" data-reel>
-              {p.film.map((fm, k) => (
-                <button class:list={['reel__it', { on: k === 0 }]} data-film={fm.src} data-poster={fm.poster} aria-label={`Play ${fm.title}`}>
-                  <img src={fm.poster} alt="" loading="lazy" decoding="async" />
-                  <span class="reel__t">{fm.title}</span>
-                  <span class="reel__play" aria-hidden="true"></span>
-                </button>
-              ))}
-            </div>
-          ) : (
-            <div class="stage__frame">
-              <img class="stage__img" src={p.stage.light} data-light={p.stage.light} data-dark={p.stage.dark ?? p.stage.light} alt={`${p.name} shown in a real-world setting`} width="2400" height="1600" loading={i === 0 ? 'eager' : 'lazy'} decoding="async" />
-            </div>
-          )}
-          <img class="kip" src={`/kip/${p.kip}-light.webp`} data-kip={p.kip} alt="" width="200" height="200" aria-hidden="true" />
-        </figure>
-
-        <div class="cs__body">
-          <div class="cs__lead">
-            <h4 class="cs__pname">{p.name}</h4>
-            <p class="cs__line">{p.line}</p>
-            <p class="cs__links">
-              {p.url && <a href={p.url} target="_blank" rel="noopener">{ext(p.url)} <span aria-hidden="true">↗</span></a>}
-              {p.href && <a href={p.href}>Read the case <span aria-hidden="true">→</span></a>}
-              {!p.url && !p.href && !p.film && <span class="cs__private">Private operator tool</span>}
-            </p>
-          </div>
-          <dl class="cs__cols">
-            <div><dt>The brief</dt><dd>{p.brief}</dd></div>
-            <div><dt>What I did</dt><dd>{p.did}</dd></div>
-            <div><dt>Why it works</dt><dd>{p.why}</dd></div>
-          </dl>
-        </div>
-
-        {p.shots.length > 0 && (
-          <ul class="strip" aria-label={`${p.name} screens`}>
-            {p.shots.map((s) => (
-              <li class:list={['strip__it', { 'strip__it--phone': s.phone }]}>
-                <button data-zoom={s.src} data-alt={s.alt} aria-label={`Open: ${s.alt}`}>
-                  <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    ))}
-  </article>
-
-  {clients.map((c, ci) => (
-    <article class:list={['cs', `cs--${c.id}`]} id={`c-${c.id}`} aria-labelledby={`c-${c.id}-h`}>
-      <div class="cs__top">
-        <p class="cs__n">{String(ci + 2).padStart(2, '0')}</p>
-        <div class="cs__id">
-          {c.logo && <img class:list={['cs__logo', `cs__logo--${c.id}`]} src={c.logo} alt="" height="40" loading="lazy" />}
-          {c.mark && <span class="cs__mark">{c.mark}</span>}
-          <h3 id={`c-${c.id}-h`} class="cs__name">{c.name}</h3>
-        </div>
-        <p class="cs__role"><span>{c.role}</span><span>{c.when}</span></p>
-      </div>
-
-      <h4 class="cs__title" data-wk-split>{c.title}</h4>
-
-      {c.stage ? (
-        <figure class="stage" data-stage>
-          <div class="stage__frame"><img class="stage__img" src={c.stage} alt={c.stageAlt} width="2400" height="1600" loading="lazy" decoding="async" /></div>
-        </figure>
-      ) : c.id === 'zodeck' && (
-        <figure class="stage stage--rbac" data-stage data-rbac aria-label="Illustration of role-based access: eight roles across six HR modules">
-          <div class="rbac">
-            <div class="rbac__corner">Role / module</div>
-            {rbac.modules.map((mo) => <div class="rbac__mod">{mo}</div>)}
-            {rbac.roles.map((r) => (
-              <Fragment>
-                <div class="rbac__role">{r.name}</div>
-                {r.p.map((v) => <div class={`rbac__cell rbac__cell--${v}`}><i></i></div>)}
-              </Fragment>
-            ))}
-          </div>
-          <div class="rbac__key"><span><i class="k2"></i>manage</span><span><i class="k1"></i>own / view</span><span><i class="k0"></i>no access</span><span class="rbac__auth">auth module: every request proves who it is before the matrix is read</span></div>
-        </figure>
-      )}
-
-      <div class="cs__body">
-        <div class="cs__lead">
-          <p class="cs__links">
-            {c.url && <a href={c.url} target="_blank" rel="noopener">{ext(c.url)} <span aria-hidden="true">↗</span></a>}
-            {c.href && <a href={c.href}>Read the case <span aria-hidden="true">→</span></a>}
-          </p>
-          {c.note && <p class="cs__note">{c.note}</p>}
-        </div>
-        <dl class="cs__cols">
-          <div><dt>The brief</dt><dd>{c.brief}</dd></div>
-          <div><dt>What I did</dt><dd>{c.did}</dd></div>
-          <div><dt>{c.id === 'zodeck' ? 'What I took away' : 'Why it works'}</dt><dd>{c.why}</dd></div>
-        </dl>
-      </div>
-
-      {c.shots.length > 0 && (
-        <ul class="strip" aria-label={`${c.name} screens`}>
-          {c.shots.map((s) => (
-            <li class:list={['strip__it', { 'strip__it--phone': s.phone }]}>
-              <button data-zoom={s.src} data-alt={s.alt} aria-label={`Open: ${s.alt}`}>
-                <img src={s.src} alt={s.alt} loading="lazy" decoding="async" />
+        {it.id === 'zodeck' && (
+          <div slot="stage" class="rb" data-rb>
+            <p class="rb__mods" aria-hidden="true"><span></span>{rbac.modules.map((mo) => <span>{mo}</span>)}</p>
+            {rbac.roles.map((r, k) => (
+              <button class="rb__r" type="button" aria-pressed={r.name === 'Manager' ? 'true' : 'false'} data-line={`${r.name} ${roleLine(r)}`} style={`--k:${k}`}>
+                <span>{r.name}</span>{r.p.map((v) => <i class={`v${v}`}></i>)}
               </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </article>
+            ))}
+            <p class="rb__say" data-rb-say aria-live="polite">{`Manager ${roleLine(rbac.roles.find((r) => r.name === 'Manager')!)}`}</p>
+          </div>
+        )}
+        <p class="st__who" style="--i:0">{it.name}<span>{it.meta}</span></p>
+        <h2 class="st__t" style="--i:1">{own[it.id] ?? it.title}</h2>
+        <p class="st__p" style="--i:2">{it.did}</p>
+        <p class:list={['st__p', { st__brief: !it.film }]} style="--i:3">{it.film ? it.title : it.brief}</p>
+        <div class="st__pts" style="--i:4"><Parts used={it.crafts} /></div>
+        {(it.url || it.href || it.shots.length > 0) && (
+          <p class="st__go" style="--i:5">
+            {it.url && <a href={it.url} target="_blank" rel="noopener">{ext(it.url)} <span aria-hidden="true">↗</span></a>}
+            {it.href && <a href={it.href}>Read the case</a>}
+            {it.shots.length > 0 && <button type="button" data-gal={JSON.stringify(it.shots)} data-name={it.name}>{it.shots.length} screens</button>}
+          </p>
+        )}
+        {it.note && <p class="st__note" style="--i:6">{it.note}</p>}
+      </World>
+    </Fragment>
   ))}
 
-  <dialog class="zoom" data-zoom-dialog aria-label="Screen">
-    <button class="zoom__x" data-zoom-close aria-label="Close">Close</button>
-    <img data-zoom-img alt="" />
-    <p class="zoom__cap" data-zoom-cap></p>
+  <dialog class="gal" data-gal-d aria-label="Screens">
+    <div class="gal__top"><p data-gal-n></p><button type="button" data-gal-x>Close</button></div>
+    <div class="gal__row" data-gal-row tabindex="0" aria-label="Screens, scroll sideways"></div>
   </dialog>
-  <dialog class="zoom zoom--film" data-film-dialog aria-label="Film">
-    <button class="zoom__x" data-film-close aria-label="Close">Close</button>
-    <video data-film-video controls playsinline preload="none"></video>
+  <dialog class="gal gal--film" data-film-d aria-label="Film">
+    <div class="gal__top"><p data-film-n></p><button type="button" data-film-x>Close</button></div>
+    <video data-film-v controls playsinline preload="none"></video>
   </dialog>
 </section>
+<Seam />
 
 <style is:global>
-  .wk { --wk-ink: #0b0c0e; --wk-mute: rgb(11 12 14 / 0.58); --wk-line: rgb(11 12 14 / 0.12); position: relative; background: var(--cream); color: var(--wk-ink); padding: clamp(96px, 14vh, 160px) 0 clamp(60px, 10vh, 120px); }
-  .wk__head { padding: 0 var(--m); max-width: 1500px; }
-  .wk__eyebrow, .cs__n, .cs__role, .wk dt, .qx__tabs, .qx__theme, .cs__links, .rbac__mod, .rbac__corner, .rbac__key, .cs__note, .cs__private { font: 400 11.5px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
-  .wk__eyebrow { color: var(--wk-mute); }
-  .wk__h { margin-top: 18px; max-width: 15em; font: 400 clamp(40px, 5.6vw, 92px)/0.98 var(--display); letter-spacing: -0.025em; }
-  .wk__h em { font-style: italic; color: var(--blue); }
+  .wk { position: relative; background: var(--cream); color: #0b0c0e; }
+  .wk__q { position: absolute; margin-top: 55svh; }
 
-  /* chapter */
-  .cs { position: relative; padding: clamp(56px, 9vh, 104px) var(--m) clamp(40px, 6vh, 64px); border-top: 1px solid var(--wk-line); transition: background 0.6s, color 0.6s; }
-  .cs__top { display: grid; grid-template-columns: 64px 1fr auto; align-items: center; gap: 16px; }
-  .cs__n { color: var(--wk-mute); }
-  .cs__id { display: flex; align-items: center; gap: 14px; min-width: 0; }
-  .cs__logo { height: 34px; width: auto; }
-  .cs__logo--bandhan { height: 26px; padding: 6px 10px; border-radius: 6px; background: #1f3340; box-sizing: content-box; }
-  .cs__logo--osb { height: 40px; mix-blend-mode: multiply; }
-  .cs__mark { font: 600 15px/1 var(--sans); letter-spacing: 0.2em; padding: 9px 12px; border: 1.5px solid currentColor; border-radius: 4px; }
-  .cs__name { font: 400 clamp(26px, 2.4vw, 38px)/1 var(--display); letter-spacing: -0.01em; }
-  .cs__role { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; color: var(--wk-mute); }
-  .cs__role span:first-child { color: currentColor; color: var(--wk-ink); }
-  .cs__intro { margin: clamp(28px, 4vh, 44px) 0 0 80px; max-width: 34em; font: 400 clamp(20px, 1.7vw, 27px)/1.3 var(--display); }
-  .cs__title { margin: clamp(26px, 4vh, 44px) 0 clamp(26px, 4vh, 40px) 80px; max-width: 14em; font: 400 clamp(40px, 5.4vw, 88px)/0.98 var(--display); letter-spacing: -0.025em; }
+  /* the opening: everything stands around the headline and drifts out past the reader */
+  .op { position: relative; height: 100svh; min-height: 560px; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .op { height: 200svh; } }
+  .op__pin { --h: 0; position: relative; height: 100svh; min-height: 560px; overflow: hidden; background: linear-gradient(180deg, #b9d3f6, #e6effb 46%, var(--cream) 88%); }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .op__pin { position: sticky; top: 0; } }
+  .op__in { position: absolute; z-index: 6; left: 50%; top: 50%; width: min(56vw, 980px); translate: -50% -50%; text-align: center; pointer-events: none; opacity: calc(1 - var(--h) * 1.3); }
+  .op__h { font: 400 clamp(44px, 6vw, 112px)/0.94 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .op__h em { color: var(--blue); }
+  .op__p { margin-top: 20px; font: 400 17px/1.4 var(--sans); color: #3a3e48; }
+  .op__b { position: absolute; left: calc(var(--x) * 1%); top: calc(var(--y) * 1%); width: calc(var(--w) * 1%); rotate: calc(var(--r) * 1deg);
+    translate: calc(-50% + (var(--x) - 50) * var(--h) * 0.9vw) calc(-50% + (var(--y) - 50) * var(--h) * 0.9vh); scale: calc(1 + var(--h) * 0.7); }
+  .op__b img { width: 100%; height: auto; transition: scale 0.6s var(--ease-out), rotate 0.6s var(--ease-out); }
+  /* squarer screens: what stands on the floor (the portrait, the stack, the inbox) stays on the floor */
+  @media (min-width: 861px) and (max-aspect-ratio: 7/5) { .op__b[data-floor] { top: calc(var(--y) * 1% + 9svh); } }
+  @media (max-width: 860px) and (max-height: 720px) { .op__pin .op__in { top: 53%; } .op__pin .op__h { font-size: 38px; } .op__pin .op__b { width: calc(var(--mw) * 0.8%); } .op__pin .op__b:not([data-floor]) { top: calc(var(--my) * 0.82%); } }
+  .op__b:hover img, .op__b:focus-visible img { scale: 1.07; rotate: -2deg; }
+  .op__b:focus-visible { outline: 2px solid var(--blue); outline-offset: 6px; border-radius: 12px; }
 
-  .stage { position: relative; margin: 0; }
-  .stage__frame { position: relative; overflow: hidden; border-radius: clamp(14px, 1.6vw, 26px); aspect-ratio: 16 / 9; max-height: 84vh; width: 100%; background: #e9e3d8; box-shadow: 0 40px 80px -50px rgb(20 30 60 / 0.55); }
-  .stage__img { width: 100%; height: 100%; object-fit: cover; will-change: transform; transition: opacity 0.45s; }
-  .stage__img.is-swap { opacity: 0; }
+  /* films: the first fills the screen, then the three sit together */
+  .fm { left: calc(var(--fx) * 1%); top: calc(var(--fy) * 1%); width: calc(var(--fw) * 1%); aspect-ratio: 16 / 9; overflow: hidden; border-radius: 22px; background: #000; color: #fff; z-index: var(--fz); --dr: 0; --mr: 0; }
+  .fm--0 { --fx: 0; --fy: 5; --fw: 100; --fz: 3; --dx: 21; --dy: -12; --ds: 0.53; --mx: 0; --my: -16; --ms: 0.9; }
+  .fm--1 { --fx: 20; --fy: 30; --fw: 50; --fz: 2; --dx: 12.6; --dy: 21.5; --ds: 0.51; --mx: -22; --my: 60; --ms: 0.87; }
+  .fm--2 { --fx: 30; --fy: 30; --fw: 50; --fz: 2; --dx: 29.4; --dy: 21.5; --ds: 0.51; --mx: 13; --my: 60; --ms: 0.87; }
+  .fm img, .fm video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .fm video { opacity: 0; transition: opacity 0.5s; } .fm video.on { opacity: 1; }
+  .fm__t { position: absolute; left: 4%; bottom: 6%; display: flex; align-items: center; gap: 0.6em; font: 500 28px/1 var(--sans); text-shadow: 0 1px 14px rgb(0 0 0 / 0.7); opacity: var(--c); }
+  .fm__t::before { content: ''; border-left: 0.72em solid; border-block: 0.44em solid transparent; }
 
-  .cs__body { display: grid; grid-template-columns: minmax(200px, 0.8fr) 2.2fr; gap: clamp(24px, 4vw, 64px); margin-top: clamp(28px, 4vh, 44px); }
-  .cs__pname { font: 400 clamp(30px, 2.8vw, 44px)/1 var(--display); letter-spacing: -0.015em; }
-  .cs__line { margin-top: 10px; font: 400 15px/1.45 var(--sans); color: var(--wk-mute); max-width: 24em; }
-  .cs__links { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 16px; }
-  .cs__links a { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
-  .cs__links a:hover { color: var(--blue); }
-  .cs__note, .cs__private { margin-top: 14px; color: var(--wk-mute); text-transform: none; letter-spacing: 0.02em; font-size: 12px; line-height: 1.5; max-width: 26em; }
-  .cs__cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(18px, 2.4vw, 40px); }
-  .cs__cols dt { color: var(--wk-mute); padding-bottom: 10px; border-bottom: 1px solid var(--wk-line); margin-bottom: 12px; }
-  .cs__cols dd { font: 400 15.5px/1.55 var(--sans); }
+  /* Zodeck: pick a role and see what it may open */
+  .rb { position: absolute; left: 50%; top: 14%; width: 44%; padding: clamp(14px, 1.6vw, 28px); border-radius: 26px; background: rgb(255 255 255 / 0.05); }
+  .rb__mods, .rb__r { display: grid; grid-template-columns: 1.5fr repeat(6, 1fr); align-items: center; width: 100%; }
+  .rb__mods { font: 400 13px/1.2 var(--sans); opacity: 0.7; text-align: center; padding-bottom: 8px; }
+  .rb__r { min-height: clamp(40px, 5.6svh, 58px); padding: 0 6px 0 14px; border-radius: 14px; text-align: left; font: 400 clamp(17px, 1.4vw, 23px)/1 var(--display); transition: background 0.3s; }
+  .rb__r:hover { background: rgb(255 255 255 / 0.06); }
+  .rb__r[aria-pressed='true'] { background: var(--blue-2); }
+  .rb__r i { justify-self: center; width: 15px; height: 15px; border-radius: 50%; scale: clamp(0, var(--p) * 4 - var(--k) * 0.3, 1); transition: background 0.3s, box-shadow 0.3s, opacity 0.3s; }
+  .rb__r .v2 { background: #8fb0ff; } .rb__r .v1 { box-shadow: inset 0 0 0 2px #8fb0ff; } .rb__r .v0 { width: 5px; height: 5px; background: rgb(255 255 255 / 0.25); }
+  .rb__r[aria-pressed='true'] .v2 { background: #fff; } .rb__r[aria-pressed='true'] .v1 { box-shadow: inset 0 0 0 2px #fff; } .rb__r[aria-pressed='true'] .v0 { background: rgb(255 255 255 / 0.6); }
+  .rb__say { min-height: 3em; margin-top: 16px; padding: 0 14px; font: 400 16px/1.45 var(--sans); }
 
-  /* screens strip */
-  .strip { display: flex; gap: 14px; margin: clamp(28px, 4vh, 44px) calc(var(--m) * -1) 0; padding: 4px var(--m) 14px; overflow-x: auto; list-style: none; scroll-snap-type: x proximity; scrollbar-width: thin; scrollbar-color: var(--wk-line) transparent; }
-  .strip__it { flex: none; scroll-snap-align: start; }
-  .strip__it button { display: block; height: clamp(150px, 15vw, 230px); aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #e6e0d4; box-shadow: 0 0 0 1px var(--wk-line), 0 18px 30px -24px rgb(20 30 60 / 0.6); cursor: zoom-in; transition: translate 0.4s var(--ease-out), box-shadow 0.4s; }
-  .strip__it--phone button { aspect-ratio: 9 / 19.5; border-radius: 18px; }
-  .strip__it button:hover { translate: 0 -4px; }
-  .strip__it button:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-  .strip__it img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+  /* screens: a full-screen contact sheet you scroll sideways */
+  .gal { width: 100vw; max-width: none; height: 100dvh; max-height: none; margin: 0; padding: 0; border: 0; background: #0b0c0e; color: #f6f1e7; }
+  .gal[open] { display: grid; grid-template-rows: auto 1fr; }
+  .gal__top { display: flex; justify-content: space-between; align-items: center; padding: 18px var(--m); font: 400 24px/1 var(--display); }
+  .gal__top button { min-height: 44px; padding: 0 20px; border-radius: 999px; background: #f6f1e7; color: #0b0c0e; font: 500 15px/1 var(--sans); }
+  .gal__row { display: flex; align-items: center; gap: 28px; padding: 0 var(--m) 30px; overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior: contain; }
+  .gal__row figure { flex: none; scroll-snap-align: center; }
+  .gal__row img { display: block; width: auto; height: auto; max-height: calc(100dvh - 170px); max-width: 78vw; border-radius: 14px; }
+  .gal__row figcaption { margin-top: 12px; font: 400 15px/1.4 var(--sans); opacity: 0.75; }
+  .gal video { width: 100%; height: 100%; min-height: 0; padding: 0 var(--m) 30px; object-fit: contain; }
 
-  /* Qyverix chapter */
-  .qx__bar { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: clamp(30px, 5vh, 52px) 0 18px; }
-  .qx__tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-  .qx__tabs button, .qx__theme button { padding: 10px 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--wk-line); transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
-  .qx__tabs button[aria-selected='true'], .qx__theme button[aria-pressed='true'] { background: var(--wk-ink); color: var(--cream); box-shadow: none; }
-  .qx__tabs button:focus-visible, .qx__theme button:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
-  .qx__theme { display: flex; gap: 4px; padding: 4px; border-radius: 999px; box-shadow: inset 0 0 0 1px var(--wk-line); transition: opacity 0.3s; }
-  .qx__theme button { box-shadow: none; padding: 8px 14px; }
-  .qx__theme.is-off { opacity: 0.35; pointer-events: none; }
-  .cs--q[data-theme='dark'] { --wk-ink: #f1ede4; --wk-mute: rgb(241 237 228 / 0.58); --wk-line: rgb(241 237 228 / 0.14); background: #111214; color: var(--wk-ink); }
-  .cs--q[data-theme='dark'] .qx__tabs button[aria-selected='true'], .cs--q[data-theme='dark'] .qx__theme button[aria-pressed='true'] { color: #111214; }
-  .cs--q[data-theme='dark'] .cs__logo--q { content: url('/logos/qyverix-light.webp'); }
-  .cs--q[data-theme='dark'] .strip__it button { background: #1b1c1f; }
-  .kip { position: absolute; right: clamp(-10px, -1vw, 0px); bottom: clamp(-30px, -3vw, -20px); width: clamp(84px, 9vw, 150px); height: auto; filter: drop-shadow(0 18px 20px rgb(0 0 0 / 0.28)); animation: kip 4.2s ease-in-out infinite; pointer-events: none; z-index: 2; }
-  @keyframes kip { 50% { translate: 0 -8px; rotate: -3deg; } }
-
-  /* films */
-  .reel { display: grid; grid-template-columns: 2fr 1fr; grid-template-rows: 1fr 1fr; gap: 12px; aspect-ratio: 3 / 1.5; }
-  .reel__it { position: relative; overflow: hidden; border-radius: 16px; background: #000; color: #fff; text-align: left; }
-  .reel__it:first-child { grid-row: span 2; }
-  .reel__it img { width: 100%; height: 100%; object-fit: cover; transition: scale 0.8s var(--ease-out), opacity 0.4s; opacity: 0.86; }
-  .reel__it:hover img { scale: 1.04; opacity: 1; }
-  .reel__t { position: absolute; left: 16px; bottom: 14px; font: 400 13px/1.2 var(--sans); }
-  .reel__play { position: absolute; right: 16px; bottom: 14px; width: 44px; height: 44px; border-radius: 50%; background: rgb(255 255 255 / 0.92); }
-  .reel__play::after { content: ''; position: absolute; left: 17px; top: 14px; border-left: 14px solid #111; border-block: 8px solid transparent; }
-  .reel__it:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
-
-  /* Zodeck: RBAC matrix */
-  .stage--rbac { padding: clamp(22px, 3vw, 48px); border-radius: clamp(14px, 1.6vw, 26px); background: #0f1116; color: #e9e6df; }
-  .rbac { display: grid; grid-template-columns: minmax(110px, 1.3fr) repeat(6, 1fr); gap: 0; }
-  .rbac > div { padding: 12px 8px; border-bottom: 1px solid rgb(233 230 223 / 0.08); display: flex; align-items: center; }
-  .rbac__corner, .rbac__mod { color: rgb(233 230 223 / 0.5); justify-content: center; }
-  .rbac__corner { justify-content: flex-start; }
-  .rbac__role { font: 400 clamp(15px, 1.3vw, 20px)/1 var(--display); }
-  .rbac__cell { justify-content: center; }
-  .rbac__cell i, .rbac__key i { display: block; width: 14px; height: 14px; border-radius: 50%; }
-  .rbac__cell--2 i, .rbac__key .k2 { background: #6f9bff; box-shadow: 0 0 18px #2f6bff; }
-  .rbac__cell--1 i, .rbac__key .k1 { background: transparent; box-shadow: inset 0 0 0 2px #6f9bff; }
-  .rbac__cell--0 i, .rbac__key .k0 { width: 5px; height: 5px; background: rgb(233 230 223 / 0.18); }
-  .rbac__key { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 20px; color: rgb(233 230 223 / 0.6); }
-  .rbac__key span { display: inline-flex; align-items: center; gap: 8px; }
-  .rbac__auth { text-transform: none; letter-spacing: 0.02em; }
-  .rbac__auth::before { content: ''; width: 18px; height: 2px; background: #6f9bff; }
-
-  /* lightbox */
-  .zoom { width: min(1400px, 94vw); max-height: 92vh; margin: auto; padding: 0; border: 0; background: transparent; overflow: visible; }
-  .zoom::backdrop { background: rgb(8 10 16 / 0.84); }
-  .zoom img, .zoom video { display: block; width: 100%; max-height: 82vh; object-fit: contain; border-radius: 12px; background: #000; }
-  .zoom__x { position: absolute; right: 0; top: -44px; padding: 9px 14px; border-radius: 999px; background: #fff; color: #111; font: 400 12px/1 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
-  .zoom__cap { margin-top: 12px; color: #e9e6df; font: 400 14px/1.4 var(--sans); text-align: center; }
-
-  @media (max-width: 900px) {
-    .cs__top { grid-template-columns: 40px 1fr; }
-    .cs__role { grid-column: 1 / -1; align-items: flex-start; text-align: left; flex-direction: row; flex-wrap: wrap; gap: 4px 14px; }
-    .cs__intro, .cs__title { margin-left: 0; }
-    .cs__body { grid-template-columns: 1fr; }
-    .cs__cols { grid-template-columns: 1fr; gap: 22px; }
-    .stage__frame { aspect-ratio: 4 / 3; }
-    .reel { grid-template-columns: 1fr; grid-template-rows: none; aspect-ratio: auto; }
-    .reel__it { aspect-ratio: 16 / 9; }
-    .reel__it:first-child { grid-row: auto; }
-    .rbac { grid-template-columns: 92px repeat(6, 1fr); font-size: 10px; }
-    .rbac__mod { writing-mode: vertical-rl; rotate: 180deg; padding: 8px 0 !important; }
-    .rbac__role { font-size: 13px; }
-    .kip { width: 72px; bottom: -22px; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .kip { animation: none; }
+  @media (max-width: 860px) {
+    .op__in { width: 86vw; top: 48%; } .op__h { font-size: clamp(40px, 11.6vw, 60px); } .op__p { font-size: 15px; }
+    .op__b { left: calc(var(--mx) * 1%); top: calc(var(--my) * 1%); width: calc(var(--mw) * 1%); translate: calc(-50% + (var(--mx) - 50) * var(--h) * 1vw) calc(-50% + (var(--my) - 50) * var(--h) * 0.9vh); }
+    .fm__t { font-size: 15px; } .fm { border-radius: 10px; }
+    .rb { left: 4%; top: -34%; width: 92%; padding: 10px 6px; border-radius: 18px; }
+    .rb__mods { font-size: 9.5px; } .rb__r { min-height: 35px; font-size: 16px; padding-left: 8px; } .rb__r i { width: 12px; height: 12px; }
+    .rb__say { margin-top: 8px; font-size: 14px; padding: 0 8px; }
+    .gal__row img { max-width: 86vw; }
   }
 </style>
 

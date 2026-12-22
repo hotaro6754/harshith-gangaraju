@@ -1,6 +1,6 @@
 // EARTH-6754 sound engine. Original: every cue is synthesized here with Web Audio.
 // Off by default; plays only after the visitor turns it on. State persists across routes.
-export type Cue = 'thwip' | 'swing' | 'impact' | 'sense' | 'rift' | 'success' | 'tick' | 'tear';
+export type Cue = 'thwip' | 'swing' | 'impact' | 'sense' | 'rift' | 'success' | 'tick' | 'tear' | 'part' | 'join';
 const KEY = 'e6754-sound';
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -64,6 +64,15 @@ export function play(cue: Cue) {
     o.connect(g); env(g, t, 0.002, 0.22, 0.16); o.start(t); o.stop(t + 0.2);
   } else if (cue === 'success') {
     [523.25, 659.25, 987.77].forEach((fq, i) => { const o = c.createOscillator(), og = c.createGain(); o.type = 'triangle'; o.frequency.value = fq; o.connect(og).connect(out); env(og, t + i * 0.09, 0.01, 0.3, 0.5); o.start(t + i * 0.09); o.stop(t + 1); });
+  } else if (cue === 'part' || cue === 'join') {
+    // a plastic shell letting go, or clicking shut: two short knocks, falling when it closes
+    (cue === 'part' ? [0, 0.055] : [0, 0.04]).forEach((d, i) => {
+      const n = noise(c, 0.05), f = c.createBiquadFilter(), ng = c.createGain(); f.type = 'bandpass'; f.Q.value = 9;
+      f.frequency.value = cue === 'part' ? [1500, 2300][i] : [2100, 1100][i];
+      n.connect(f).connect(ng).connect(out); env(ng, t + d, 0.001, 1.1, 0.045); n.start(t + d); n.stop(t + d + 0.06);
+      const o = c.createOscillator(), og = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(cue === 'part' ? 190 : 150, t + d); o.frequency.exponentialRampToValueAtTime(70, t + d + 0.07);
+      o.connect(og).connect(out); env(og, t + d, 0.001, 0.5, 0.07); o.start(t + d); o.stop(t + d + 0.1);
+    });
   } else if (cue === 'tick') {
     const o = c.createOscillator(); o.type = 'square'; o.frequency.value = 2400; o.connect(g); env(g, t, 0.001, 0.05, 0.03); o.start(t); o.stop(t + 0.05);
   }

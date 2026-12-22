@@ -1,33 +1,82 @@
 ---
-// Header: the name, and a three-line button that stays with you down the page. The links, the role and
-// the Vizag clock live in the menu it opens, not across the hero.
+// Header: the name, and a three-line button that stays with you down the page. The menu it opens is two
+// halves: the four links, and a room for whichever one you point at: the drawer of works, the ten rooms,
+// the way to write. On phones the drawer sits under the links.
+import { qyverix, clients } from '../data/clients';
+import { craftName } from '../data/units';
+import { interests } from '../data/interests';
+
 const links = [
-  { href: '/', label: 'Home' },
-  { href: '/#work', label: 'Work' },
-  { href: '/#beyond', label: 'Beyond' },
-  { href: '/#contact', label: 'Contact' },
+  { href: '/', label: 'Home', id: 'home' },
+  { href: '/#work', label: 'Work', id: 'work' },
+  { href: '/#beyond', label: 'Beyond', id: 'beyond' },
+  { href: '/#contact', label: 'Contact', id: 'contact' },
 ];
 const path = Astro.url.pathname;
+const sm = (s?: string) => s?.replace(/\/work\/(mock|flat)\//, '/work/sheet/');
+const files = [
+  { name: 'Qyverix', part: `${qyverix.products.length - 1} products and the films`, href: '/work#c-qyverix', c: '#0f0d0a', dark: true, art: '/work/sheet/cloud-dark.webp' },
+  ...clients.slice(0, 7).map((c, i) => ({ name: c.name, part: craftName[c.craft], href: c.href ?? `/work#c-${c.id}`, c: c.room?.c ?? ['#d5dfd2', '#e6d3c3'][i % 2], dark: c.room?.dark, art: sm(c.room?.art ?? c.stage) })),
+];
+const wall: Record<string, [string, string]> = { music: ['#b9f0c8', '#0b0c0e'], films: ['#4a1822', '#fbf3e6'], anime: ['#f0d6ae', '#0b0c0e'], games: ['#101634', '#fff'], design: ['#e9381f', '#fff'], sketch: ['#1e3ea8', '#fff'], ai: ['#0b0c0e', '#f6f1e6'], break: ['#cfe0f8', '#0b0c0e'], tools: ['#e9e2d3', '#0b0c0e'], photo: ['#c98a4b', '#0b0c0e'] };
 ---
 <header class="nav">
   <a class="nav__logo" href="/" aria-label="Harshith Gangaraju, home"><span>Harshith</span><span>Gangaraju<i>.</i></span></a>
+  <button class="nav__snd" type="button" aria-pressed="false" aria-label="Sound" data-snd><i></i><i></i><i></i><i></i></button>
   <button class="nav__burger" type="button" aria-expanded="false" aria-controls="nav-menu" aria-label="Menu" data-nav-btn>
     <i></i><i></i><i></i>
   </button>
 </header>
 
 <div class="menu" id="nav-menu" data-nav-menu hidden>
-  <nav class="menu__links" aria-label="Primary">
-    <ul>
-      {links.map((l, i) => (
-        <li><a href={l.href} data-nav-link aria-current={l.href === path ? 'page' : undefined}><span class="menu__n">0{i + 1}</span>{l.label}</a></li>
-      ))}
-    </ul>
-  </nav>
-  <div class="menu__info">
-    <p>Product engineer</p>
-    <p>Based in Visakhapatnam, India</p>
-    <p data-clock>Vizag · --:--</p>
+  <div class="menu__l">
+    <nav class="menu__links" aria-label="Primary">
+      <ul>
+        {links.map((l) => (
+          <li><a href={l.href} data-nav-link data-for={l.id} aria-current={l.href === path ? 'page' : undefined}>{l.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu__info">
+      <p>Product engineer</p>
+      <p>Based in Visakhapatnam, India</p>
+      <p data-clock>Vizag · --:--</p>
+      <p><button class="menu__snd" type="button" aria-pressed="false" data-snd>Sound: <span data-snd-t>off</span></button></p>
+    </div>
+  </div>
+
+  <div class="menu__r">
+    <div class="mr mr--home" data-room-for="home" aria-hidden="true">
+      <img src="/model/whole.webp" alt="" loading="lazy" decoding="async" data-mr-tilt />
+    </div>
+
+    <div class="mr mr--work is-on" data-room-for="work">
+      <ul class="dr" aria-label="Works">
+        {files.map((f, i) => (
+          <li class:list={['dr__f', { 'dr__f--dark': f.dark }]} style={`--c:${f.c};--i:${i}`}>
+            <a href={f.href} data-nav-link>
+              {f.art && <img src={f.art} alt="" loading="lazy" decoding="async" />}
+              <span class="dr__n">{f.name}</span><span class="dr__p">{f.part}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="mr mr--beyond" data-room-for="beyond">
+      <ul class="wl" aria-label="Rooms">
+        {interests.map((it) => <li><a href={`/#room-${it.id}`} data-nav-link style={`--c:${wall[it.id][0]};--t:${wall[it.id][1]}`}>{it.name}</a></li>)}
+      </ul>
+    </div>
+
+    <div class="mr mr--contact" data-room-for="contact">
+      <p class="ct__q">Say what should feel obvious.</p>
+      <ul class="ct">
+        <li><a href="mailto:cto@qyverix.in">cto@qyverix.in</a></li>
+        <li><a href="https://github.com/hotaro6754" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></li>
+        <li><a href="https://www.linkedin.com/in/harshith-gangaraju-09a69638b/" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">↗</span></a></li>
+      </ul>
+    </div>
   </div>
 </div>
 
@@ -39,44 +88,125 @@ const path = Astro.url.pathname;
   .nav__logo i { font-style: normal; color: var(--blue); }
 
   .nav__burger { position: fixed; top: clamp(18px, 3vh, 34px); right: var(--m); z-index: 120; display: grid; place-content: center; gap: 5px; width: 54px; height: 54px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / 0.55); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 10px 30px -12px rgb(30 60 140 / 0.45); cursor: var(--hand); transition: background 0.3s, scale 0.3s var(--ease-out); }
+  /* sound is off until asked for; the bars move while it is on */
+  .nav__snd { position: fixed; top: clamp(18px, 3vh, 34px); right: calc(var(--m) + 64px); z-index: 99; display: flex; justify-content: center; align-items: center; gap: 3px; width: 54px; height: 54px; border-radius: 50%; background: rgb(255 255 255 / 0.55); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6), 0 10px 30px -12px rgb(30 60 140 / 0.45); cursor: var(--hand); transition: background 0.3s, scale 0.3s var(--ease-out); }
+  .nav__snd:hover { scale: 1.06; background: rgb(255 255 255 / 0.85); }
+  .nav__snd:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .nav__snd i { width: 2.5px; height: 16px; border-radius: 2px; background: var(--blue); scale: 1 0.18; transition: scale 0.3s; }
+  .nav__snd[aria-pressed='true'] i { animation: snd 0.9s ease-in-out infinite alternate; } .nav__snd i:nth-child(2) { animation-delay: -0.5s !important; } .nav__snd i:nth-child(3) { animation-delay: -0.2s !important; } .nav__snd i:nth-child(4) { animation-delay: -0.75s !important; }
+  @keyframes snd { from { scale: 1 0.25; } to { scale: 1 1; } }
+  @media (prefers-reduced-motion: reduce) { .nav__snd[aria-pressed='true'] i { animation: none; scale: 1 0.7; } }
+  .menu__snd { min-height: 32px; text-decoration: underline; text-underline-offset: 4px; pointer-events: auto; }
+  @media (max-width: 860px) { .nav__snd { display: none; } }
   .nav__burger:hover { scale: 1.06; background: rgb(255 255 255 / 0.85); }
+  .nav__burger[aria-expanded='true'] { background: #fff; }
   .nav__burger:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
   .nav__burger i { display: block; width: 20px; height: 2px; border-radius: 2px; background: var(--blue); transition: translate 0.4s var(--ease-out), rotate 0.4s var(--ease-out), opacity 0.2s; }
   .nav__burger[aria-expanded='true'] i:nth-child(1) { translate: 0 7px; rotate: 45deg; }
   .nav__burger[aria-expanded='true'] i:nth-child(2) { opacity: 0; }
   .nav__burger[aria-expanded='true'] i:nth-child(3) { translate: 0 -7px; rotate: -45deg; }
 
-  .menu { position: fixed; inset: 0; z-index: 99; display: grid; grid-template-rows: 1fr auto; padding: clamp(96px, 14vh, 140px) var(--m) clamp(28px, 5vh, 48px); background: linear-gradient(180deg, #cfe0f8, #fbf8f2 70%); color: #0b0c0e; clip-path: circle(0% at calc(100% - var(--m) - 26px) clamp(44px, 6vh, 60px)); }
+  .menu { position: fixed; inset: 0; z-index: 99; display: grid; grid-template-columns: 42fr 58fr; background: linear-gradient(180deg, #cfe0f8, #fbf8f2 70%); color: #0b0c0e; overflow: hidden; }
   .menu[hidden] { display: none; }
-  .menu__links ul { display: grid; gap: 0.06em; }
-  .menu__links a { display: inline-flex; align-items: baseline; gap: 18px; font: 400 clamp(56px, 10vw, 150px)/0.95 var(--display); letter-spacing: -0.03em; transition: color 0.25s, translate 0.35s var(--ease-out); }
-  .menu__links a:hover, .menu__links a:focus-visible { color: var(--blue); translate: 12px 0; }
+  .menu__l { display: grid; grid-template-rows: 1fr auto; padding: clamp(110px, 17vh, 170px) 0 clamp(28px, 5vh, 48px) var(--m); }
+  .menu__links ul { display: grid; gap: 0.06em; list-style: none; }
+  .menu__links a { display: inline-block; font: 400 clamp(56px, min(9.4vw, 17vh), 160px)/0.95 var(--display); letter-spacing: -0.035em; transition: color 0.25s, translate 0.35s var(--ease-out); }
+  .menu__links a:hover, .menu__links a:focus-visible, .menu__links a.is-on { color: var(--blue); translate: 14px 0; }
   .menu__links a[aria-current] { font-style: italic; }
-  .menu__n { font: 400 13px/1 var(--mono); letter-spacing: 0.06em; color: var(--blue); }
-  .menu__info { display: flex; flex-wrap: wrap; gap: 8px 40px; font: 400 13px/1.4 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: rgb(11 12 14 / 0.55); }
+  .menu__links a:focus-visible { outline: 2px solid var(--blue); outline-offset: 4px; }
+  .menu__info { display: grid; gap: 4px; font: 450 15px/1.4 var(--sans); color: rgb(11 12 14 / 0.76); }
+
+  /* the right half: one room per link, each sliding up over the last */
+  .menu__r { position: relative; overflow: hidden; border-radius: 40px 0 0 40px; background: #a9c9f7; }
+  .mr { position: absolute; inset: 0; visibility: hidden; clip-path: inset(100% 0 0 0); transition: clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1), visibility 0s 0.7s; }
+  .mr.is-was { visibility: visible; clip-path: inset(0); transition: none; }
+  .mr.is-on { z-index: 2; visibility: visible; clip-path: inset(0); transition: clip-path 0.7s cubic-bezier(0.7, 0, 0.2, 1); }
+
+  .mr--home { display: grid; place-items: center; background: linear-gradient(180deg, #6fa6f5, #cfe0f8 80%); }
+  .mr--home img { width: min(82%, 96vh); height: auto; filter: drop-shadow(0 60px 50px rgb(20 50 140 / 0.35)); }
+
+  /* the drawer: point at a file and it slides up out of the others */
+  .mr--work { background: #efe7d8; }
+  .dr { position: absolute; inset: clamp(26px, 4.5vh, 46px) 0 0; display: flex; flex-direction: column; list-style: none; }
+  .dr__f { position: relative; flex: 1 1 0; min-height: 0; transition: flex-grow 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+  .dr__f a { position: absolute; inset: 0 0 -34px; display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; padding: clamp(14px, 2.5vh, 26px) clamp(20px, 2.6vw, 44px); border-radius: 30px 30px 0 0; background: var(--c); color: #0b0c0e; overflow: hidden; box-shadow: 0 -10px 30px -18px rgb(11 12 14 / 0.5); }
+  .dr__f--dark a { color: #fbf6ec; }
+  .dr__f:hover, .dr__f:focus-within { flex-grow: 3.1; }
+  .dr__n { position: relative; z-index: 1; font: 400 clamp(26px, min(3.1vw, 5.2vh), 54px)/1 var(--display); letter-spacing: -0.02em; transition: scale 0.5s var(--ease-out); transform-origin: 0 0; }
+  .dr__p { position: relative; z-index: 1; padding-top: 0.6em; font: 450 15px/1.2 var(--sans); white-space: nowrap; transition: opacity 0.2s; }
+  .dr__f:first-child .dr__p { margin-right: 74px; }
+  .dr__f:hover .dr__p, .dr__f:focus-within .dr__p { opacity: 0; }
+  .dr__f:hover .dr__n, .dr__f:focus-within .dr__n { scale: 1.18; }
+  .dr__f a img { position: absolute; right: 0; top: 0; width: 56%; height: 100%; object-fit: cover; object-position: 50% 45%; -webkit-mask: linear-gradient(90deg, transparent, #000 34%); mask: linear-gradient(90deg, transparent, #000 34%); opacity: 0; translate: 40px 0; transition: opacity 0.35s, translate 0.7s var(--ease-out); }
+  .dr__f:hover a img, .dr__f:focus-within a img { opacity: 1; translate: 0 0; }
+  .dr__f a:focus-visible { outline: 2px solid var(--blue); outline-offset: -5px; }
+
+  /* the ten rooms, by their own colours */
+  .mr--beyond { background: #cfe0f8; }
+  .wl { position: absolute; inset: 0; display: grid; grid-template: repeat(5, 1fr) / 1fr 1fr; list-style: none; }
+  .wl li { display: grid; min-width: 0; }
+  .wl a { display: flex; align-items: flex-end; padding: clamp(12px, 2vh, 22px) clamp(16px, 2vw, 32px); background: var(--c); color: var(--t); font: 400 clamp(26px, min(3.1vw, 6vh), 56px)/0.96 var(--display); letter-spacing: -0.02em; transition: padding 0.45s var(--ease-out); }
+  .wl a:hover, .wl a:focus-visible { padding-bottom: clamp(26px, 4.6vh, 50px); font-style: italic; }
+  .wl a:focus-visible { outline: 2px solid currentColor; outline-offset: -7px; }
+
+  .mr--contact { display: grid; align-content: end; gap: 5vh; padding: clamp(24px, 5vh, 56px) clamp(20px, 3.4vw, 60px); background: linear-gradient(180deg, #24407f 0%, #b06a86 46%, #f6a765 78%, #ffd9a0); color: #0b0c0e; }
+  .ct__q { max-width: 14ch; font: 400 clamp(24px, 2.4vw, 40px)/1.05 var(--display); color: #fff; margin-bottom: auto; }
+  .ct { display: grid; list-style: none; }
+  .ct a { display: inline-block; font: 400 clamp(34px, 5.4vw, 98px)/1.04 var(--display); letter-spacing: -0.03em; transition: translate 0.35s var(--ease-out); }
+  .ct a:hover, .ct a:focus-visible { translate: 14px 0; font-style: italic; }
+  .ct a:focus-visible { outline: 2px solid #0b0c0e; outline-offset: 4px; }
+
+  @media (max-width: 860px) {
+    .menu { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    .menu__l { padding: 100px var(--m) 18px; gap: 14px; }
+    .menu__links a { font-size: clamp(48px, 14vw, 68px); line-height: 0.92; }
+    .menu__info { display: flex; flex-wrap: wrap; gap: 2px 14px; font-size: 13.5px; }
+    .menu__r { border-radius: 26px 26px 0 0; min-height: 0; }
+    .mr:not(.mr--work) { display: none; } .mr--work { clip-path: none; visibility: visible; }
+    .dr { inset: 14px 0 0; } .dr__f a { border-radius: 20px 20px 0 0; padding: 11px 18px; } .dr__n { font-size: 24px; } .dr__p { padding-top: 6px; font-size: 13px; } .dr__f:first-child .dr__p { margin-right: 0; }
+    .dr__f:hover, .dr__f:focus-within { flex-grow: 1; } .dr__f:hover .dr__p, .dr__f:focus-within .dr__p { opacity: 1; } .dr__f a img { display: none; }
+  }
+  @media (max-width: 860px) and (max-height: 700px) { .menu__l { padding-top: 84px; } .menu__links a { font-size: 40px; } .menu__info { display: none; } }
+  @media (prefers-reduced-motion: reduce) { .mr, .mr.is-on, .dr__f, .dr__f a img, .menu__links a, .wl a, .ct a { transition: none; } }
 </style>
 
 <script>
   import { gsap, onPage, reduced, lenis } from '../scripts/core';
+  import { isOn, setOn } from '../scripts/sound';
 
   onPage(({ cleanup }) => {
     const btn = document.querySelector<HTMLButtonElement>('[data-nav-btn]');
     const menu = document.querySelector<HTMLElement>('[data-nav-menu]');
     if (!btn || !menu) return;
     const rm = reduced();
-    const items = [...menu.querySelectorAll<HTMLElement>('li, .menu__info p')];
-    let open = false;
+    const items = [...menu.querySelectorAll<HTMLElement>('.menu__links li, .menu__info p')];
+    const drawer = [...menu.querySelectorAll<HTMLElement>('.dr__f a')];
+    const rooms = [...menu.querySelectorAll<HTMLElement>('[data-room-for]')], links = [...menu.querySelectorAll<HTMLElement>('[data-for]')];
+    const others = () => [...document.body.children].filter((x) => !x.contains(btn) && !x.contains(menu)) as HTMLElement[];
+    let open = false, opened = 0;
 
+    const room = (id: string) => {
+      const next = rooms.find((r) => r.dataset.roomFor === id)!;
+      links.forEach((l) => l.classList.toggle('is-on', l.dataset.for === id));
+      if (next.classList.contains('is-on')) return;
+      rooms.forEach((r) => { r.classList.toggle('is-was', r.classList.contains('is-on')); r.classList.remove('is-on'); });
+      next.classList.add('is-on');
+    };
     const set = (v: boolean) => {
       open = v;
       btn.setAttribute('aria-expanded', String(v));
       btn.setAttribute('aria-label', v ? 'Close menu' : 'Menu');
+      others().forEach((x) => (x.inert = v));
+      gsap.killTweensOf([menu, ...items, ...drawer]);
       if (v) {
+        opened = performance.now();
         menu.hidden = false; lenis()?.stop(); document.documentElement.style.overflow = 'hidden';
+        room('work');
+        links[0].focus({ preventScroll: true });
         if (rm) { menu.style.clipPath = 'none'; return; }
         gsap.fromTo(menu, { clipPath: 'circle(0% at calc(100% - 60px) 50px)' }, { clipPath: 'circle(150% at calc(100% - 60px) 50px)', duration: 0.8, ease: 'power3.inOut' });
         gsap.fromTo(items, { yPercent: 60, opacity: 0 }, { yPercent: 0, opacity: 1, duration: 0.8, ease: 'expo.out', stagger: 0.06, delay: 0.25 });
-        menu.querySelector<HTMLElement>('a')?.focus({ preventScroll: true });
+        gsap.fromTo(drawer, { yPercent: 130 }, { yPercent: 0, duration: 0.9, ease: 'expo.out', stagger: 0.045, delay: 0.3, clearProps: 'transform' });
       } else {
         lenis()?.start(); document.documentElement.style.overflow = '';
         const done = () => { menu.hidden = true; };
@@ -90,6 +220,18 @@ const path = Astro.url.pathname;
     btn.addEventListener('click', onBtn);
     document.addEventListener('keydown', onKey);
     menu.querySelectorAll('[data-nav-link]').forEach((a) => a.addEventListener('click', () => set(false)));
-    cleanup(() => { btn.removeEventListener('click', onBtn); document.removeEventListener('keydown', onKey); if (open) { lenis()?.start(); document.documentElement.style.overflow = ''; } });
+    links.forEach((l) => {
+      l.addEventListener('pointerenter', () => room(l.dataset.for!));
+      l.addEventListener('focus', () => { if (performance.now() - opened > 300) room(l.dataset.for!); }); // not for the focus we set on opening
+    });
+    const snd = [...document.querySelectorAll<HTMLButtonElement>('[data-snd]')];
+    const paint = () => { snd.forEach((b) => b.setAttribute('aria-pressed', String(isOn()))); menu.querySelector('[data-snd-t]')!.textContent = isOn() ? 'on' : 'off'; };
+    snd.forEach((b) => b.addEventListener('click', () => { setOn(!isOn()); paint(); }));
+    // a visitor who left it on: browsers only allow sound after the first press
+    if (isOn()) addEventListener('pointerdown', () => { if (isOn()) setOn(true); }, { once: true });
+    paint();
+    const tilt = menu.querySelector<HTMLElement>('[data-mr-tilt]')!;
+    if (!rm) menu.addEventListener('pointermove', (e) => { tilt.style.transform = `perspective(900px) rotateY(${((e.clientX / innerWidth - 0.5) * 26).toFixed(1)}deg) rotateX(${((0.5 - e.clientY / innerHeight) * 20).toFixed(1)}deg)`; });
+    cleanup(() => { btn.removeEventListener('click', onBtn); document.removeEventListener('keydown', onKey); if (open) { lenis()?.start(); document.documentElement.style.overflow = ''; others().forEach((x) => (x.inert = false)); } });
   });
 </script>

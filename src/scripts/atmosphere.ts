@@ -37,43 +37,84 @@ onPage(({ cleanup }) => {
   /* ---------- card ---------- */
   let opener: HTMLElement | null = null;
   let openId = '';
-  const open = (id: string, from: HTMLElement) => {
-    opener = from;
+  const nextName = card.querySelector<HTMLElement>('[data-room-name]')!;
+  // step into a room: the dialog stays, the article inside it changes
+  const enter = (id: string) => {
     openId = id;
     opened.add(id);
     try { sessionStorage.setItem('hg-opened', JSON.stringify([...opened])); } catch {}
     showCount();
     articles.forEach((a) => (a.hidden = a.dataset.card !== id));
-    card.showModal();
+    const i = articles.findIndex((a) => a.dataset.card === id), art = articles[i];
+    nextName.textContent = articles[(i + 1) % articles.length].dataset.name!;
+    card.setAttribute('aria-label', art.dataset.name!);
     card.scrollTop = 0;
-    window.__lenis?.stop();
+    rope.stop();
     if (id === 'music') rope.start();
     if (!rm) {
-      animate(card, { opacity: [0, 1], x: coarse ? [0, 0] : [40, 0], y: coarse ? [60, 0] : [0, 0], scale: [0.96, 1] }, { type: 'spring', stiffness: 320, damping: 28 });
-      const art = articles.find((a) => !a.hidden)!;
-      animate(art.querySelectorAll('.tc__head > div, .tc__head + *'), { opacity: [0, 1], y: [12, 0] }, { delay: (i: number) => 0.06 + i * 0.06, duration: 0.45 } as any);
-      animate(art.querySelector('.atm__cicon')!, { scale: [0.4, 1], rotate: [-20, 0] }, { type: 'spring', stiffness: 260, damping: 14 });
+      animate(art.querySelectorAll('.tc__head > *'), { opacity: [0, 1], y: [50, 0] }, { delay: (k: number) => 0.12 + k * 0.07, type: 'spring', stiffness: 190, damping: 22 } as any);
+      const main = art.querySelector('.tc__head')!.nextElementSibling as HTMLElement | null;
+      if (main) main.animate({ opacity: [0, 1] }, { duration: 500, delay: 180, fill: 'backwards', easing: 'ease-out' });
     }
+  };
+  // the room opens out of the object you tapped, and closes back into it
+  const origin = () => { const r = opener?.getBoundingClientRect(); return r && r.width ? `${Math.round(r.left + r.width / 2)}px ${Math.round(r.top + r.height / 2)}px` : '50% 50%'; };
+  const open = (id: string, from: HTMLElement) => {
+    opener = from;
+    const at = origin();
+    card.showModal();
+    window.__lenis?.stop();
+    enter(id);
+    card.querySelector<HTMLElement>(`[data-card="${id}"] h3`)!.focus({ preventScroll: true });
+    if (!rm) card.animate({ clipPath: [`circle(0px at ${at})`, `circle(150vmax at ${at})`] }, { duration: 900, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' });
   };
   const close = () => {
     if (!card.open) return;
     const end = () => { card.close(); rope.stop(); openId = ''; window.__lenis?.start(); opener?.focus({ preventScroll: true }); };
     if (rm) return end();
-    animate(card, { opacity: 0, scale: 0.97 }, { duration: 0.2 }).then(end);
+    const at = origin();
+    card.animate({ clipPath: [`circle(120vmax at ${at})`, `circle(0px at ${at})`] }, { duration: 520, easing: 'cubic-bezier(0.6, 0, 0.3, 1)', fill: 'forwards' }).finished.then((an) => { end(); an.cancel(); }, end);
   };
+  const walk = (d: number) => {
+    const i = articles.findIndex((a) => a.dataset.card === openId), id = articles[(i + d + articles.length) % articles.length].dataset.card!;
+    enter(id);
+    if (!rm) card.animate({ clipPath: d > 0 ? ['inset(0 0 0 100%)', 'inset(0)'] : ['inset(0 100% 0 0)', 'inset(0)'] }, { duration: 620, easing: 'cubic-bezier(0.7, 0, 0.2, 1)' });
+  };
+  card.querySelectorAll<HTMLElement>('[data-room]').forEach((b) => on(b, 'click', () => walk(+b.dataset.room!)));
   atm.querySelectorAll<HTMLElement>('[data-open]').forEach((b) => {
     on(b, 'click', () => open(b.dataset.open!, b));
     if (!coarse && !rm) on(b, 'pointerenter', () => animate(b.querySelector('.atm__tag')!, { y: [-4, 0] }, { type: 'spring', stiffness: 500, damping: 15 }));
   });
   on(card.querySelector('[data-atm-close]')!, 'click', close);
   on(card, 'cancel', (e: Event) => { e.preventDefault(); close(); });
-  on(card, 'click', (e: MouseEvent) => { if (e.target === card) close(); });
   cleanup(() => { if (card.open) card.close(); window.__lenis?.start(); });
+  // the menu links straight into a room: /#room-games
+  const goRoom = (id: string) => {
+    const b = atm.querySelector<HTMLElement>(`[data-open="${CSS.escape(id)}"]`);
+    if (!b) return;
+    window.__lenis ? window.__lenis.scrollTo(atm, { immediate: true, force: true, offset: innerHeight }) : atm.scrollIntoView();
+    if (card.open) enter(id); else open(id, b);
+  };
+  const byHash = () => {
+    if (!location.hash.startsWith('#room-')) return;
+    const id = location.hash.slice(6);
+    history.replaceState(history.state, '', location.pathname);
+    goRoom(id);
+  };
+  // already on this page: open it here, before the router turns the link into a jump
+  const onLink = (e: MouseEvent) => {
+    const a = (e.target as HTMLElement).closest?.<HTMLAnchorElement>('a[href^="/#room-"]');
+    if (!a || e.metaKey || e.ctrlKey) return;
+    e.preventDefault(); goRoom(a.hash.slice(6));
+  };
+  on(document, 'click', onLink, { capture: true }); on(window, 'hashchange', byHash);
+  setTimeout(byHash, 400);
 
   /* ---------- music player: every artist, one by one ----------
      It waits centred; the first touch slides it left and the artist steps in beside it. Play runs through
      the whole library, artist by artist, playlist by playlist; the wheel and ⏮ ⏭ step one artist. */
   const mp = card.querySelector<HTMLElement>('[data-mp]')!;
+  if (innerWidth > 860) mp.classList.add('is-on'); // room for both from the start
   const lists = [...mp.querySelectorAll<HTMLElement>('[data-mp-list]')];
   const queue = [...mp.querySelectorAll<HTMLElement>('[data-mp-a]')];
   const idx = mp.querySelector<HTMLElement>('[data-mp-i]')!;
@@ -226,6 +267,14 @@ onPage(({ cleanup }) => {
   /* ---------- films & shows: the threads, the turns, the clocks ---------- */
   const tk = card.querySelector<HTMLElement>('[data-tk]');
   if (tk) {
+    // point at a film and its colour script lights the room
+    const house = tk.closest<HTMLElement>('.tc')!;
+    tk.querySelectorAll<HTMLElement>('.tk__stub').forEach((t) => {
+      const c = [...t.querySelectorAll<HTMLElement>('.tk__script i')].map((i) => i.style.background);
+      if (c.length < 4) return;
+      const light = () => ['--p1', '--p2', '--p3'].forEach((v, k) => house.style.setProperty(v, c[k + (k > 1 ? 1 : 0)]));
+      on(t, 'pointerenter', light); on(t, 'click', light);
+    });
     const also = tk.querySelector<HTMLElement>('[data-thread-also]')!;
     const alsoText: Record<string, string> = { turn: 'Same pull as Death Note, Monster and Vinland Saga.', time: 'Same pull as Your Name.', hurt: 'Same pull as Your Lie in April and Oyasumi Punpun.' };
     const items = [...tk.querySelectorAll<HTMLElement>('[data-th]')];
@@ -279,6 +328,20 @@ onPage(({ cleanup }) => {
     cleanup(() => clearInterval(dil));
   }
 
+  /* ---------- anime and manga: pull a volume and its colour lights the room ---------- */
+  const shNow = card.querySelector<HTMLElement>('[data-sh-now]')!, shRoom = shNow.closest<HTMLElement>('.tc')!;
+  const px = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  card.querySelectorAll<HTMLElement>('[data-sh-t]').forEach((li) => {
+    const pull = () => {
+      if (shNow.textContent === li.dataset.shT) return;
+      shNow.textContent = li.dataset.shT!;
+      const im = li.querySelector('img');
+      if (im?.complete && im.naturalWidth && px) { px.drawImage(im, 0, 0, 1, 1); const d = [...px.getImageData(0, 0, 1, 1).data].slice(0, 3), av = (d[0] + d[1] + d[2]) / 3; shRoom.style.setProperty('--p1', `rgb(${d.map((v) => Math.max(0, Math.min(255, Math.round(178 + (v - av) * 3.4)))).join(' ')})`); }
+      if (!rm) animate(shNow, { opacity: [0, 1], x: [24, 0] }, { type: 'spring', stiffness: 260, damping: 24 });
+    };
+    on(li, 'pointerenter', pull); on(li, 'focus', pull); on(li, 'click', pull);
+  });
+
   /* ---------- character select ---------- */
   const sel = card.querySelector<HTMLElement>('[data-sel]');
   if (sel) {
@@ -287,6 +350,7 @@ onPage(({ cleanup }) => {
     const art = sel.querySelector<HTMLImageElement>('[data-sel-art]')!;
     const tag = sel.querySelector<HTMLElement>('[data-sel-tag]')!;
     const num = sel.querySelector<HTMLElement>('[data-sel-num]'), seek = sel.querySelector<HTMLElement>('[data-sel-seek]');
+    const big = sel.querySelector<HTMLImageElement>('[data-sel-cover]');
     let cur = 0;
     const pick = (i: number, focus = false) => {
       cur = (i + tiles.length) % tiles.length;
@@ -295,6 +359,7 @@ onPage(({ cleanup }) => {
       tag.textContent = tiles[cur].dataset.tag ?? '';
       const src = tiles[cur].dataset.art; art.hidden = !src; if (src) art.src = src;
       art.classList.toggle('is-logo', !!tiles[cur].dataset.logo);
+      if (big) { big.hidden = !src; if (src) big.src = src; big.classList.toggle('is-logo', !!tiles[cur].dataset.logo); if (!rm) animate(big.parentElement!, { rotate: [-3, 4], scale: [0.94, 1] }, { type: 'spring', stiffness: 260, damping: 18 }); }
       if (num) num.textContent = String(cur + 1).padStart(2, '0');
       if (seek) seek.style.left = `calc(${(cur / Math.max(1, tiles.length - 1)) * 100}% - ${(cur / Math.max(1, tiles.length - 1)) * 22}px)`;
       if (focus) tiles[cur].scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -311,7 +376,32 @@ onPage(({ cleanup }) => {
       const m: Record<string, number> = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: hop(1), ArrowUp: hop(-1) };
       if (m[e.key] !== undefined) { e.preventDefault(); pick(cur + m[e.key], true); }
     });
+    // a real gamepad browses the library too
+    let was = 0;
+    const padTimer = window.setInterval(() => {
+      if (openId !== 'games') return;
+      const g = navigator.getGamepads?.().find((x) => x?.connected); if (!g) return;
+      const d = g.buttons[15]?.pressed || g.axes[0] > 0.6 ? 1 : g.buttons[14]?.pressed || g.axes[0] < -0.6 ? -1 : 0;
+      if (d && d !== was) pick(cur + d, true);
+      was = d;
+    }, 80);
+    cleanup(() => clearInterval(padTimer));
   }
+
+  /* ---------- tools: the keycaps answer your real keyboard ---------- */
+  const caps = [...card.querySelectorAll<HTMLElement>('[data-kc] kbd')];
+  const hit = (e: KeyboardEvent, v: boolean) => { if (openId === 'tools' && e.key.length === 1) caps.forEach((c) => c.textContent!.trim()[0].toLowerCase() === e.key.toLowerCase() && c.classList.toggle('is-down', v)); };
+  on(window, 'keydown', (e: KeyboardEvent) => hit(e, true)); on(window, 'keyup', (e: KeyboardEvent) => hit(e, false));
+
+  /* ---------- breaking and rebuilding: point at a name and it comes apart, then back ---------- */
+  if (!rm) card.querySelectorAll<HTMLElement>('.tc--break .atm__built a').forEach((a) => {
+    const b = a.querySelector('b')!, t = b.textContent!;
+    b.setAttribute('aria-hidden', 'true'); a.setAttribute('aria-label', `${t}. ${a.querySelector('span')!.textContent}`);
+    b.replaceChildren(...[...t].map((c) => Object.assign(document.createElement('span'), { className: 'ch', textContent: c === ' ' ? '\u00a0' : c })));
+    const ch = [...b.children] as HTMLElement[];
+    const set = (k: number) => ch.forEach((c, i) => (c.style.transform = k ? `translate(${(i * 0.11).toFixed(2)}em, ${(i % 2 ? 0.09 : -0.07).toFixed(2)}em) rotate(${((i % 3) - 1) * 9}deg)` : ''));
+    on(a, 'pointerenter', () => set(1)); on(a, 'pointerleave', () => set(0)); on(a, 'focus', () => set(1)); on(a, 'blur', () => set(0));
+  });
 
   /* ---------- kinetic word ---------- */
   card.querySelectorAll<HTMLElement>('[data-kin]').forEach((w) => {
@@ -522,10 +612,12 @@ onPage(({ cleanup }) => {
   measure();
   on(window, 'resize', measure);
 
+  // the flight ends soon after the last object has gone by: 319 is where it has faded, 900 the gathering
+  const END = () => 319 + 300 + Math.max(...objs.map((o) => o.z)) * DEPTH + 900;
   const cam = { z: 0, mx: 0, my: 0, tx: 0, ty: 0 };
   if (!coarse) on(window, 'pointermove', (e: PointerEvent) => { cam.tx = e.clientX / W - 0.5; cam.ty = e.clientY / H - 0.5; });
 
-  const st = ScrollTrigger.create({ trigger: atm, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (self) => { cam.z = self.progress * (DEPTH + 1150); } });
+  const st = ScrollTrigger.create({ trigger: atm, start: 'top top', end: 'bottom bottom', scrub: true, onUpdate: (self) => { cam.z = self.progress * END(); } });
   cleanup(() => st.kill());
 
   gsap.fromTo(sky, { background: 'linear-gradient(180deg, #cfe0f8 0%, #eef4fd 70%)' }, {
@@ -540,18 +632,41 @@ onPage(({ cleanup }) => {
   let visible = false;
   const io = new IntersectionObserver(([e]) => (visible = e.isIntersecting));
   io.observe(atm);
+  // covers live in a closed dialog, where lazy images never load. Fetch them as the section comes near, so a card opens full
+  const warm = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    warm.disconnect();
+    card.querySelectorAll<HTMLImageElement>('img[loading="lazy"]:not(.ph__img)').forEach((i) => (i.loading = 'eager'));
+  }, { rootMargin: '120% 0px' });
+  warm.observe(atm);
+  cleanup(() => warm.disconnect());
   cleanup(() => io.disconnect());
 
   const objFade = [zAt(OBJ_MAX * 0.82), zAt(OBJ_MAX)];
   const cloudFade = [zAt(CLOUD_MAX * 0.7), zAt(CLOUD_MAX)];
+  const NOOK = [[0.02, -0.36], [0.33, -0.33], [0.2, -0.17], [0.32, 0.17], [0.02, 0.2], [0.24, 0.34], [-0.1, 0.36], [-0.32, 0.19], [-0.17, -0.18], [-0.32, -0.35]];
+  let ring = false;
   const frame = () => {
     if (!visible || card.open) return;
+    const gone = objFade[1] + 300 + zMax * DEPTH;
     cam.mx += (cam.tx - cam.mx) * 0.05;
     cam.my += (cam.ty - cam.my) * 0.05;
     let found = 0;
+    // once the last one has gone by, all ten come back and stand around the last line
+    const back = Math.min(1, Math.max(0, (cam.z - gone) / 520));
+    if ((back > 0) !== ring) { ring = back > 0; atm.classList.toggle('is-ring', ring); }
     for (const it of items) {
       const z = -(it.z * DEPTH) - 300 + cam.z;
       const [f0, f1] = it.kind === 'cloud' ? cloudFade : objFade;
+      if (back > 0 && it.kind === 'obj') {
+        const n = objs.indexOf(it), a = ((n + 0.5) / objs.length) * Math.PI * 2 - Math.PI / 2, late = Math.min(1, Math.max(0, back * 1.7 - n * 0.07)), e = 1 - (1 - late) ** 3;
+        // wide screens: a ring. Phones: two loose rows above the line and two below, so nothing sits on it
+        const nook = NOOK[n % 10], px = W < 760 ? nook[0] : Math.cos(a) * 0.41, py = W < 760 ? nook[1] : Math.sin(a) * 0.34, far = 1 + (1 - e) * 1.1;
+        it.el.style.visibility = late > 0 ? '' : 'hidden';
+        it.el.style.opacity = e.toFixed(3); it.el.style.pointerEvents = e > 0.6 ? '' : 'none';
+        it.el.style.transform = `translate3d(-50%, -50%, 0) translate3d(${(px * W * far - cam.mx * 40).toFixed(1)}px, ${(py * H * far - cam.my * 28).toFixed(1)}px, 0)`;
+        it.seen = true; found++; continue;
+      }
       if (z >= f1) { it.el.style.visibility = 'hidden'; if (it.kind === 'obj') { it.seen = true; found++; } continue; }
       it.el.style.visibility = '';
       const x = ((it.x - 50) / 100) * W * (W < 760 ? 0.74 : 1.1) - cam.mx * 60 * (1 + z / P);
@@ -573,7 +688,6 @@ onPage(({ cleanup }) => {
       }
     }
     // the outro only arrives once the last object has gone past the camera
-    const gone = objFade[1] + 300 + zMax * DEPTH;
     const oo = Math.min(1, Math.max(0, (cam.z - gone) / 320));
     outro.style.opacity = oo.toFixed(3);
     outro.style.transform = `translateY(${((1 - oo) * 40).toFixed(1)}px)`;

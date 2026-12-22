@@ -12,9 +12,14 @@ function clock() {
   return () => clearInterval(id);
 }
 
+let first = true;
 onPage(({ cleanup }) => {
   const l = lenis();
-  l?.scrollTo(0, { immediate: true });
+  // a fresh visit starts at the top. After a page change, or on a link to one work, the browser has already
+  // put the page where it belongs (the target, or where Back should return to): only tell Lenis about it
+  l?.resize(); // it still has the last page's height, and would stop short at it
+  l?.scrollTo(first && !location.hash ? 0 : scrollY, { immediate: true, force: true });
+  first = false;
   cleanup(clock());
 
   const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -12% 0px' });

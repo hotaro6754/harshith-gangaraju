@@ -1,0 +1,13 @@
+---
+// Clouds along the edge where a page ends and the sky of the footer begins, so the two never meet in a line.
+const c = [[1, -6, 34, 8], [3, 18, 30, -10], [2, 40, 32, 12], [4, 62, 34, -4], [1, 82, 30, 10]];
+---
+<div class="seam" aria-hidden="true"><div>
+  {c.map(([s, x, w, y]) => <img src={`/clouds/cloud-${s}.webp`} alt="" width="420" height="290" loading="lazy" decoding="async" style={`--x:${x}%;--w:${w}vw;--y:${y}%`} />)}
+</div></div>
+
+<style>
+  .seam { position: relative; z-index: 60; height: 0; pointer-events: none; }
+  .seam div { position: absolute; inset: -30vw 0 auto; height: 60vw; overflow: clip; }
+  .seam img { position: absolute; left: var(--x); top: 50%; width: max(var(--w), 240px); max-width: none; height: auto; translate: 0 calc(-52% + var(--y)); }
+</style>

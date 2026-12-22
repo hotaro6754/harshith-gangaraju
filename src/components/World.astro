@@ -1,0 +1,146 @@
+---
+// One work as a place you walk into. The real page stands there first, rebuilt from its own layers; as you
+// scroll, the type and the navigation pass over you, the thing worth remembering stays, and the story is
+// written on the page's own colour. Without script or with reduced motion it simply stands open.
+// The slot is the story; children marked with --i arrive one after the other.
+import { worlds, boxOf, type Layer } from '../data/worlds';
+interface Props { world: string; id?: string; first?: boolean; label: string; lead?: boolean; over?: boolean; peek?: string }
+// peek: the next case, seen live and never taken apart here; the whole screen is the way in
+// lead: opens a page, so it starts full screen. over: rises over a pinned opening screen
+const { world, id, first = false, label, lead = false, over = false, peek } = Astro.props;
+const w = worlds[world];
+const set = w.set ?? world;
+const n = (v: number) => Math.round(v * 1000) / 1000;
+// from the box it was cut from to the pose it ends in: centre offset in % of the page, scale, turn
+const pose = (b: { x: number; y: number; w: number; h: number }, to?: [number, number, number, number?]) =>
+  to ? [n(to[0] - (b.x + b.w / 2)), n(to[1] - (b.y + b.h / 2)), n(to[2] / b.w), to[3] ?? 0] : null;
+const styleOf = (l: Layer) => {
+  const b = l.fill ? { x: l.fill[1][0], y: l.fill[1][1], w: l.fill[1][2], h: l.fill[1][3] } : boxOf(set, l.id);
+  const d = pose(b, l.to), m = pose(b, l.m ?? l.to);
+  const up = b.y + b.h / 2 < 50 ? -1 : 1;
+  return [`left:${b.x}%;top:${b.y}%;width:${b.w}%;height:${b.h}%;z-index:${l.z}`, l.fill && `background:${l.fill[0]}`,
+    d ? `--dx:${d[0]};--dy:${d[1]};--ds:${d[2]};--dr:${d[3]}` : `--dx:0;--dy:${up * 34};--ds:1.9;--dr:0;--o:0`,
+    m && l.to ? `--mx:${m[0]};--my:${m[1]};--ms:${m[2]};--mr:${m[3]}` : `--mx:0;--my:${up * 60};--ms:1.7;--mr:0`].filter(Boolean).join(';');
+};
+const back = w.layers.find((l) => l.id === 'bg');
+const parts = w.layers.filter((l) => l.id !== 'bg');
+const lazy = first ? 'eager' : 'lazy';
+---
+<section class:list={['wd', `wd--${w.side}`, `wd--${world}`, { 'wd--photo': w.photo, 'wd--over': over }]} data-wd data-wd-lead={lead ? '' : undefined} data-wd-peek={peek ? '' : undefined} aria-label={label} style={`--bg:${w.bg};--fg:${w.ink}${w.alt ? `;--bg2:${w.alt.bg};--fg2:${w.alt.ink}` : ''}`}>
+  {id && <span class="wd__at" id={id}></span>}
+  <div class="wd__pin">
+    <div class="wd__world" data-world>
+      {back && <img class="wd__back wd__own" src={boxOf(set, 'bg').src} alt="" width={boxOf(set, 'bg').pw} height={boxOf(set, 'bg').ph} loading={lazy} decoding="async" />}
+      {back && w.alt && <img class="wd__back wd__alt" data-src={boxOf(w.alt.set, 'bg').src} alt="" decoding="async" />}
+      {w.photo && <span class="wd__dim" aria-hidden="true"></span>}
+      <div class="wd__plane">
+        {parts.map((l) => (
+          <span class:list={['wd__l', { 'wd__l--card': l.card, 'wd__l--gone': !l.to }]} style={styleOf(l)}>
+            {!l.fill && <img class="wd__own" src={boxOf(set, l.id).src} alt="" width={boxOf(set, l.id).pw} height={boxOf(set, l.id).ph} loading={lazy} decoding="async" draggable="false" />}
+            {!l.fill && w.alt && <img class="wd__alt" data-src={boxOf(w.alt.set, l.id).src} alt="" decoding="async" draggable="false" />}
+          </span>
+        ))}
+        <slot name="stage" />
+      </div>
+      {!peek && <div class="wd__copy"><slot /></div>}
+      {lead && <p class="wd__cap" aria-hidden="true">This is the live page. Scroll to take it apart.</p>}
+      {peek && <a class="wd__next" href={peek}><span><slot /></span></a>}
+      {w.alt && !peek && (
+        <div class="wd__sw" role="group" aria-label="Theme of this site">
+          <button type="button" aria-pressed="true" data-wd-own>{w.alt.own}</button><button type="button" aria-pressed="false" data-wd-alt>{w.alt.name}</button>
+        </div>
+      )}
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  /* --p: 0 the page as it is live, 1 taken apart. --e: 0 a window in the screen before, 1 the whole screen.
+     --c: the story arriving. Script writes them; the defaults are the open state, so nothing depends on it.
+     The scrolling room is given by a media query, not by a class, so heights are right before any script runs
+     and links into the page land where they should. */
+  .wd { --p: 1; --e: 1; --c: 1; --px: 0; --py: 0; position: relative; pointer-events: none; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd { height: 255svh; } }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd + .wd, .wd--over { margin-top: -100svh; } }
+  .wd__at { position: absolute; left: 0; top: 0; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd__at { top: 55svh; } }
+  .wd__pin { position: relative; height: 100svh; min-height: 560px; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd__pin { position: sticky; top: 0; } }
+  .wd__world { position: absolute; inset: 0; overflow: hidden; background: var(--bg); color: var(--fg); pointer-events: auto; transition: background 0.6s, color 0.6s; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd__world { clip-path: inset(calc((1 - var(--e)) * 13%) calc((1 - var(--e)) * 17%) round calc((1 - var(--e)) * 40px)); } }
+  .wd[data-alt='1'] .wd__world { --bg: var(--bg2); --fg: var(--fg2); }
+  .wd .wd__alt { opacity: 0; }
+  .wd[data-alt='1'] .wd__alt { opacity: 1; }
+  .wd[data-alt='1'] .wd__own { opacity: 0; }
+  .wd__own, .wd__alt { transition: opacity 0.6s; }
+  .wd__back { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .wd--photo .wd__back { scale: calc(1.12 - 0.12 * var(--p)); }
+  /* the live sites darken their photograph for the headline; once the headline is gone the lights come up */
+  .wd__dim { position: absolute; inset: 0; background: var(--bg); opacity: calc(0.62 - 0.5 * var(--p)); }
+  .wd--photo .wd__world::after { content: ''; position: absolute; inset: 0; opacity: var(--c); background: linear-gradient(var(--to, 90deg), var(--bg) 8%, color-mix(in srgb, var(--bg) 82%, transparent) 34%, transparent 66%); pointer-events: none; }
+  .wd--r { --to: 270deg; }
+  .wd__plane { position: absolute; left: 50%; top: 50%; width: max(100vw, 160svh); aspect-ratio: 1.6; translate: -50% -50%; container-type: size; }
+  .wd__l { position: absolute; will-change: transform; opacity: calc(1 - (1 - var(--o, 1)) * var(--p) * 1.5);
+    transform: translate(calc((var(--dx) * var(--p) + var(--px) * var(--z, 1) * var(--p)) * 1cqw), calc((var(--dy) * var(--p) + var(--py) * var(--z, 1) * var(--p)) * 1cqh)) scale(calc(1 + (var(--ds) - 1) * var(--p))) rotate(calc(var(--dr) * var(--p) * 1deg)); }
+  .wd__l img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .wd__l--card { filter: drop-shadow(0 30px 40px rgb(0 0 0 / 0.34)); }
+
+  .wd__copy { position: absolute; z-index: 5; top: 50%; left: var(--m); width: min(38vw, 600px); translate: 0 -50%; }
+  .wd--r .wd__copy { left: auto; right: var(--m); }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd__copy > * { opacity: clamp(0, (var(--c) - var(--i, 0) * 0.1) * 2.6, 1); translate: 0 calc(clamp(0, 1 - (var(--c) - var(--i, 0) * 0.1) * 2, 1) * 46px); } }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd:not(.is-open) .wd__copy { pointer-events: none; } }
+  .wd__sw { position: absolute; z-index: 6; bottom: clamp(18px, 3.4vh, 34px); left: var(--m); display: flex; gap: 4px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--fg) 10%, transparent); opacity: var(--c); }
+  .wd--r .wd__sw { left: auto; right: var(--m); }
+  .wd__sw button { min-height: 36px; padding: 0 16px; border-radius: 999px; font: 480 14px/1 var(--sans); transition: background 0.3s, color 0.3s; }
+  .wd__sw button[aria-pressed='true'] { background: var(--fg); color: var(--bg); }
+  .wd :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+  /* the story */
+  .st__who { display: flex; align-items: baseline; white-space: nowrap; gap: 14px; font: 400 clamp(20px, 1.6vw, 26px)/1.1 var(--display); }
+  .st__who span { white-space: normal; font: 400 14px/1.3 var(--sans); opacity: 0.82; }
+  .st__t { margin-top: clamp(10px, 1.6vh, 18px); font: 400 clamp(38px, 4.5vw, 84px)/0.96 var(--display); letter-spacing: -0.028em; text-wrap: balance; }
+  .st__p { margin-top: clamp(14px, 2.2vh, 24px); font: 400 clamp(15px, 1.18vw, 19px)/1.5 var(--sans); max-width: 34em; text-wrap: pretty; }
+  .st__p + .st__p { margin-top: 10px; opacity: 0.82; }
+  .st__pts { margin-top: clamp(14px, 2.4vh, 26px); }
+  .st__pts .pts { width: max-content; max-width: 100%; padding: 6px 12px; border-radius: 999px; background: #14161c; flex-wrap: nowrap; }
+  .st__pts .pts img { width: 34px; height: 34px; }
+  .st__go { display: flex; flex-wrap: wrap; gap: 10px; margin-top: clamp(14px, 2.4vh, 26px); }
+  .st__go > * { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 20px; border-radius: 999px; font: 500 15px/1 var(--sans); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 40%, transparent); transition: background 0.3s, color 0.3s, translate 0.4s var(--ease-out); }
+  .st__go > :first-child { background: var(--fg); color: var(--bg); box-shadow: none; }
+  .st__go > :hover { translate: 0 -2px; }
+  .st__note { margin-top: 14px; font: 400 13px/1.45 var(--sans); opacity: 0.82; max-width: 36em; }
+  @media (max-height: 740px) and (min-width: 861px) { .st__brief, .st__note { display: none; } .st__t { font-size: clamp(34px, 3.8vw, 60px); } }
+
+  @media (max-width: 860px) {
+        .wd__plane { top: 27svh; width: 100vw; }
+    .wd__l { transform: translate(calc((var(--mx) * var(--p)) * 1cqw), calc((var(--my) * var(--p)) * 1cqh)) scale(calc(1 + (var(--ms) - 1) * var(--p))) rotate(calc(var(--mr) * var(--p) * 1deg)); }
+    .wd__copy, .wd--r .wd__copy { top: auto; bottom: max(22px, env(safe-area-inset-bottom)); left: var(--m); right: var(--m); width: auto; translate: none; }
+    .wd--photo .wd__world::after { --to: 0deg; background: linear-gradient(0deg, var(--bg) 34%, color-mix(in srgb, var(--bg) 78%, transparent) 54%, transparent 78%); }
+    /* whatever stands above fades into the page colour before the words begin */
+    .wd__world::after { content: ''; position: absolute; inset: 0; opacity: var(--c); background: linear-gradient(0deg, var(--bg) var(--fade, 40%), transparent calc(var(--fade, 40%) + 15%)); pointer-events: none; }
+    .wd--toni { --fade: 49%; } .wd--films .wd__world::after, .wd--zodeck .wd__world::after { display: none; }
+    .st__brief, .st__note { display: none; }
+    .st__who { flex-direction: column; gap: 3px; }
+    .st__t { font-size: clamp(34px, 9.6vw, 48px); }
+    .st__p { font-size: 15px; line-height: 1.45; }
+    .st__pts .pts img { width: 28px; height: 28px; }
+    .st__go { gap: 8px; } .st__go > * { min-height: 44px; padding: 0 14px; font-size: 14px; }
+    .wd__sw, .wd--r .wd__sw { top: 22px; bottom: auto; left: var(--m); right: auto; }
+  }
+  @media (max-width: 860px) and (max-height: 700px) { .st__pts { display: none; } }
+  /* a case page scrolls on from its first screen: the picture settles into the page's colour instead of being cut */
+  .wd[data-wd-lead] .wd__world::before { content: ''; position: absolute; inset: auto 0 0; z-index: 4; height: 34%; background: linear-gradient(to top, var(--bg) 4%, transparent); opacity: var(--c, 1); pointer-events: none; }
+  .wd__cap { position: absolute; z-index: 6; left: 50%; bottom: 28px; padding: 13px 22px; border-radius: 999px; background: var(--blue-2); color: #fff; font: 480 15px/1 var(--sans); white-space: nowrap; translate: -50% 0; opacity: calc(1 - var(--p) * 4); }
+  @media (scripting: none), (prefers-reduced-motion: reduce) { .wd__cap { display: none; } }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd[data-wd-peek] { height: 200svh; margin-top: 0; } }
+  .wd[data-wd-peek] { --p: 0; --c: 0; }
+  .wd__next { position: absolute; inset: 0; z-index: 7; display: grid; place-items: end start; padding: var(--m); }
+  .wd__next span { display: inline-flex; align-items: center; min-height: 64px; padding: 0 32px; border-radius: 999px; background: #0b0c0e; color: #fbf8f2; font: 400 clamp(26px, 2.6vw, 42px)/1 var(--display); transition: background 0.3s, translate 0.5s var(--ease-out); }
+  .wd__next:hover span { background: var(--blue-2); translate: 0 -4px; }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd[data-wd-lead] { height: 170svh; } }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) { .wd[data-wd-lead] .wd__world { clip-path: none; } }
+</style>
+
+<script>
+  import '../scripts/world';
+</script>
