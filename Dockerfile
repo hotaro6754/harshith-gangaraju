@@ -10,6 +10,7 @@ FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production PORT=3000 HOST=0.0.0.0
 COPY --from=build /app/dist ./dist
+COPY --from=build /app/dist-mcp ./dist-mcp
 COPY server.mjs package.json ./
 EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=3s --start-period=10s --retries=3 \

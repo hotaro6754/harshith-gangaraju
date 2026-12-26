@@ -1,22 +1,30 @@
 // Production server for the static Earth-6754 build. No dependencies.
 // - serves dist/ on 0.0.0.0:$PORT (default 3000, the stack port)
 // - builds dist/ first if it is missing, so `npm start` alone is enough
-// - GET/HEAD only: bot probes (fake Next.js server actions, wp-login, .env) get a quiet 405/404
+// - /mcp is the portfolio for AI assistants (built from mcp/ into dist-mcp/); the site runs without it
+// - everything else is GET/HEAD only: bot probes (fake Next.js server actions, wp-login, .env) get a quiet 405/404
 // - /health answers 200 for container health checks
 import { createServer } from 'node:http';
 import { createReadStream, existsSync, statSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { extname, join, normalize, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = resolve('dist');
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
 
-if (!existsSync(join(ROOT, 'index.html'))) {
-  console.log('dist/ missing: building…');
-  const r = spawnSync('npx', ['astro', 'build'], { stdio: 'inherit', shell: true });
-  if (r.status !== 0) process.exit(r.status ?? 1);
+const MCP = resolve('dist-mcp/mcp.mjs');
+
+if (!existsSync(join(ROOT, 'index.html')) || !existsSync(MCP)) {
+  console.log('build missing: building…');
+  const r = spawnSync('npm', ['run', existsSync(join(ROOT, 'index.html')) ? 'build:mcp' : 'build'], { stdio: 'inherit', shell: true });
+  if (r.status !== 0 && !existsSync(join(ROOT, 'index.html'))) process.exit(r.status ?? 1);
 }
+
+// the site must stay up even if the MCP bundle is missing or broken
+let mcp = null;
+try { mcp = (await import(pathToFileURL(MCP).href)).createPortfolioMcp(ROOT); } catch (e) { console.error('mcp: not available:', e.message); }
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -78,6 +86,13 @@ function send(req, res, file, status = 200) {
 const server = createServer((req, res) => {
   const url = new URL(req.url || '/', 'http://localhost');
   if (url.pathname === '/health') { res.writeHead(200, { 'Content-Type': 'text/plain' }); return res.end('ok'); }
+  if (mcp && (url.pathname === '/mcp' || url.pathname === '/mcp/')) {
+    return mcp.handle(req, res).catch((e) => {
+      console.error('mcp:', e.message);
+      if (!res.headersSent) res.writeHead(500, { 'Content-Type': 'text/plain' });
+      res.end();
+    });
+  }
   if (req.method !== 'GET' && req.method !== 'HEAD') {
     res.writeHead(405, { Allow: 'GET, HEAD', 'Content-Type': 'text/plain', ...SECURITY });
     return res.end('Method not allowed');

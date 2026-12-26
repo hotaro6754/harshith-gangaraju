@@ -28,7 +28,20 @@ npm run build    # static site in dist/
 npm start        # serves dist/ on $PORT (default 3000); builds first if dist/ is missing
 ```
 
-`server.mjs` is a dependency-free static server: `/health` for container checks, byte ranges for the films, security headers, and GET/HEAD only. A `Dockerfile` is included for stacks that build from it.
+`server.mjs` is a dependency-free static server: `/health` for container checks, byte ranges for the films, security headers, and GET/HEAD only outside `/mcp`. A `Dockerfile` is included for stacks that build from it.
+
+## MCP server
+
+`https://harshith.qyverix.in/mcp` lets an AI assistant read the portfolio: who Harshith is, every work with its story and pictures, tastes and contact links. It is public, read-only and stores nothing.
+
+```sh
+claude mcp add --transport http harshith https://harshith.qyverix.in/mcp
+```
+
+- `mcp/catalog.ts` builds the content from `src/data/`, so editing the site's data updates the server too. Draft cases without a page, unconfirmed credits and the panel's address stay out.
+- `mcp/server.ts` holds the tools (`get_profile`, `list_work`, `search`, `fetch`, `show_work`, `get_tastes`, `get_contact`), two prompts and the resources.
+- `npm run build` bundles both into `dist-mcp/mcp.mjs`; `server.mjs` mounts it, and the site still runs if it is missing.
+- `npm run test:mcp` checks it against a built site.
 
 ## Art
 
